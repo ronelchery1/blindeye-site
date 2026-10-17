@@ -1018,6 +1018,8 @@ button{ font-family:inherit; text-transform:inherit; }
 }
 
 
+.swatch-pill.is-unavailable,
+.size-pill.is-unavailable{ opacity:.3; text-decoration:line-through; cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -2075,13 +2077,12 @@ function renderProductStage() {
     pill.type = "button";
     pill.className = "swatch-pill" + (name === activeColor ? " is-selected" : "");
     pill.textContent = name;
+    pill.dataset.color = name;
     pill.addEventListener("click", () => {
+      if (pill.classList.contains("is-unavailable")) return;
       Audio_.click();
-      activeColor = name;
-      updatePrice();
-      document.getElementById(`${key}-image`).src = product.colors[name];
-      colorsWrap.querySelectorAll(".swatch-pill").forEach((p) => p.classList.remove("is-selected"));
-      pill.classList.add("is-selected");
+      selectColor(name);
+      refreshSelection();
     });
     colorsWrap.appendChild(pill);
   });
@@ -2094,12 +2095,12 @@ function renderProductStage() {
     pill.type = "button";
     pill.className = "size-pill" + (size === activeSize ? " is-selected" : "");
     pill.textContent = size.toLowerCase();
+    pill.dataset.size = size;
     pill.addEventListener("click", () => {
+      if (pill.classList.contains("is-unavailable")) return;
       Audio_.click();
       activeSize = size;
-      updatePrice();
-      sizesWrap.querySelectorAll(".size-pill").forEach((p) => p.classList.remove("is-selected"));
-      pill.classList.add("is-selected");
+      refreshSelection();
     });
     sizesWrap.appendChild(pill);
   });
@@ -2110,6 +2111,52 @@ function renderProductStage() {
   const btn = document.getElementById("btn-add-to-cart");
   btn.disabled = false;
   btn.innerHTML = '<span class="cart-icon">&#128722;</span> add to cart';
+  refreshSelection();
+}
+
+// ---- stock awareness: the parent site sends each variant's availability
+// along with its price. Before this the game always opened on White / S and
+// "add to cart" quietly did nothing whenever that exact combination (or the
+// one the player picked) was sold out ----
+function selectColor(name) {
+  const key = activeKey();
+  activeColor = name;
+  document.getElementById(`${key}-image`).src = PRODUCTS[key].colors[name];
+}
+function isAvailable(key, color, size) {
+  const d = priceData[key];
+  if (!d || !d.variants.length) return true; // no live data yet -> don't block anything
+  const v = d.variants.filter((x) => (!x.color || x.color === color) && (!x.size || x.size === size))[0];
+  return !!(v && v.available !== false);
+}
+function refreshSelection() {
+  const key = activeKey(), product = PRODUCTS[key];
+  const colorNames = Object.keys(product.colors);
+  // open on (and stay on) something that can actually be bought: keep the
+  // current pick if it's in stock, else the same color's first in-stock size,
+  // else the first in-stock combination overall
+  if (!isAvailable(key, activeColor, activeSize)) {
+    let pick = null;
+    for (const s of product.sizes) { if (isAvailable(key, activeColor, s)) { pick = [activeColor, s]; break; } }
+    if (!pick) {
+      outer: for (const c of colorNames) { for (const s of product.sizes) { if (isAvailable(key, c, s)) { pick = [c, s]; break outer; } } }
+    }
+    if (pick) { if (pick[0] !== activeColor) selectColor(pick[0]); activeSize = pick[1]; }
+  }
+  const anyStock = colorNames.some((c) => product.sizes.some((s) => isAvailable(key, c, s)));
+  document.querySelectorAll("#product-colors .swatch-pill").forEach((p) => {
+    p.classList.toggle("is-selected", p.dataset.color === activeColor);
+    p.classList.toggle("is-unavailable", !product.sizes.some((s) => isAvailable(key, p.dataset.color, s)));
+  });
+  document.querySelectorAll("#product-sizes .size-pill").forEach((p) => {
+    p.classList.toggle("is-selected", p.dataset.size === activeSize);
+    p.classList.toggle("is-unavailable", !isAvailable(key, activeColor, p.dataset.size));
+  });
+  const btn = document.getElementById("btn-add-to-cart");
+  if (btn && btn.textContent.indexOf("adding") === -1) {
+    if (!anyStock) { btn.disabled = true; btn.textContent = "sold out"; }
+    else if (btn.textContent === "sold out") { btn.disabled = false; btn.innerHTML = '<span class="cart-icon">&#128722;</span> add to cart'; }
+  }
   updatePrice();
 }
 
@@ -2218,6 +2265,12 @@ function requestAddToCart() {
   const key = activeKey();
   const btn = document.getElementById("btn-add-to-cart");
   const product = PRODUCTS[key];
+  if (!isAvailable(key, activeColor, activeSize)) {
+    refreshSelection();
+    btn.textContent = "sold out \u2014 pick another";
+    setTimeout(() => { if (btn.textContent.indexOf("sold out") === 0) btn.innerHTML = '<span class="cart-icon">&#128722;</span> add to cart'; }, 2400);
+    return;
+  }
   btn.disabled = true;
   btn.textContent = "adding...";
   try {
@@ -2237,7 +2290,7 @@ window.addEventListener("message", (evt) => {
 
   if (data.type === "price") {
     priceData[data.key] = { min: data.min, variants: data.variants || [] };
-    if (data.key === activeKey()) updatePrice();
+    if (data.key === activeKey()) refreshSelection();
     return;
   }
 
@@ -2245,12 +2298,22 @@ window.addEventListener("message", (evt) => {
     const btn = document.getElementById("btn-add-to-cart");
     if (!btn || data.key !== activeKey()) return;
     btn.disabled = false;
-    btn.innerHTML = data.ok
-      ? '<span class="cart-icon">&#128722;</span> added &#10003;'
-      : '<span class="cart-icon">&#128722;</span> add to cart';
     if (data.ok) {
+      btn.innerHTML = '<span class="cart-icon">&#128722;</span> added &#10003;';
       setTimeout(() => { btn.innerHTML = '<span class="cart-icon">&#128722;</span> add to cart'; }, 2200);
+      return;
     }
+    const why = data.reason === "soldout" ? "sold out \u2014 pick another"
+      : data.reason === "notfound" ? "unavailable right now"
+      : "couldn't add \u2014 try again";
+    if (data.reason === "soldout" && priceData[data.key]) {
+      // the stock data we had was stale: remember this one is gone and re-pick
+      const v = priceData[data.key].variants.filter((x) => (!x.color || x.color === activeColor) && (!x.size || x.size === activeSize))[0];
+      if (v) v.available = false;
+      refreshSelection();
+    }
+    btn.textContent = why;
+    setTimeout(() => { if (btn.textContent === why) btn.innerHTML = '<span class="cart-icon">&#128722;</span> add to cart'; }, 2800);
     return;
   }
 

@@ -3,7 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>blind eye</title>
+<!--SEO-->
+<title>Blind Eye Creative Collective</title>
+<meta name="description" content="Blind Eye is a creative collective built to help creators get seen. Explore original art, apparel, games, projects, and a growing community of creators.">
+<link rel="canonical" href="https://blindeye.cc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blind Eye Creative Collective">
+<meta property="og:title" content="Blind Eye Creative Collective">
+<meta property="og:description" content="Blind Eye is a creative collective built to help creators get seen. Explore original art, apparel, games, projects, and a growing community of creators.">
+<meta property="og:url" content="https://blindeye.cc/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Blind Eye Creative Collective">
+<meta name="twitter:description" content="Blind Eye is a creative collective built to help creators get seen. Explore original art, apparel, games, projects, and a growing community of creators.">
+<!--/SEO-->
+<!--ICONS-->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!--/ICONS-->
 <style>
   :root{
     --yellow:#f3c012;
@@ -94,21 +112,25 @@
   #menuButtons{
     position:absolute; left:50%; top:48%;
     transform:translate(-50%,0);
-    display:flex; flex-direction:column; align-items:center; gap:10px;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
     opacity:0; pointer-events:none;
   }
   .menu-btn{
     font-family:inherit;
     font-size:clamp(14px,2.4vw,22px);
     text-transform:lowercase;
-    letter-spacing:0.5px;
+    letter-spacing:0.08em;
     color:var(--white);
-    background:none; border:none; padding:4px 8px;
+    background:none; border:none; padding:6px 12px;
     cursor:pointer;
     text-shadow:0 2px 6px rgba(0,0,0,0.6);
-    transition:color .18s ease;
+    transition:color .18s ease, opacity .18s ease;
   }
   .menu-btn.active:hover{ color:var(--yellow); }
+  /* locked items: slightly dimmer so the one active item reads as the clear
+     entry point, but not so faint they look broken */
+  .menu-btn.locked{ opacity:.55; }
+  .menu-btn.locked:hover{ opacity:.75; }
   .menu-btn.locked{ color:var(--locked); opacity:1; cursor:not-allowed; }
 
   #socialIcons{
@@ -119,7 +141,13 @@
     z-index:41;
   }
   #socialIcons a{ color:var(--white); display:flex; opacity:.85; transition:opacity .18s ease, color .18s ease; }
-  #socialIcons a:hover{ color:var(--yellow); opacity:1; }
+  #socialIcons a:hover,
+  #socialIcons button:hover{ color:var(--yellow); opacity:1; }
+  #socialIcons button{
+    appearance:none; background:none; border:none; padding:0; margin:0;
+    color:var(--white); display:flex; align-items:center; justify-content:center;
+    opacity:.85; cursor:pointer; transition:opacity .18s ease, color .18s ease;
+  }
   #socialIcons svg{ width:22px; height:22px; filter:drop-shadow(0 2px 7px rgba(0,0,0,0.8)) drop-shadow(0 0 3px rgba(0,0,0,0.6)); }
 
   /* left/bottom are set from JS (positionMoreMenu(), anchored to the
@@ -127,6 +155,32 @@
      these two rules for the open/close slide, so the two never fight
      over the same property. translateX(-50%) centers the box on that
      JS-set left point; it's baked into both states, not set separately. */
+  /* "Just here to shop?" -- small white text link sitting directly above the
+     social icons. z-index 60: above the store scenes (45-47), below the cart
+     (70), the policies menu (90), the blackout wipe (98) and every modal.
+     Its visibility is driven by updateJustShop() (boulevard + Blind Eye room
+     only). On phones it hugs the icon row tighter and stays clear of the
+     "enter the store" nav that sits at bottom:15%. */
+  #justShopBtn{
+    position:fixed; left:50%; bottom:calc(6.5% + 38px); transform:translateX(-50%);
+    z-index:60;
+    appearance:none; background:none; border:none; margin:0; padding:3px 10px;
+    color:#fff; font-family:inherit; font-size:12px; line-height:16px; letter-spacing:.06em;
+    white-space:nowrap; cursor:pointer;
+    text-shadow:0 1px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.85);
+    opacity:0; pointer-events:none; transition:opacity .35s ease;
+  }
+  #justShopBtn.show{ opacity:.92; pointer-events:auto; }
+  #justShopBtn:hover{ opacity:1; text-decoration:underline; text-underline-offset:3px; }
+  /* inside the Blind Eye store (desktop) it sits on the same line as the audio
+     button: that button is 38px tall at bottom:22px (centre 41px up); this
+     link is 22px tall, so bottom:30px lines the two centres up. */
+  #justShopBtn.inroom{ bottom:30px; }
+  body.is-mobile #justShopBtn{ bottom:calc(8% + 24px); font-size:11px; line-height:14px; }
+  /* phones: the audio button sits top-centre and this link is already centred
+     on the same vertical axis, so it keeps its place above the icon row */
+  body.is-mobile #justShopBtn.inroom{ bottom:calc(8% + 24px); }
+
   #moreMenu{
     position:fixed; z-index:90;
     background:#fdfdfb; color:#161616;
@@ -138,6 +192,9 @@
     pointer-events:none; visibility:hidden;
     transition:opacity .16s ease, transform .16s ease;
   }
+  /* invisible strip under the card so the pointer can travel from the dots up
+     into the menu without leaving it (hover-to-open stays open) */
+  #moreMenu::after{ content:""; position:absolute; left:0; right:0; bottom:-18px; height:18px; }
   #moreMenu.show{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); pointer-events:auto; visibility:visible; }
   .more-menu-item{
     appearance:none; background:none; border:none; text-align:left;
@@ -207,17 +264,17 @@
   #btnMusic .icon{ -webkit-mask-image:url(/assets/3639cd805444f6c96d6c7ad1f4f0e23d.png); mask-image:url(/assets/3639cd805444f6c96d6c7ad1f4f0e23d.png); }
   .audio-btn.muted{ color:var(--muted-grey); }
 
-  /* Frank's has a white background page — flip the button to a black icon
-     on a white disc so it stays visible, with its own shadow to separate
-     the white disc from the white page behind it */
-  body.store-franks .audio-btn, body.store-luckycat .audio-btn{
+  /* the lucky cat page is white — flip the button to a black icon on a white
+     disc so it stays visible, with its own shadow to separate the white
+     disc from the white page behind it */
+  body.store-luckycat .audio-btn{
     background:#fff; border-radius:50%;
     color:#000;
     box-shadow:0 3px 10px rgba(0,0,0,.4);
   }
-  body.store-franks .audio-btn:hover, body.store-luckycat .audio-btn:hover{ color:var(--yellow); }
-  body.store-franks .audio-btn.muted, body.store-luckycat .audio-btn.muted{ color:var(--muted-grey); }
-  body.store-franks .audio-btn .icon, body.store-luckycat .audio-btn .icon{ filter:none; }
+  body.store-luckycat .audio-btn:hover{ color:var(--yellow); }
+  body.store-luckycat .audio-btn.muted{ color:var(--muted-grey); }
+  body.store-luckycat .audio-btn .icon{ filter:none; }
 
   /* song-name reveal: letters emerge from the button and settle; moving the
      cursor off the button fades whatever is currently showing away, from
@@ -250,9 +307,9 @@
     0%,100%{ transform:translateY(0) rotate(0deg); }
     50%{ transform:translateY(-2px) rotate(2deg); }
   }
-  /* Frank's page is white — flip the reveal text to black with a light
+  /* the lucky cat page is white — flip the reveal text to black with a light
      outline instead of white-on-white */
-  body.store-franks #songReveal .letter-inner, body.store-luckycat #songReveal .letter-inner{
+  body.store-luckycat #songReveal .letter-inner{
     color:#000;
     text-shadow:0 0 4px rgba(255,255,255,.9), 0 1px 2px rgba(255,255,255,.9);
   }
@@ -287,6 +344,39 @@
     #hoverPopup.wiggle{ animation:none; }
   }
 
+  /* Frank's game: a full-screen section of its own, same iframe approach as the
+     arcade and the web section. z-index 97 puts it above every other layer
+     (cart 70, menus 90) but under the black fade curtain (98) so it can be
+     faded in and out of black like everything else. */
+  #franksScene{
+    position:fixed; inset:0; z-index:97;
+    display:none; background:#000;
+  }
+  #franksScene.active{ display:block; }
+  #franksIframe{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    border:none; display:block; background:#000;
+  }
+  #franksLoading{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:99; display:none; pointer-events:none;
+    color:#777; font-family:"Arial Black","Arial Bold",Arial,sans-serif;
+    font-size:14px; letter-spacing:.2em; text-transform:lowercase;
+  }
+  #franksLoading.show{ display:block; }
+
+  #webScene{
+    position:fixed; inset:0; z-index:50;
+    display:none; background:#000;
+  }
+  #webScene.active{ display:block; }
+  #webIframe{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    border:none; display:block; background:#000;
+  }
+
   #blackout{
     position:fixed; inset:0; z-index:98;
     background:#000; opacity:0; pointer-events:none;
@@ -318,36 +408,6 @@
   }
   .store-page.active{ display:flex; }
 
-  #franksStore{ background:#ffffff; }
-  #franksPhoto{
-    max-width:70vw; max-height:58vh; width:auto; height:auto;
-    cursor:pointer;
-    user-select:none; -webkit-user-drag:none;
-    box-shadow:0 14px 36px rgba(0,0,0,0.22);
-    border-radius:4px;
-    transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
-  }
-  #franksPhoto:hover{
-    transform:scale(1.035);
-    filter:brightness(1.06);
-    box-shadow:0 18px 42px rgba(0,0,0,0.3);
-  }
-  #franksPhoto.bounce{ animation:cartoonBounce .5s ease; }
-  @keyframes cartoonBounce{
-    0%{ transform:scale(1,1); }
-    20%{ transform:scale(0.86,1.16); }
-    40%{ transform:scale(1.12,0.88); }
-    60%{ transform:scale(0.95,1.06); }
-    80%{ transform:scale(1.03,0.97); }
-    100%{ transform:scale(1,1); }
-  }
-  #franksCaption{
-    font-family:"Arial Black","Arial Bold",Arial,sans-serif;
-    color:#000000;
-    font-size:clamp(14px,2.2vw,20px);
-    text-align:center;
-    padding:0 24px;
-  }
 
   /* ---------- Hidden Dragon interior: single photo + camera shake ---------- */
   #hiddenDragonStore{ background:#000; }
@@ -801,15 +861,13 @@
   }
   body.is-mobile #logo img{ width:clamp(220px,72vw,360px); }
 
-  body.is-mobile #menuButtons{ top:44%; gap:8px; }
-  body.is-mobile .menu-btn{ font-size:clamp(13px,4vw,18px); }
+  body.is-mobile #menuButtons{ top:44%; gap:10px; }
+  body.is-mobile .menu-btn{ font-size:clamp(13px,4vw,18px); padding:5px 10px; letter-spacing:0.06em; }
   body.is-mobile #socialIcons{ bottom:8%; gap:20px; }
   body.is-mobile #socialIcons svg{ width:20px; height:20px; }
 
   body.is-mobile #returnBtn{ top:52px; }
   body.is-mobile #returnBtn img{ width:clamp(150px,42vw,210px); }
-
-  body.is-mobile #franksPhoto{ max-width:86vw; max-height:48vh; }
 
   /* mobile store-switch nav: hidden entirely on desktop */
   #mobileStoreNav{ display:none; }
@@ -2111,10 +2169,6 @@
   <!-- store interior pages: fade to black, swap, fade in — stays on this
        page instead of navigating away -->
   <div id="storeScene">
-    <div class="store-page" id="franksStore">
-      <img id="franksPhoto" src="/assets/0fb94dcb2cdccbefb953cd44e7972986.jpg" alt="Frank's" draggable="false">
-      <div id="franksCaption">mb yall frank's still being worked on</div>
-    </div>
     <div class="store-page" id="hiddenDragonStore">
       <div id="hdOverscan">
         <div id="hdShake">
@@ -2466,8 +2520,7 @@
       <button class="menu-btn active" id="btnShop">explore the blvd</button>
       <button class="menu-btn locked" id="btnArtists">meet the artists</button>
       <button class="menu-btn locked" id="btnWork">our work</button>
-      <button class="menu-btn locked" id="btnGallery">the gallery</button>
-      <button class="menu-btn locked" id="btnSubmit">submit your work</button>
+      <button class="menu-btn active" id="btnWeb">surf the web</button>
     </div>
   </div>
 
@@ -2481,18 +2534,18 @@
     <a href="https://www.youtube.com/@blindeyecc" id="socYoutube" aria-label="YouTube" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
     </a>
-    <!-- the email icon doubles as the trigger for the policies menu (privacy /
-         contact / refund / shipping / terms). It stays a real mailto link so it
-         still degrades to "open my mail app" if the script hasn't loaded;
-         the click handler intercepts it to open the menu instead. It lives in
-         the shared #socialIcons row, so the menu works identically on the
-         main menu and on the boulevard. -->
-    <a href="mailto:support@blindeye.cc" id="socEmail" aria-label="Email and policies" role="button" aria-haspopup="true" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
+    <!-- three dots: opens the policies menu (privacy / contact / refund /
+         shipping / terms) on hover (tap on touch screens). Shared row, so it
+         works the same on the main menu and the boulevard. -->
+    <button type="button" id="socMore" aria-label="More" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>
+    </button>
+    <a href="https://open.spotify.com/user/31lbjbm7xgfmxssc7sko2i3pwumq" id="socSpotify" aria-label="Spotify" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M6.6 9.4c3.7-1.1 7.7-.8 11 1.1"/><path d="M7.4 12.7c3-.9 6.2-.6 8.8.9"/><path d="M8.2 15.8c2.4-.7 4.8-.4 6.9.8"/></svg>
     </a>
   </div>
 
-  <!-- "more" popup menu: policy links, anchored above the email icon -->
+  <!-- "more" popup menu: policy links, anchored above the three dots -->
   <div id="moreMenu" role="menu" aria-hidden="true">
     <button type="button" class="more-menu-item" data-policy="privacyPolicy" role="menuitem">Privacy policy</button>
     <button type="button" class="more-menu-item" data-policy="contact" role="menuitem">Contact information</button>
@@ -2509,6 +2562,10 @@
       <div id="policyModalBody"></div>
     </div>
   </div>
+
+  <!-- "Just here to shop?" -- only on the boulevard and inside the Blind Eye
+       store (inside.jpg); sits just above the social icons' row -->
+  <button type="button" id="justShopBtn">Just here to shop?</button>
 
   <!-- shared logo (gif only, no text) -->
   <div id="logo">
@@ -2533,16 +2590,28 @@
   </div>
 
   <!-- full-screen blackout, used for the fade-to-black before reloading back to intro -->
+  <!-- "surf the web": a full-screen section of its own, reached from the main
+       menu and left again via the desktop's own Shut Down. Same iframe
+       approach as the arcade cabinet. -->
+  <div id="webScene">
+    <iframe id="webIframe" title="Blind Eye Submission Center" allow="autoplay"></iframe>
+  </div>
+
+  <div id="franksScene">
+    <iframe id="franksIframe" title="Frank's: America's #1 Hotdog Simulator" allow="autoplay; fullscreen"></iframe>
+  </div>
+  <div id="franksLoading">loading&hellip;</div>
+
   <div id="blackout"></div>
 
 </div>
 
 <!-- audio elements (stored as aac-in-mp4 containers) -->
+<audio id="audWebMusic" src="/assets/you_will_never.mp4" loop preload="none"></audio>
 <audio id="audWind" src="/assets/81b313349218ae7ebd22c383374569df.mp4" loop preload="auto"></audio>
 <audio id="audTape" src="/assets/bb6b3b21227086f256e59886c17b8efe.mp4" loop preload="auto"></audio>
 <audio id="audFall" src="/assets/a6422f24b58b0c5b93d08485b9baab41.mp4" preload="auto"></audio>
 <audio id="audBlvdMusic" src="/assets/ec7a91f81e7cf5d03575173a2a8d5c29.mp4" loop preload="auto"></audio>
-<audio id="audFranksMusic" src="/assets/4d97923ddfa33534be3259f42af6d104.mp4" loop preload="auto"></audio>
 <audio id="audBlindeyeMusic" src="/assets/abe899c010a89f47bb7279fc808211b2.mp4" loop preload="auto"></audio>
 <audio id="audHiddenDragonMusic" src="/assets/83f69c8354a8e3381a5501ad06d1f2ec.mp4" loop preload="auto"></audio>
 <audio id="audLuckyCatBgm" src="/assets/3e8e1a42bfa1c85310973284f33c7a50.mp4" loop preload="auto"></audio>
@@ -2583,7 +2652,8 @@
   var logoIcon      = $("logoIcon");
   var menuButtons   = $("menuButtons");
   var socialIcons   = $("socialIcons");
-  var socEmail      = $("socEmail");
+  var socMore       = $("socMore");
+  var justShopBtn   = $("justShopBtn");
   var moreMenu      = $("moreMenu");
   var policyModal      = $("policyModal");
   var policyModalBox   = $("policyModalBox");
@@ -2595,6 +2665,9 @@
   var hoverPopupWrap = $("hoverPopupWrap");
   var hoverPopup    = $("hoverPopup");
   var blackout      = $("blackout");
+  var webScene      = $("webScene");
+  var webIframe     = $("webIframe");
+  var audWebMusic   = $("audWebMusic");
   var mobileStoreNav = $("mobileStoreNav");
   var arrowLeft     = $("arrowLeft");
   var arrowRight    = $("arrowRight");
@@ -2615,8 +2688,9 @@
   var hdBell          = $("hdBell");
   var hdFortuneBox     = $("hdFortuneBox");
   var storeExitImg  = $("storeExitImg");
-  var franksPhoto   = $("franksPhoto");
-  var franksStore   = $("franksStore");
+  var franksScene   = $("franksScene");
+  var franksIframe  = $("franksIframe");
+  var franksLoading = $("franksLoading");
   var blindeyeStore = $("blindeyeStore");
   var roomShake     = $("roomShake");
   var roomInner     = $("roomInner");
@@ -2800,7 +2874,6 @@
   var audTape  = $("audTape");
   var audFall  = $("audFall");
   var audBlvdMusic = $("audBlvdMusic");
-  var audFranksMusic = $("audFranksMusic");
   var audCatPurr = $("audCatPurr");
   var audBlindeyeMusic = $("audBlindeyeMusic");
   var audHiddenDragonMusic = $("audHiddenDragonMusic");
@@ -2879,7 +2952,7 @@
   var MOBILE_STORES = [
     { key: "hiddenDragon", center: 550,  url: "https://blindeyecollective.com/hiddendragon", enterImg: "/assets/490d701c716fc59be50fc341da87f949.png", internal: "hiddenDragon" },
     { key: "blindeye",     center: 1900, url: "https://blindeyecollective.com/store",         enterImg: "/assets/7c9ac2cb6e657e71f00e8573169c2f1c.png", internal: "blindeye" },
-    { key: "franks",       center: 3150, url: "https://blindeyecollective.com/franks",        enterImg: "/assets/024e215bec28093b5d47d7e57abf423a.png", internal: "franks" }
+    { key: "franks",       center: 3150, url: "https://blindeye.cc/franks",        enterImg: "/assets/024e215bec28093b5d47d7e57abf423a.png", internal: "franks" }
   ];
   var currentStoreIndex = 1; // blind eye, shown by default after the transition
 
@@ -2986,7 +3059,6 @@
   var audioCtx = null;
   var AMBIENCE_GAIN = 1.35;
   var SFX_GAIN = 1.3;
-  var FRANKS_MUSIC_GAIN = 1.3;
   var CAT_PURR_GAIN = 2.2;
 
   function boostGain(el, gainValue){
@@ -3007,7 +3079,6 @@
       boostGain(audHover, SFX_GAIN);
       boostGain(audSelect, SFX_GAIN);
       boostGain(audInvalid, SFX_GAIN);
-      boostGain(audFranksMusic, FRANKS_MUSIC_GAIN);
       boostGain(audCatPurr, CAT_PURR_GAIN);
     }catch(e){ /* WebAudio unavailable — fall back to plain playback */ }
   }
@@ -3057,11 +3128,11 @@
   var TRACK_NAME_MENU   = "tape you (2001 outro) - n*e*r*d";
   var TRACK_NAME_BLVD   = "waffles - ace, the creator";
   var TRACK_NAME_STORE  = "garbage - tyler, the creator";
-  var TRACK_NAME_FRANKS = "music to delight - kevin macleod";
   var TRACK_NAME_ARCADE = "step into a world (rapture's delight) - krs-one";
   var TRACK_NAME_HIDDENDRAGON = "weary love - mike";
   var TRACK_NAME_JAYDEE43 = "jay dee 43 - j dilla";
   var TRACK_NAME_LUCKYCAT = "xi wang's theme";
+  var TRACK_NAME_WEB = "you will never - datfootdive";
 
   function getCurrentTrackName(){
     // the arcade's own background music lives inside its iframe, in a
@@ -3071,10 +3142,10 @@
     if(currentMusic === audTape) return TRACK_NAME_MENU;
     if(currentMusic === audBlvdMusic) return TRACK_NAME_BLVD;
     if(currentMusic === audBlindeyeMusic) return TRACK_NAME_STORE;
-    if(currentMusic === audFranksMusic) return TRACK_NAME_FRANKS;
     if(currentMusic === audHiddenDragonMusic) return TRACK_NAME_HIDDENDRAGON;
     if(currentMusic === audJayDee43) return TRACK_NAME_JAYDEE43;
     if(currentMusic === audLuckyCatBgm) return TRACK_NAME_LUCKYCAT;
+    if(currentMusic === audWebMusic) return TRACK_NAME_WEB;
     return "";
   }
 
@@ -3137,14 +3208,37 @@
     enterSite();
   });
 
+  // ---- keep the main menu's sky loop running. A paused/stalled <video> is
+  // never restarted by the browser on its own (background tab, power saving,
+  // a decode hiccup, a slow first load), so nudge it whenever it should be
+  // playing and isn't. ----
+  var landingVideoWanted = false;
+  function ensureLandingVideo(){
+    if(landingVideoWanted && landingVideo.paused && !document.hidden){
+      landingVideo.play().catch(function(){});
+    }
+  }
+  setInterval(ensureLandingVideo, 2000);
+  document.addEventListener("visibilitychange", ensureLandingVideo);
+  ["stalled", "suspend", "error", "emptied", "abort"].forEach(function(evName){
+    landingVideo.addEventListener(evName, function(){
+      if(!landingVideoWanted) return;
+      if(evName === "error" || evName === "emptied" || evName === "abort"){ try{ landingVideo.load(); }catch(e){} }
+      setTimeout(ensureLandingVideo, 300);
+    });
+  });
+  landingVideo.addEventListener("loadeddata", ensureLandingVideo);
+
   function enterSite(){
     initAudioGraph();
+    if(location.pathname !== "/"){ try{ history.replaceState({ store: null }, "", "/"); }catch(e){} }
 
     introScreen.style.pointerEvents = "none";
     fade(introScreen, 1, 0, 300, "ease");
     setTimeout(function(){ introScreen.style.display = "none"; }, 320);
 
     // start + fade in the landing loop video over 1.5s
+    landingVideoWanted = true;
     landingVideo.play().catch(function(){});
     fade(landingLayer, 0, 1, 1500, "ease");
 
@@ -3186,14 +3280,13 @@
   // ==================================================================
   // menu button behaviour
   // ==================================================================
-  var lockedButtons = [$("btnArtists"), $("btnWork"), $("btnGallery")];
+  var lockedButtons = [$("btnArtists"), $("btnWork")];
   lockedButtons.forEach(function(btn){
     btn.addEventListener("mouseenter", hoverSound);
     btn.addEventListener("click", function(){ play(audInvalid); });
   });
 
   var btnShop = $("btnShop");
-  var btnSubmit = $("btnSubmit");
 
   btnShop.addEventListener("mouseenter", hoverSound);
 
@@ -3205,6 +3298,177 @@
     btnShop.textContent = SHOP_LABEL_DEFAULT;
     btnShop.style.color = "";
   }
+
+  // ---- "surf the web" ----
+  var btnWeb = $("btnWeb");
+  var WEB_LABEL_DEFAULT = "surf the web";
+  var WEB_LABEL_LOADING = "loading\u2026";
+  var webActive = false;
+  var webOpen = false;
+  var webMusicOn = true;
+  btnWeb.addEventListener("mouseenter", hoverSound);
+  btnWeb.addEventListener("click", function(){
+    if(webActive || shopActive) return;
+    webActive = true;
+    play(audSelect);
+    enterWebSection().catch(function(err){
+      webActive = false;
+      btnWeb.textContent = WEB_LABEL_DEFAULT;
+      btnWeb.style.color = "";
+      if(window.console) console.error("web section error", err);
+    });
+  });
+
+  async function enterWebSection(){
+    // same beat as entering the blvd: the label swaps to "loading..." in
+    // yellow for about a second before the screen goes dark
+    var clickedAt = performance.now();
+    await fade(btnWeb, 1, 0, 220, "ease");
+    btnWeb.textContent = WEB_LABEL_LOADING;
+    btnWeb.style.color = "#f3c012";
+    await fade(btnWeb, 0, 1, 220, "ease");
+
+    menuButtons.style.pointerEvents = "none";
+    socialIcons.style.pointerEvents = "none";
+    audioToggles.style.pointerEvents = "none";
+    closeMoreMenu();
+
+    // load the section behind the curtain so it is ready when we fade in
+    // the asset is stored as .txt (the hosting system doesn't accept .html
+    // uploads), so setting iframe.src serves it as text/plain — the browser
+    // shows raw source instead of rendering the page. Fetch the content and
+    // inject it via srcdoc instead, the same way the arcade bundle works.
+    if(!webIframe.srcdoc){
+      try{
+        var webResp = await fetch("/assets/web.html");
+        webIframe.srcdoc = await webResp.text();
+      }catch(e){
+        if(window.console) console.error("failed to load web section:", e);
+      }
+    }
+    var elapsed = performance.now() - clickedAt;
+    if(elapsed < 1000){ await sleep(1000 - elapsed); }
+
+    // menu fades to black
+    await fade(blackout, 0, 1, 600, "ease");
+
+    logo.style.display = "none";
+    menuButtons.style.opacity = 0;
+    socialIcons.style.opacity = 0;
+    audioToggles.style.opacity = 0;
+    audioToggles.style.display = "none"; // the web section has its own volume control
+    stopAndReset(audWind);
+    stopAndReset(audTape);
+
+    webScene.classList.add("active");
+    webOpen = true;
+    routeTo("/web", { web: true });
+
+    // the soundtrack runs for the whole section
+    webMusicOn = true;
+    audWebMusic.muted = audioMuted;
+    audWebMusic.currentTime = 0;
+    play(audWebMusic);
+    swapMusicTrack(audWebMusic);
+    postToWeb({ type: "music-state", on: true });
+
+    // ...and the section fades up out of the black
+    await fade(blackout, 1, 0, 600, "ease");
+    webActive = false;
+  }
+
+  function postToWeb(msg){
+    try{
+      msg.source = "blindeye-parent";
+      webIframe.contentWindow.postMessage(msg, "*");
+    }catch(e){}
+  }
+
+  async function exitWebSection(){
+    if(!webOpen) return;
+    webOpen = false;
+    // fade to black, swap back to the menu, then fade the MENU up from black
+    await fade(blackout, 0, 1, 600, "ease");
+
+    stopAndReset(audWebMusic);
+    webScene.classList.remove("active");
+    webIframe.srcdoc = "";        // reset the desktop for next time
+    webIframe.removeAttribute("srcdoc");
+    audioToggles.style.display = ""; // hidden while the web section (which has its own) was open
+
+    showMainMenu();
+    routeTo("/", { web: false });
+
+    await fade(blackout, 1, 0, 700, "ease");
+    menuButtons.style.pointerEvents = "auto";
+    socialIcons.style.pointerEvents = "auto";
+    audioToggles.style.pointerEvents = "auto";
+  }
+
+  // restores the main menu to its resting state: logo in the menu position,
+  // buttons/icons visible, menu music playing. Used when coming back from
+  // the web section and from the boulevard.
+  function showMainMenu(){
+    // the fades that hid these ran with fill:forwards, so their final
+    // keyframe keeps winning over any inline opacity until it is cancelled
+    [logo, menuButtons, socialIcons, audioToggles, btnShop, btnWeb].forEach(cancelAnim);
+    logo.style.display = "";
+    logo.style.opacity = 1;
+    logo.style.top = isMobile ? "15%" : "8%";
+    logo.style.transform = "translate(-50%,0%)";
+    logoIcon.src = MENU_LOGO_GIF;
+    menuButtons.style.opacity = 1;
+    socialIcons.style.opacity = 1;
+    audioToggles.style.opacity = 1;
+    menuButtons.style.pointerEvents = "auto";
+    socialIcons.style.pointerEvents = "auto";
+    audioToggles.style.pointerEvents = "auto";
+    btnShop.style.opacity = 1;
+    btnWeb.style.opacity = 1;
+    btnShop.textContent = SHOP_LABEL_DEFAULT;
+    btnShop.style.color = "";
+    btnWeb.textContent = WEB_LABEL_DEFAULT;
+    btnWeb.style.color = "";
+    shopActive = false;
+    webActive = false;
+    audWind.muted = audioMuted;
+    play(audWind);
+    swapAmbienceTrack(audWind);
+    audTape.muted = audioMuted;
+    audWind.volume = 1; audTape.volume = 1;
+    play(audTape);
+    swapMusicTrack(audTape);
+
+    // Re-assert visibility with FRESH fades rather than trusting the inline
+    // opacity alone: after the earlier fade-outs the menu's buttons could be
+    // left computing to opacity 0 even with an inline opacity of 1 (seen
+    // after leaving Frank's and the web section). A newly created animation
+    // always wins over whatever was left behind, and it doubles as the
+    // "menu fades up out of black" the visitor sees.
+    [logo, menuButtons, socialIcons, audioToggles].forEach(function(el){ fade(el, 0, 1, 700, "ease"); });
+
+    // the sky loop video was paused on the way to the blvd (and may never
+    // have been running if we came back from another section): show its
+    // layer again and start it. .play() on a playing video is a no-op.
+    landingLayer.style.opacity = 1;
+    cancelAnim(landingLayer);
+    landingVideoWanted = true;
+    landingVideo.play().catch(function(){});
+  }
+
+  window.addEventListener("message", function(evt){
+    var d = evt.data;
+    if(!d || d.source !== "blindeye-web") return;
+    if(d.type === "exit"){
+      exitWebSection();
+    } else if(d.type === "music-toggle"){
+      webMusicOn = !!d.on;
+      if(webMusicOn){ audWebMusic.muted = audioMuted; play(audWebMusic); }
+      else { audWebMusic.pause(); }
+    } else if(d.type === "ready"){
+      postToWeb({ type: "music-state", on: webMusicOn && !audWebMusic.paused });
+    }
+  });
 
   btnShop.addEventListener("click", function(){
     if(shopActive) return;
@@ -3218,8 +3482,6 @@
     });
   });
 
-  // submit your work is locked for now — no click handler (matches the
-  // other locked menu items: inert via CSS, no listener attached)
 
   // ==================================================================
   // "return to main menu" behaviour
@@ -3336,6 +3598,7 @@
   // lucky cat) calls this rather than each hand-rolling its own restore, so
   // there is exactly one place that decides the button's resting state.
   function updateRoomExitVisibility(){
+    updateJustShop(); // arcade open/closed and returns from the rack / hat wall all pass through here
     if(arcadeScene.classList.contains("active")){
       storeExitBtn.style.opacity = 0;
       storeExitBtn.style.pointerEvents = "none";
@@ -3580,12 +3843,15 @@
       });
   }
 
+  // variants(first: 100): a product with more than the page size silently
+  // loses its extra variants (the varsity crewneck has 30 -- at first: 20
+  // its Gold color vanished and Irish Green only got two sizes)
   var PRODUCT_QUERY =
     "query ProductByHandle($handle: String!) {" +
     "  product(handle: $handle) {" +
     "    id title descriptionHtml handle" +
     "    images(first: 5) { edges { node { url altText } } }" +
-    "    variants(first: 20) {" +
+    "    variants(first: 100) {" +
     "      edges { node { id title availableForSale" +
     "        selectedOptions { name value }" +
     "        price { amount currencyCode } } }" +
@@ -3626,17 +3892,53 @@
     });
   }
 
+  // ---- "Just here to shop?" -- a plain link out to the Shopify storefront.
+  // Visible only on the boulevard and inside the Blind Eye store room
+  // (inside.jpg): not the main menu, not the product rack / hat wall / arcade,
+  // not the Hidden Dragon or Frank's interiors. Idempotent -- called from
+  // every place that changes which of those is on screen. ----
+  var JUST_SHOP_URL = "https://blindeyecc.myshopify.com/";
+  var boulevardUp = false; // true from the moment the boulevard is interactive until "return to main menu"
+  function updateJustShop(){
+    var inRoom = inStore && currentStoreKey === "blindeye" &&
+                 blindeyeStore.classList.contains("active") &&
+                 !arcadeScene.classList.contains("active");
+    var show = !franksOpen && ((boulevardUp && !inStore) || inRoom);
+    justShopBtn.classList.toggle("show", !!show);
+    justShopBtn.classList.toggle("inroom", !!inRoom);
+  }
+  justShopBtn.addEventListener("mouseenter", hoverSound);
+  justShopBtn.addEventListener("click", function(){
+    play(audSelect);
+    // leaving the site -- the existing "your cart will be cleared" prompt
+    // handles a non-empty cart, exactly like leaving for Frank's does
+    confirmLeaveIfNeeded(function(){ window.location.href = JUST_SHOP_URL; });
+  });
+
+  // ---- address bar. Only three places get their own URL; everything else
+  // shows the bare domain:
+  //     inside the Blind Eye store (inside.jpg + its shop rack/hat wall/arcade)  /store
+  //     the Lucky Cat game                                                       /luckycat
+  //     the Fortune Cookie game                                                  /fortune
+  // replaceState (not pushState) so the back button behaves exactly as it did
+  // before; the browser tab always reads the same name regardless of page. ----
+  var SITE_TITLE = "Blind Eye Creative Collective";
+  function routeTo(path, state){
+    try{
+      if(location.pathname !== path){ history.replaceState(state || { store: null }, "", path); }
+      else if(state){ history.replaceState(state, "", path); }
+    }catch(e){}
+    document.title = SITE_TITLE;
+  }
+  document.title = SITE_TITLE;
+
   // ---- policies menu: privacy / contact / refund / shipping / terms.
-  // Opens above the email icon in #socialIcons -- the same shared icon row
-  // shows on the main menu and on the boulevard, so it behaves identically
-  // on both. The link stays a real mailto: (fallback if this script didn't
-  // run); clicking it here opens the menu instead. The address itself is
-  // shown under "Contact information". ----
+  // Opens above the three dots on hover (mouse) or tap (touch), and stays open
+  // while the pointer is over the dots or the menu. ----
   function positionMoreMenu(){
-    var r = socEmail.getBoundingClientRect();
+    var r = socMore.getBoundingClientRect();
     var half = (moreMenu.offsetWidth || 210) / 2, margin = 8;
     var cx = r.left + r.width / 2;
-    // keep the whole card on-screen even when the icon sits near an edge
     cx = Math.max(half + margin, Math.min(window.innerWidth - half - margin, cx));
     moreMenu.style.left = Math.round(cx) + "px";
     moreMenu.style.bottom = Math.round(window.innerHeight - r.top + 12) + "px";
@@ -3645,26 +3947,39 @@
     positionMoreMenu();
     moreMenu.classList.add("show");
     moreMenu.setAttribute("aria-hidden", "false");
-    socEmail.setAttribute("aria-expanded", "true");
+    socMore.setAttribute("aria-expanded", "true");
   }
   function closeMoreMenu(){
+    clearTimeout(moreCloseTimer); moreCloseTimer = null;
     moreMenu.classList.remove("show");
     moreMenu.setAttribute("aria-hidden", "true");
-    socEmail.setAttribute("aria-expanded", "false");
+    socMore.setAttribute("aria-expanded", "false");
   }
-  socEmail.addEventListener("mouseenter", hoverSound);
-  socEmail.addEventListener("click", function(evt){
-    evt.preventDefault();   // don't launch the mail app -- open the menu
+  var moreCloseTimer = null;
+  var canHover = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: false };
+  function keepMoreOpen(){ clearTimeout(moreCloseTimer); moreCloseTimer = null; }
+  function scheduleMoreClose(){ keepMoreOpen(); moreCloseTimer = setTimeout(closeMoreMenu, 280); }
+  socMore.addEventListener("mouseenter", function(){
+    hoverSound();
+    if(!canHover.matches) return;   // touch fires a fake mouseenter on tap -- the click handler covers that
+    keepMoreOpen();
+    if(!moreMenu.classList.contains("show")){ openMoreMenu(); }
+  });
+  socMore.addEventListener("mouseleave", function(){ if(canHover.matches){ scheduleMoreClose(); } });
+  moreMenu.addEventListener("mouseenter", function(){ if(canHover.matches){ keepMoreOpen(); } });
+  moreMenu.addEventListener("mouseleave", function(){ if(canHover.matches){ scheduleMoreClose(); } });
+  socMore.addEventListener("click", function(evt){
     evt.stopPropagation();
-    if(moreMenu.classList.contains("show")){
-      closeMoreMenu();
-    } else {
-      play(audSelect);
-      openMoreMenu();
+    if(canHover.matches){            // already opened by hover; a click just keeps it open
+      keepMoreOpen();
+      if(!moreMenu.classList.contains("show")){ play(audSelect); openMoreMenu(); }
+      return;
     }
+    if(moreMenu.classList.contains("show")){ closeMoreMenu(); }
+    else { play(audSelect); openMoreMenu(); }
   });
   document.addEventListener("click", function(evt){
-    if(moreMenu.classList.contains("show") && !moreMenu.contains(evt.target) && !socEmail.contains(evt.target)){
+    if(moreMenu.classList.contains("show") && !moreMenu.contains(evt.target) && !socMore.contains(evt.target)){
       closeMoreMenu();
     }
   });
@@ -3919,7 +4234,13 @@
     cartPanel.classList.toggle("open");
   });
   cartCheckoutBtn.addEventListener("click", function(){
-    if(cartState.checkoutUrl){ window.location.href = cartState.checkoutUrl; }
+    if(cartState.checkoutUrl){
+      // opens in a new tab so the visitor keeps their place in the site; built as a
+      // real link click (not window.open) so popup blockers treat it as the user's own click
+      var a = document.createElement("a");
+      a.href = cartState.checkoutUrl; a.target = "_blank"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
   });
 
   // cart is visible on the boulevard, in Hidden Dragon (once built), and
@@ -4536,7 +4857,8 @@
         renderVariantGroups(product, data.variants);
         renderShopPrice();
       } else if(data.status === "notfound"){
-        shopProductStatus.textContent = "couldn't find handle \"" + product.handle + "\" in Shopify — check the mapping";
+        if(window.console) console.warn("Storefront API returned no product for handle \"" + product.handle + "\" \u2014 publish it to the sales channel this token belongs to");
+        shopProductStatus.textContent = "currently unavailable";
       } else if(data.status === "error"){
         if(window.console) console.error("shop price load error (" + product.handle + "):", data.message);
       }
@@ -4581,15 +4903,48 @@
       container.appendChild(pill);
     });
   }
-  function findMatchingVariant(variants, colorName, sizeName){
+  // selColor / selSize are passed in by each scene (main shop, Hidden Dragon
+  // shop) -- this used to read the MAIN shop's globals directly, so the
+  // Hidden Dragon shop was matching against whatever the main shop last had
+  // selected: it added the wrong size, or found no variant at all
+  function findMatchingVariant(variants, colorName, sizeName, selColor, selSize){
     return variants.filter(function(v){
       var ok = true;
       v.selectedOptions.forEach(function(o){
-        if(colorName && o.name === colorName && o.value !== shopSelectedColor){ ok = false; }
-        if(sizeName && o.name === sizeName && o.value !== shopSelectedSize){ ok = false; }
+        if(colorName && o.name === colorName && o.value !== selColor){ ok = false; }
+        if(sizeName && o.name === sizeName && o.value !== selSize){ ok = false; }
       });
       return ok;
     })[0] || null;
+  }
+
+  // The color/size that should be selected: the visitor's current pick when
+  // that exact combination is in stock; otherwise the same color with its
+  // first in-stock size; otherwise the first in-stock variant overall.
+  // null = nothing at all is in stock. Without this, a product opened on
+  // its first color + first size, and if THAT one combination was sold out
+  // Add to cart stayed disabled even though other sizes were available.
+  function pickAvailableSelection(variants, colorName, sizeName, curColor, curSize){
+    function opt(v, name){
+      var o = v.selectedOptions.filter(function(x){ return x.name === name; })[0];
+      return o ? o.value : null;
+    }
+    var inStock = variants.filter(function(v){ return v.availableForSale; });
+    if(!inStock.length) return null;
+    function sameColor(v){ return !colorName || opt(v, colorName) === curColor; }
+    function sameSize(v){ return !sizeName || opt(v, sizeName) === curSize; }
+    var best = inStock.filter(function(v){ return sameColor(v) && sameSize(v); })[0]
+            || inStock.filter(sameColor)[0]
+            || inStock[0];
+    return { color: colorName ? opt(best, colorName) : null, size: sizeName ? opt(best, sizeName) : null };
+  }
+
+  // plain-language reason for a failed add-to-cart, shown under the price
+  function cartErrorText(err){
+    var m = err && err.message ? String(err.message) : "";
+    if(/sold out|out of stock|not available|inventory|quantity/i.test(m)) return "sold out";
+    if(/fetch|network|load failed/i.test(m) || !m) return "couldn't reach the store \u2014 please try again";
+    return "couldn't add that \u2014 " + m.toLowerCase();
   }
   function refreshVariantSelection(variants, colorName, sizeName){
     // grey out sizes that don't exist (or aren't in stock) for the
@@ -4617,9 +4972,10 @@
         pill.classList.toggle("unavailable", !anyInStock);
       });
     }
-    var variant = findMatchingVariant(variants, colorName, sizeName);
+    var variant = findMatchingVariant(variants, colorName, sizeName, shopSelectedColor, shopSelectedSize);
     shopSelectedVariant = (variant && variant.availableForSale) ? variant : null;
     shopAddToCart.disabled = !shopSelectedVariant;
+    shopProductStatus.textContent = shopSelectedVariant ? "" : "sold out";
     renderShopPrice();
   }
   // when a product has a colorImages map (a Shopify color variant that
@@ -4644,6 +5000,12 @@
     var colorName = optionNames.filter(function(n){ return /^colou?r$/i.test(n); })[0] || null;
     var sizeName = optionNames.filter(function(n){ return /^size$/i.test(n); })[0] || null;
     var extraNames = optionNames.filter(function(n){ return n !== colorName && n !== sizeName; });
+    // single-variant products come back from Shopify as option "Title" with
+    // the one value "Default Title" -- nothing to choose, so no pill group
+    extraNames = extraNames.filter(function(n){
+      var vals = uniqueOptionValues(variants, n);
+      return !(n === "Title" && vals.length === 1 && vals[0] === "Default Title");
+    });
 
     shopColorGroup.style.display = colorName ? "" : "none";
     shopSizeGroup.style.display = sizeName ? "" : "none";
@@ -4652,6 +5014,9 @@
     if(colorName){
       renderPillGroup(shopColorOptions, uniqueOptionValues(variants, colorName), function(value){
         shopSelectedColor = value;
+        // keep the size if this color has it in stock, else move to one that is
+        var keep = pickAvailableSelection(variants, colorName, sizeName, value, shopSelectedSize);
+        if(keep && sizeName && keep.size){ shopSelectedSize = keep.size; selectPill(shopSizeOptions, keep.size); }
         refreshVariantSelection(variants, colorName, sizeName);
         applyColorImage(product, value);
       });
@@ -4669,6 +5034,13 @@
       });
       var firstSize = uniqueOptionValues(variants, sizeName)[0];
       if(firstSize){ selectPill(shopSizeOptions, firstSize); shopSelectedSize = firstSize; }
+    }
+    // open on something the visitor can actually buy, not blindly on the
+    // first color + first size
+    var startSel = pickAvailableSelection(variants, colorName, sizeName, shopSelectedColor, shopSelectedSize);
+    if(startSel){
+      if(colorName && startSel.color){ shopSelectedColor = startSel.color; selectPill(shopColorOptions, startSel.color); applyColorImage(product, startSel.color); }
+      if(sizeName && startSel.size){ shopSelectedSize = startSel.size; selectPill(shopSizeOptions, startSel.size); }
     }
     extraNames.forEach(function(name){
       var wrap = document.createElement("div");
@@ -4694,7 +5066,11 @@
     var product = SHOP_PRODUCTS[shopIndex];
     var variantLabel = [shopSelectedColor, shopSelectedSize].filter(Boolean).join(" / ") || shopSelectedVariant.title;
     addVariantToCart(shopSelectedVariant.id, product.label, variantLabel, shopQty).then(function(){
+      shopProductStatus.textContent = "";
       setCartVisible(true);
+    }).catch(function(err){
+      if(window.console) console.error("add to cart failed (" + product.handle + "):", err);
+      shopProductStatus.textContent = cartErrorText(err);
     });
   });
 
@@ -5109,14 +5485,57 @@
     if(first){ selectPill(hatSizeOptions, first); hatSelectedSize = first; }
   }
 
+  // The hat wall's color names (and the mockup images behind them) are our
+  // own labels, written before the real variant values were known -- e.g. the
+  // wall says "Hot Pink" while Shopify's variant is "Hot Pink/ White/ Hot
+  // Pink". Add to cart looked each hat up by exact name, so every hat whose
+  // label differed (all 7 Create Chinese colors, most of the varsity and
+  // monkey-trucker colors, Camo...) could never resolve to a variant and its
+  // button stayed disabled. This maps each local label to the exact value
+  // Shopify uses (taken from the products export), with a spacing/case-
+  // insensitive match as a safety net for anything added later.
+  var HAT_SHOPIFY_COLOR = {
+    "create-chinese-trucker-hat": {
+      "Black":"Black / White / Black", "Kelly":"Kelly/ White/ Kelly", "Hot Pink":"Hot Pink/ White/ Hot Pink",
+      "Royal":"Royal/ White/ Royal", "Dark Green":"Dark Green /White/Dark Green",
+      "Navy":"Navy/ White/ Navy", "Blue":"Blue / White / Blue"
+    },
+    "blind-eye-varsity-snapback": {
+      "Green":"Kelly Green", "Red":"Red", "Black/Yellow":"Gold / Black / Black",
+      "Black/Red":"Red / Black / Black", "Black":"Black"
+    },
+    "blind-eye-varsity-upside-down-snapback-hat": {
+      "Natural/Blue":"Royal/Natural", "Natural/Green":"Dark Green/Natural",
+      "Natural/Red":"Red/Natural", "Natural/Black":"Black/Natural"
+    },
+    "wordmark-dad-hat": { "Camo":"Green Camo" },
+    "three-wise-monkeys-trucker-hat": {
+      "White":"White", "Black/White":"Black / White / Black", "Hot Pink":"Hot Pink/ White/ Hot Pink",
+      "Royal Blue":"Royal/ White/ Royal", "Red":"Red", "Black":"Black"
+    }
+  };
+  function hatNormColor(str){ return String(str || "").toLowerCase().replace(/\s*\/\s*/g, "/").replace(/\s+/g, " ").trim(); }
+  function hatShopifyColorValue(product, localName, shopifyValues){
+    var map = (product && HAT_SHOPIFY_COLOR[product.handle]) || {};
+    if(map[localName] && shopifyValues.indexOf(map[localName]) !== -1) return map[localName];
+    var n = hatNormColor(localName);
+    return shopifyValues.filter(function(v){ return hatNormColor(v) === n; })[0]
+        || shopifyValues.filter(function(v){ return hatNormColor(v).split("/")[0] === n; })[0]
+        || null; // unresolved -> not purchasable, rather than guessing a wrong variant
+  }
+
   function refreshHatVariantSelection(){
     var color = currentHatColor();
+    var product = currentHatProduct();
     var optionNames = [];
     hatCurrentVariants.forEach(function(v){
       v.selectedOptions.forEach(function(o){ if(optionNames.indexOf(o.name) === -1){ optionNames.push(o.name); } });
     });
     var colorName = optionNames.filter(function(n){ return /^colou?r$/i.test(n); })[0] || null;
     var sizeName = optionNames.filter(function(n){ return /^size$/i.test(n); })[0] || null;
+    var shopifyColors = colorName ? uniqueOptionValues(hatCurrentVariants, colorName) : [];
+    // the Shopify value for the color currently on screen
+    var colorValue = (colorName && color) ? hatShopifyColorValue(product, color.name, shopifyColors) : null;
 
     // grey out sizes that aren't in stock for the currently selected
     // color, same as the shop's refreshVariantSelection does
@@ -5125,7 +5544,7 @@
         var value = pill.dataset.value;
         var match = hatCurrentVariants.filter(function(v){
           var hasSize = v.selectedOptions.some(function(o){ return o.name === sizeName && o.value === value; });
-          var hasColor = !colorName || !color || v.selectedOptions.some(function(o){ return o.name === colorName && o.value === color.name; });
+          var hasColor = !colorName || !color || v.selectedOptions.some(function(o){ return o.name === colorName && o.value === colorValue; });
           return hasSize && hasColor;
         })[0];
         pill.classList.toggle("unavailable", !match || !match.availableForSale);
@@ -5134,25 +5553,29 @@
     // grey out colors with zero in-stock variants across every size
     if(colorName){
       Array.prototype.forEach.call(hatColorOptions.children, function(pill){
-        var value = pill.dataset.value;
-        var anyInStock = hatCurrentVariants.some(function(v){
-          var hasColor = v.selectedOptions.some(function(o){ return o.name === colorName && o.value === value; });
+        var pillValue = hatShopifyColorValue(product, pill.dataset.value, shopifyColors);
+        var anyInStock = !!pillValue && hatCurrentVariants.some(function(v){
+          var hasColor = v.selectedOptions.some(function(o){ return o.name === colorName && o.value === pillValue; });
           return hasColor && v.availableForSale;
         });
         pill.classList.toggle("unavailable", !anyInStock);
       });
     }
 
-    var variant = hatCurrentVariants.filter(function(v){
-      var ok = true;
-      v.selectedOptions.forEach(function(o){
-        if(colorName && o.name === colorName && color && o.value !== color.name){ ok = false; }
-        if(sizeName && o.name === sizeName && o.value !== hatSelectedSize){ ok = false; }
-      });
-      return ok;
-    })[0] || null;
+    var variant = null;
+    if(!(colorName && color && !colorValue)){
+      variant = hatCurrentVariants.filter(function(v){
+        var ok = true;
+        v.selectedOptions.forEach(function(o){
+          if(colorName && o.name === colorName && color && o.value !== colorValue){ ok = false; }
+          if(sizeName && o.name === sizeName && o.value !== hatSelectedSize){ ok = false; }
+        });
+        return ok;
+      })[0] || null;
+    }
 
     hatSelectedVariant = (variant && variant.availableForSale) ? variant : null;
+    if(hatCurrentVariants.length){ hatProductStatus.textContent = hatSelectedVariant ? "" : (variant ? "sold out" : "not available"); }
     renderHatPrice();
     hatAddToCart.disabled = !hatSelectedVariant;
   }
@@ -5186,7 +5609,8 @@
         refreshHatVariantSelection();
         renderHatPrice();
       } else if(data.status === "notfound"){
-        hatProductStatus.textContent = "couldn't find handle \"" + product.handle + "\" in Shopify — check the mapping";
+        if(window.console) console.warn("Storefront API returned no product for handle \"" + product.handle + "\" \u2014 publish it to the sales channel this token belongs to");
+        hatProductStatus.textContent = "currently unavailable";
       } else if(data.status === "error"){
         if(window.console) console.error("hat price load error (" + product.handle + "):", data.message);
       }
@@ -5205,7 +5629,11 @@
     var color = currentHatColor();
     var variantLabel = [color ? color.name : null, hatSelectedSize].filter(Boolean).join(" / ") || hatSelectedVariant.title;
     addVariantToCart(hatSelectedVariant.id, product.label, variantLabel, hatQty).then(function(){
+      hatProductStatus.textContent = "";
       setCartVisible(true);
+    }).catch(function(err){
+      if(window.console) console.error("add to cart failed (" + product.handle + "):", err);
+      hatProductStatus.textContent = cartErrorText(err);
     });
   });
 
@@ -5226,6 +5654,7 @@
     blindeyeStore.classList.remove("active");
     shopScene.classList.remove("active");
     hatScene.classList.add("active");
+    updateJustShop();
     if(!isMobile){ stopRoomPanning(); }
     storeExitBtn.style.opacity = 0;
     storeExitBtn.style.pointerEvents = "none";
@@ -5273,7 +5702,7 @@
   });
 
   // ---- entering / exiting the shop scene ----
-  var SHOP_URL_PATH = "/shop";
+  var SHOP_URL_PATH = "/store"; // the rack is part of the store -- it used to be /shop
 
   async function enterShop(opts){
     var pushHistory = !opts || opts.pushHistory !== false;
@@ -5284,6 +5713,7 @@
     blindeyeStore.classList.remove("active");
     hatScene.classList.remove("active");
     shopScene.classList.add("active");
+    updateJustShop();
     // the room sits behind the shop scene now — stop its cursor-driven
     // panning and hide its exit button so a mouse near the screen edge
     // can't trigger room behavior the visitor can no longer see
@@ -5301,7 +5731,7 @@
   async function exitShop(opts){
     var pushHistory = !opts || opts.pushHistory !== false;
     if(pushHistory){
-      try{ history.pushState({ store: "blindeye", shop: false }, "", "/"); }catch(e){}
+      try{ history.pushState({ store: "blindeye", shop: false }, "", "/store"); }catch(e){}
     }
     await fade(blackout, 0, 1, 500, "ease");
     shopScene.classList.remove("active");
@@ -5760,7 +6190,8 @@
         renderHdShopVariantGroups(product, data.variants);
         renderHdShopPrice();
       } else if(data.status === "notfound"){
-        hdShopProductStatus.textContent = "couldn't find handle \"" + product.handle + "\" in Shopify — check the mapping";
+        if(window.console) console.warn("Storefront API returned no product for handle \"" + product.handle + "\" \u2014 publish it to the sales channel this token belongs to");
+        hdShopProductStatus.textContent = "currently unavailable";
       } else if(data.status === "error"){
         if(window.console) console.error("shop price load error (" + product.handle + "):", data.message);
       }
@@ -5800,9 +6231,10 @@
         pill.classList.toggle("unavailable", !anyInStock);
       });
     }
-    var variant = findMatchingVariant(variants, colorName, sizeName);
+    var variant = findMatchingVariant(variants, colorName, sizeName, hdShopSelectedColor, hdShopSelectedSize);
     hdShopSelectedVariant = (variant && variant.availableForSale) ? variant : null;
     hdShopAddToCart.disabled = !hdShopSelectedVariant;
+    hdShopProductStatus.textContent = hdShopSelectedVariant ? "" : "sold out";
     renderHdShopPrice();
   }
   // when a product has a colorImages map (a Shopify color variant that
@@ -5832,6 +6264,12 @@
     var colorName = optionNames.filter(function(n){ return /^colou?r$/i.test(n); })[0] || null;
     var sizeName = optionNames.filter(function(n){ return /^size$/i.test(n); })[0] || null;
     var extraNames = optionNames.filter(function(n){ return n !== colorName && n !== sizeName; });
+    // single-variant products come back from Shopify as option "Title" with
+    // the one value "Default Title" -- nothing to choose, so no pill group
+    extraNames = extraNames.filter(function(n){
+      var vals = uniqueOptionValues(variants, n);
+      return !(n === "Title" && vals.length === 1 && vals[0] === "Default Title");
+    });
 
     hdShopColorGroup.style.display = colorName ? "" : "none";
     hdShopSizeGroup.style.display = sizeName ? "" : "none";
@@ -5840,6 +6278,8 @@
     if(colorName){
       renderPillGroup(hdShopColorOptions, uniqueOptionValues(variants, colorName), function(value){
         hdShopSelectedColor = value;
+        var keep = pickAvailableSelection(variants, colorName, sizeName, value, hdShopSelectedSize);
+        if(keep && sizeName && keep.size){ hdShopSelectedSize = keep.size; selectPill(hdShopSizeOptions, keep.size); }
         refreshHdShopVariantSelection(variants, colorName, sizeName);
         applyHdShopColorImage(product, value);
       });
@@ -5857,6 +6297,11 @@
       });
       var firstSize = uniqueOptionValues(variants, sizeName)[0];
       if(firstSize){ selectPill(hdShopSizeOptions, firstSize); hdShopSelectedSize = firstSize; }
+    }
+    var startSel = pickAvailableSelection(variants, colorName, sizeName, hdShopSelectedColor, hdShopSelectedSize);
+    if(startSel){
+      if(colorName && startSel.color){ hdShopSelectedColor = startSel.color; selectPill(hdShopColorOptions, startSel.color); applyHdShopColorImage(product, startSel.color); }
+      if(sizeName && startSel.size){ hdShopSelectedSize = startSel.size; selectPill(hdShopSizeOptions, startSel.size); }
     }
     extraNames.forEach(function(name){
       var wrap = document.createElement("div");
@@ -5882,7 +6327,11 @@
     var product = HD_SHOP_PRODUCTS[hdShopIndex];
     var variantLabel = [hdShopSelectedColor, hdShopSelectedSize].filter(Boolean).join(" / ") || hdShopSelectedVariant.title;
     addVariantToCart(hdShopSelectedVariant.id, product.label, variantLabel, hdShopQty).then(function(){
+      hdShopProductStatus.textContent = "";
       setCartVisible(true);
+    }).catch(function(err){
+      if(window.console) console.error("add to cart failed (" + product.handle + "):", err);
+      hdShopProductStatus.textContent = cartErrorText(err);
     });
   });
 
@@ -6081,7 +6530,7 @@
           return;
         }
         var list = result.variants.map(function(v){
-          var o = { price: parseFloat(v.price.amount) };
+          var o = { price: parseFloat(v.price.amount), available: !!v.availableForSale };
           v.selectedOptions.forEach(function(opt){
             if(/^colou?r$/i.test(opt.name)) o.color = opt.value;
             if(/^size$/i.test(opt.name)) o.size = opt.value;
@@ -6095,25 +6544,32 @@
       return;
     }
     if(!msg || msg.source !== "blindeye-arcade" || msg.type !== "add-to-cart") return;
-    var replyOk = function(ok){
+    var replyOk = function(ok, reason){
       try{
-        arcadeIframe.contentWindow.postMessage({ source:"blindeye-parent", type:"add-to-cart-result", key: msg.key, ok: ok }, "*");
+        arcadeIframe.contentWindow.postMessage({ source:"blindeye-parent", type:"add-to-cart-result", key: msg.key, ok: ok, reason: reason || null }, "*");
       }catch(e){}
     };
     fetchProductByHandle(msg.handle).then(function(result){
-      if(!result || result.status !== "loaded"){ replyOk(false); return; }
+      if(!result || result.status !== "loaded"){
+        if(window.console) console.warn("arcade add to cart: product not loaded (" + msg.handle + "):", result && result.status);
+        replyOk(false, result && result.status === "notfound" ? "notfound" : "error"); return;
+      }
       var variant = result.variants.filter(function(v){
         var hasColor = v.selectedOptions.some(function(o){ return /^colou?r$/i.test(o.name) && o.value === msg.color; });
         var hasSize = !msg.size || v.selectedOptions.some(function(o){ return /^size$/i.test(o.name) && o.value === msg.size; });
         return hasColor && hasSize;
       })[0];
-      if(!variant || !variant.availableForSale){ replyOk(false); return; }
+      if(!variant){ replyOk(false, "nomatch"); return; }
+      if(!variant.availableForSale){ replyOk(false, "soldout"); return; }
       var qty = msg.qty && msg.qty > 0 ? msg.qty : 1;
       addVariantToCart(variant.id, result.title, variant.title, qty).then(function(){
         setCartVisible(true);
         replyOk(true);
-      }).catch(function(){ replyOk(false); });
-    }).catch(function(){ replyOk(false); });
+      }).catch(function(err){
+        if(window.console) console.error("arcade add to cart failed (" + msg.handle + "):", err);
+        replyOk(false, /sold out|out of stock|inventory|quantity/i.test(err && err.message || "") ? "soldout" : "error");
+      });
+    }).catch(function(){ replyOk(false, "error"); });
   });
   shopBackBtn.addEventListener("mouseenter", hoverSound);
   shopBackBtn.addEventListener("click", function(){
@@ -6268,6 +6724,7 @@
       currentStoreIndex = newIndex;
       updateArrowStates();
       storeSwitching = false;
+      if(MOBILE_STORES[newIndex].internal === "franks"){ prefetchFranks(); }
     };
   }
 
@@ -6315,7 +6772,7 @@
     var proceed = function(){
       play(audSelect);
       if(store.internal){
-        enterStore(store.internal).catch(function(err){ if(window.console) console.error("enter store error", err); });
+        openStoreInterior(store.internal).catch(function(err){ if(window.console) console.error("enter store error", err); });
       } else {
         setTimeout(function(){ window.location.href = store.url; }, 250);
       }
@@ -6356,9 +6813,11 @@
     storeZones.style.pointerEvents = "none";
     mobileStoreNav.style.opacity = 0;
     mobileStoreNav.style.pointerEvents = "none";
+    mobileStoreNav.style.display = ""; // belt and braces: never start a boulevard visit with it display:none
     currentStoreIndex = 1;
     returnBtn.style.opacity = 0;
     returnBtn.style.pointerEvents = "none";
+    returnBtn.style.display = ""; // cleared on the way back to the menu
     hidePopup();
 
     menuButtons.style.pointerEvents = "none";
@@ -6398,6 +6857,7 @@
     fallingVideo.play().catch(function(){});
     play(audFall);
     audBlvdMusic.muted = audioMuted;
+    audBlvdMusic.volume = 1; // a previous trip back to the menu fades it to 0 and leaves it there
     play(audBlvdMusic);
     swapMusicTrack(audBlvdMusic);
     await fade(fallingLayer, 0, 1, 300, "ease");
@@ -6456,6 +6916,7 @@
     // mid-descent — beneath it
     await fade(fallingLayer, 1, 0, 700, "ease");
     fallingVideo.pause();
+    landingVideoWanted = false; // off on purpose while we're on the boulevard
     landingVideo.pause();
 
     // let the descent finish out
@@ -6523,6 +6984,8 @@
     fade(audioToggles, 0, 1, 800, "ease");
     fade(returnBtn, 0, 1, 800, "ease");
     fade(socialIcons, 0, 1, 800, "ease");
+    boulevardUp = true;
+    updateJustShop();
 
     if(isMobile){
       mobileStoreNav.style.pointerEvents = "auto";
@@ -6546,6 +7009,8 @@
     fade(mobileStoreNav, 1, 0, 300, "ease");
     returnBtn.style.pointerEvents = "none";
     socialIcons.style.pointerEvents = "none";
+    boulevardUp = false;
+    updateJustShop();
     hidePopup();
 
     var PAN_BACK_MS = 4200;
@@ -6607,11 +7072,18 @@
     stopAndReset(audBlvdMusic);
     stopCameraShake();
 
-    // the top of the image has been reached — fade the whole screen to
-    // black, then reload so the experience starts fresh from
-    // "click anywhere to enter" every time
-    await fade(blackout, 0, 1, 700, "ease");
-    window.location.reload();
+    // The pan has reached the top of the photo. Go to black, strip the
+    // boulevard out of the scene completely, then bring the menu back up
+    // out of the black. (This used to reload the page instead, which sent
+    // the visitor all the way back to "click anywhere to enter".)
+    await fade(blackout, 0, 1, 600, "ease");
+
+    resetBoulevardToIdle(); // nothing from the boulevard may survive onto the menu
+
+    showMainMenu();
+    routeTo("/", { store: null });
+
+    await fade(blackout, 1, 0, 700, "ease");
   }
 
   // ==================================================================
@@ -6659,6 +7131,9 @@
 
   function wireStoreZone(elId, key, url, internalKey){
     var el = $(elId);
+    // Frank's is a 16 MB game: start downloading it the moment the visitor
+    // shows interest, so by the time they click it is usually already here
+    if(key === "franks"){ el.addEventListener("mouseenter", function(){ prefetchFranks(); }); }
     el.addEventListener("mouseenter", function(evt){ showPopupFor(key, evt); });
     el.addEventListener("mousemove", positionPopup);
     el.addEventListener("mouseleave", hidePopup);
@@ -6671,7 +7146,7 @@
       var proceed = function(){
         play(audSelect);
         if(internalKey){
-          enterStore(internalKey).catch(function(err){ if(window.console) console.error("enter store error", err); });
+          openStoreInterior(internalKey).catch(function(err){ if(window.console) console.error("enter store error", err); });
         } else {
           window.location.href = url;
         }
@@ -6685,12 +7160,10 @@
   // all on this same page (no navigation away)
   // ==================================================================
   var STORE_MUSIC = {
-    franks: audFranksMusic,
     blindeye: audBlindeyeMusic,
     hiddenDragon: audHiddenDragonMusic
   };
   var STORE_PAGE_EL = {
-    franks: franksStore,
     blindeye: blindeyeStore,
     hiddenDragon: hiddenDragonStore
   };
@@ -6713,6 +7186,7 @@
     if(hidden){ closeMoreMenu(); } // never leave the policies menu floating over a store interior
     socialIcons.style.opacity = hidden ? 0 : 1;
     socialIcons.style.pointerEvents = hidden ? "none" : "auto";
+    updateJustShop();
 
     cancelAnim(returnBtn);
     returnBtn.style.opacity = hidden ? 0 : 1;
@@ -7100,6 +7574,7 @@
   async function openFortuneCookie(){
     if(fcState!=="closed"||currentStoreKey!=="hiddenDragon") return;
     fcState="entering";
+    routeTo("/fortune", { store: "hiddenDragon", game: "fortune" });
     hidePopup();
     play(audSelect);
     setHdExitVisible(false);
@@ -7127,6 +7602,7 @@
   async function closeFortuneCookie(){
     if(fcState!=="open") return;
     fcState="exiting";
+    routeTo("/", { store: null });
     play(audSelect);
     if(fcCountdownInterval) clearInterval(fcCountdownInterval);
     fcBackBtn.classList.remove("show");
@@ -7215,6 +7691,7 @@
  "create without fear.",
  "don't overthink it.",
  "just start.",
+ "use \"LUCKY10\" at checkout.",
  "start messy.",
  "keep experimenting.",
  "make something today.",
@@ -7451,6 +7928,7 @@
   async function openLuckyCat(){
     if(lcState !== "closed" || currentStoreKey !== "hiddenDragon") return;
     lcState = "entering";
+    routeTo("/luckycat", { store: "hiddenDragon", game: "luckycat" });
     hidePopup();
     play(audSelect);
 
@@ -7483,6 +7961,7 @@
   async function closeLuckyCat(){
     if(lcState !== "open") return;
     lcState = "exiting";
+    routeTo("/", { store: null });
     play(audSelect);
     lcStopLoop();
     luckyCatBackBtn.classList.remove("show");
@@ -7573,8 +8052,9 @@
     inStore = true;
     currentStoreKey = key;
 
-    // the URL only ever changes for /shop — entering Frank's, the Blind
-    // Eye room, or Hidden Dragon never touches the address bar
+    // the Blind Eye store (inside.jpg) lives at /store; Frank's and Hidden
+    // Dragon keep the bare domain
+    if(key === "blindeye" && !(opts && opts.pushHistory === false)){ routeTo("/store", { store: "blindeye" }); }
 
     await Promise.all([
       fade(blackout, 0, 1, 500, "ease"),
@@ -7588,9 +8068,9 @@
       STORE_PAGE_EL[k].classList.toggle("active", k === key);
     });
     storeScene.style.display = "block";
+    updateJustShop();
 
     if(key === "blindeye"){ enterRoom(); }
-    document.body.classList.toggle("store-franks", key === "franks");
     document.body.classList.toggle("store-hiddendragon", key === "hiddenDragon");
     if(key === "hiddenDragon"){
       startHdShake();
@@ -7616,14 +8096,14 @@
     // being indoors while still faintly hearing the street outside
     volumeFade(audBlvdAmbience, audBlvdAmbience.volume, STORE_AMBIENCE_LEVEL, 800);
 
-    if(isMobile || key === "franks"){
+    if(isMobile){
       storeExitBtn.style.opacity = 1;
       storeExitBtn.style.pointerEvents = "auto";
     }
 
     await fade(blackout, 1, 0, 500, "ease");
 
-    setCartVisible(key !== "franks");
+    setCartVisible(true);
   }
 
   async function exitStore(opts){
@@ -7631,8 +8111,8 @@
     inStore = false;
     var leavingKey = currentStoreKey;
 
-    // the URL only ever changes for /shop — leaving a store back to the
-    // boulevard never touches the address bar
+    // back on the boulevard: bare domain again
+    if(!(opts && opts.pushHistory === false)){ routeTo("/", { store: null }); }
 
     await fade(blackout, 0, 1, 500, "ease");
 
@@ -7646,11 +8126,11 @@
       document.documentElement.removeEventListener("mouseleave", hdMouseLeave);
       storeExitBtn.classList.remove("pop");
     }
-    document.body.classList.remove("store-franks");
     document.body.classList.remove("store-hiddendragon");
     storeScene.style.display = "none";
 
     setBlvdChromeHidden(false);
+    updateJustShop();
 
     // fade the boulevard music back in, stopping this store's track
     if(leavingKey && STORE_MUSIC[leavingKey]){
@@ -7674,28 +8154,228 @@
     currentStoreKey = null;
   }
 
-  // Frank's: click the photo to spam glizzy.mp3 (no cooldown, overlapping
-  // instances are fine) and bounce the image like a cartoon every time
-  var GLIZZY_SRC = "/assets/eb2533750aa8d3ee9b487bb47d6c7ad7.mp4";
-  franksPhoto.addEventListener("click", function(){
-    var a = new Audio(GLIZZY_SRC);
-    a.volume = 1;
-    a.play().catch(function(){});
-    franksPhoto.classList.remove("bounce");
-    void franksPhoto.offsetWidth; // force reflow so the animation restarts even mid-bounce
-    franksPhoto.classList.add("bounce");
+  // ==================================================================
+  // FRANK'S -- the real game, in a full-screen iframe of its own.
+  //   * from the boulevard: fade to black, game fades up and goes STRAIGHT
+  //     into its intro (the spinning logo) -- no "click anywhere".
+  //   * straight from a search result (/franks): the game's own "click
+  //     anywhere to continue" gate is kept, because that click is also what
+  //     lets the browser play sound.
+  //   * leaving through the game's own menu (EXIT) fades to black and
+  //     lands on the Blind Eye main menu, fading up out of the black.
+  // ==================================================================
+  var FRANKS_URL = "/assets/frank.html";
+  // the preview host stores the game as a text file, which can only be
+  // injected through srcdoc; a real .html file (the deployed site) is loaded
+  // by URL, which is lighter for a 16 MB document
+  var FRANKS_USES_SRCDOC = !/\.html(\?|$)/.test(FRANKS_URL);
+  var franksOpen = false;
+  var franksBusy = false;
+  var franksPrefetch = null;
+
+  function prefetchFranks(){
+    if(!franksPrefetch){
+      franksPrefetch = fetch(FRANKS_URL).then(function(r){
+        if(!r.ok) throw new Error("frank's request failed: " + r.status);
+        return FRANKS_USES_SRCDOC ? r.text() : r.arrayBuffer().then(function(){ return null; });
+      });
+      franksPrefetch.catch(function(){ franksPrefetch = null; }); // allow a retry
+    }
+    return franksPrefetch;
+  }
+
+  function loadFranksFrame(autostart){
+    franksIframe.dataset.autostart = autostart ? "1" : "0";
+    return new Promise(function(resolve, reject){
+      franksIframe.addEventListener("load", function(){ resolve(); }, { once: true });
+      prefetchFranks().then(function(html){
+        if(FRANKS_USES_SRCDOC){ franksIframe.srcdoc = html; }
+        else { franksIframe.src = FRANKS_URL; }
+      }).catch(reject);
+    });
+  }
+
+  function postToFranks(msg){
+    try{ msg.source = "blindeye-parent"; franksIframe.contentWindow.postMessage(msg, "*"); }catch(e){}
+  }
+
+  // put the iframe back to empty (stops the game's audio and frees memory)
+  function unloadFranksFrame(){
+    franksIframe.removeAttribute("srcdoc");
+    franksIframe.src = "about:blank";
+  }
+
+  function showFranksLoadingLater(ms){
+    return setTimeout(function(){ franksLoading.textContent = "loading\u2026"; franksLoading.classList.add("show"); }, ms);
+  }
+
+  async function enterFranksFromBoulevard(){
+    if(franksOpen || franksBusy) return;
+    franksBusy = true;
+    prefetchFranks(); // runs in parallel with the fade below
+    var loadingTimer = showFranksLoadingLater(900);
+
+    await Promise.all([
+      fade(blackout, 0, 1, 500, "ease"),
+      animateBlvdZoom(BLVD_BASE_SCALE, BLVD_ZOOM_SCALE, 500)
+    ]);
+    setBlvdChromeHidden(true);
+    closeMoreMenu();
+    hidePopup();
+    setCartVisible(false);
+
+    // the street goes completely quiet -- the game brings its own soundtrack
+    stopAndReset(audBlvdMusic);
+    stopAndReset(audBlvdAmbience);
+    stopCameraShake();
+
+    franksScene.classList.add("active");
+    franksOpen = true;
+    updateJustShop();
+    routeTo("/franks", { franks: true });
+
+    try{
+      await loadFranksFrame(true);
+    }catch(err){
+      if(window.console) console.error("frank's failed to load", err);
+      clearTimeout(loadingTimer);
+      franksLoading.textContent = "couldn't load frank's \u2014 heading back";
+      franksLoading.classList.add("show");
+      await sleep(1800);
+      franksLoading.classList.remove("show");
+      await backToBoulevardFromFranks();
+      return;
+    }
+    clearTimeout(loadingTimer);
+    franksLoading.classList.remove("show");
+    try{ franksIframe.focus(); }catch(e){}
+    postToFranks({ type: "start" });       // the game begins its intro as the screen comes up
+    await fade(blackout, 1, 0, 600, "ease");
+    franksBusy = false;
+  }
+
+  // load failed: undo the entry and put the boulevard back exactly as it was
+  async function backToBoulevardFromFranks(){
+    franksScene.classList.remove("active");
+    franksOpen = false;
+    unloadFranksFrame();
+    routeTo("/", { store: null });
+    setBlvdChromeHidden(false);
+    updateJustShop();
+    audBlvdMusic.muted = audioMuted; audBlvdMusic.volume = 0;
+    play(audBlvdMusic); volumeFade(audBlvdMusic, 0, 1, 1200); swapMusicTrack(audBlvdMusic);
+    audBlvdAmbience.muted = audioMuted; audBlvdAmbience.volume = 0;
+    play(audBlvdAmbience); volumeFade(audBlvdAmbience, 0, 1, 1200);
+    setCartVisible(true);
+    await Promise.all([
+      fade(blackout, 1, 0, 500, "ease"),
+      animateBlvdZoom(BLVD_ZOOM_SCALE, BLVD_BASE_SCALE, 500)
+    ]);
+    franksBusy = false;
+  }
+
+  // arrived straight at blindeye.cc/franks (e.g. from a search result)
+  function openFranksDirect(){
+    franksOpen = true;
+    franksBusy = true;
+    franksScene.classList.add("active");
+    var loadingTimer = showFranksLoadingLater(250);
+    loadFranksFrame(false).then(function(){
+      clearTimeout(loadingTimer);
+      franksLoading.classList.remove("show");
+      try{ franksIframe.focus(); }catch(e){}
+      franksBusy = false;
+    }).catch(function(err){
+      if(window.console) console.error("frank's failed to load", err);
+      clearTimeout(loadingTimer);
+      franksLoading.textContent = "couldn't load frank's \u2014 refresh to try again";
+      franksLoading.classList.add("show");
+      franksBusy = false;
+    });
+  }
+
+  async function exitFranksToMenu(){
+    if(!franksOpen || franksBusy) return;
+    franksBusy = true;
+    await fade(blackout, 0, 1, 600, "ease");
+
+    franksScene.classList.remove("active");
+    franksOpen = false;
+    unloadFranksFrame();
+
+    resetBoulevardToIdle();
+    if(!entered){
+      // came in from a search result and never saw the site's own intro:
+      // the visitor has already clicked, so open the menu the normal way
+      entered = true;
+      enterSite();
+    } else {
+      showMainMenu();
+    }
+    routeTo("/", { store: null });
+
+    await fade(blackout, 1, 0, 700, "ease");
+    franksBusy = false;
+  }
+
+  window.addEventListener("message", function(evt){
+    var d = evt.data;
+    if(!d || d.source !== "blindeye-frank") return;
+    if(evt.source !== franksIframe.contentWindow) return;
+    if(d.type === "exit"){ exitFranksToMenu(); }
   });
+
+  function openStoreInterior(key){
+    if(key === "franks"){ return enterFranksFromBoulevard(); }
+    return enterStore(key);
+  }
+
+  // everything the boulevard leaves behind -- used whenever we go from the
+  // boulevard (or one of its stores) straight to the main menu
+  function resetBoulevardToIdle(){
+    stopAndReset(audBlvdAmbience);
+    stopAndReset(audBlvdMusic);
+    stopCameraShake();
+    cancelBlvdImgAnimations();
+    cancelAnim(blvdLayer);
+    blvdLayer.style.transform = "scale(" + BLVD_BASE_SCALE + ")";
+    blvdLayer.style.opacity = 0;
+    blvdLayer.style.pointerEvents = "none";
+    storeZones.style.opacity = 0;
+    storeZones.style.pointerEvents = "none";
+    mobileStoreNav.style.opacity = 0;
+    mobileStoreNav.style.pointerEvents = "none";
+    mobileStoreNav.style.display = ""; // setBlvdChromeHidden(true) leaves it display:none on phones
+    returnBtn.style.opacity = 0;
+    returnBtn.style.pointerEvents = "none";
+    returnBtn.style.display = "none";
+    storeExitBtn.style.opacity = 0;
+    storeExitBtn.style.pointerEvents = "none";
+    storeScene.style.display = "none";
+    Object.keys(STORE_PAGE_EL).forEach(function(k){ STORE_PAGE_EL[k].classList.remove("active"); });
+    justShopBtn.classList.remove("show", "inroom");
+    fallingLayer.style.opacity = 0;
+    try{ fallingVideo.pause(); fallingVideo.currentTime = 0; }catch(e){}
+    hidePopup();
+    closeMoreMenu();
+    setCartVisible(false);
+    inStore = false;
+    currentStoreKey = null;
+    boulevardUp = false;
+    currentStoreIndex = 1;
+  }
 
   wireStoreZone("zoneHiddenDragon", "hiddenDragon", "https://blindeyecollective.com/hiddendragon", "hiddenDragon");
   hdLuckyCat.addEventListener("mouseenter", function(evt){ showPopupFor("luckyCat", evt); });
   hdLuckyCat.addEventListener("mousemove", positionPopup);
   hdLuckyCat.addEventListener("mouseleave", hidePopup);
   wireStoreZone("zoneBlindEye", "blindeye", "https://blindeyecollective.com/store", "blindeye");
-  wireStoreZone("zoneFranks", "franks", "https://blindeyecollective.com/franks", "franks");
+  wireStoreZone("zoneFranks", "franks", "https://blindeye.cc/franks", "franks");
 
   // keep the browser's back/forward buttons in sync with the in-page store
   // transitions, without pushing a duplicate history entry each time
   window.addEventListener("popstate", function(evt){
+    if(franksOpen) return; // the game owns the screen; its own EXIT is the way out
     var state = evt.state;
     var shopIsOpen = shopScene.classList.contains("active");
 
@@ -7730,6 +8410,11 @@
       }
     }
   });
+
+
+  // visitors who land on blindeye.cc/franks (search results, shared links)
+  // go straight to the game instead of the site's intro screen
+  if(/^\/franks\/?$/.test(location.pathname)){ openFranksDirect(); }
 
 })();
 </script>
