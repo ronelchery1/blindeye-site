@@ -754,8 +754,8 @@ body.crt-off{animation:crtOff .45s ease-in both;pointer-events:none}
       <fieldset class="gb">
         <legend>FILES</legend>
         <div class="fgrid">
-          <label class="fld"><span>Project Files <b class="rq">*</b></span><input class="xin" id="be-project-files" type="file" name="finalProject" multiple required accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.m4v,.pdf"><small>Upload 1–5 files. Max 50 MB each, 150 MB combined. JPG, PNG, WEBP, GIF, MP4, MOV, M4V, or PDF.</small></label>
-          <label class="fld"><span>Proof <b class="rq">*</b></span><input class="xin" id="be-proof-file" type="file" name="proof" required accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.m4v"><small>One image or video showing your process. Max 25 MB. Separate from your project files.</small></label>
+          <label class="fld"><span>Final Project <b class="rq">*</b></span><input class="xin" type="file" id="be-project-files" name="finalProject" multiple required accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,application/pdf"><small>Choose 1–5 files. Each file up to 50 MB, 150 MB total.</small></label>
+          <label class="fld"><span>Proof <b class="rq">*</b></span><input class="xin" type="file" id="be-proof-file" name="proof" required accept="image/*,video/mp4,video/quicktime"><small>One image or MP4/MOV/M4V video, up to 25 MB.</small></label>
         </div>
       </fieldset>
       <label class="agree"><input class="cb" type="checkbox" name="agreement" value="Agreed" required><span>I agree to the Blind Eye Creative Collective Submission Agreement. <b class="rq">*</b></span></label>
@@ -1099,39 +1099,53 @@ document.getElementById("be-submission-form").addEventListener("submit",async e=
   const projectInput=document.getElementById('be-project-files');
   const proofInput=document.getElementById('be-proof-file');
   const projectFiles=Array.from(projectInput.files||[]);
-  const proofFile=proofInput.files&&proofInput.files[0];
-  const MAX_PROJECT=50*1024*1024, MAX_TOTAL=150*1024*1024, MAX_PROOF=25*1024*1024;
-  const projectTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/quicktime','video/x-m4v','application/pdf']);
-  const proofTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/quicktime','video/x-m4v']);
+  const proofFile=(proofInput.files||[])[0];
+  const maxProject=50*1024*1024, maxTotal=150*1024*1024, maxProof=25*1024*1024;
   if(projectFiles.length<1||projectFiles.length>5){setFormStatus('err','Choose between 1 and 5 project files.');return}
-  if(projectFiles.some(f=>!f.size||f.size>MAX_PROJECT)){setFormStatus('err','Each project file must be 50 MB or smaller.');return}
-  if(projectFiles.reduce((sum,f)=>sum+f.size,0)>MAX_TOTAL){setFormStatus('err','Your project files must total 150 MB or less.');return}
-  if(projectFiles.some(f=>!projectTypes.has(f.type))){setFormStatus('err','Project files must be JPG, PNG, WEBP, GIF, MP4, MOV, M4V, or PDF.');return}
-  if(!proofFile||!proofFile.size||proofFile.size>MAX_PROOF){setFormStatus('err','Choose one proof file that is 25 MB or smaller.');return}
-  if(!proofTypes.has(proofFile.type)){setFormStatus('err','Proof must be an image or MP4, MOV, or M4V video.');return}
-
-  setBusy(true);setFormStatus('busy','Uploading project files...');$('#sb-f').textContent='Uploading...';logEvent('Uploading submission...');
+  if(projectFiles.some(file=>file.size<=0||file.size>maxProject)){setFormStatus('err','Each project file must be 50 MB or smaller.');return}
+  if(projectFiles.reduce((sum,file)=>sum+file.size,0)>maxTotal){setFormStatus('err','Your project files must total 150 MB or less.');return}
+  if(!proofFile||proofFile.size<=0||proofFile.size>maxProof){setFormStatus('err','Choose one proof file that is 25 MB or smaller.');return}
+  setBusy(true);setFormStatus('busy','Uploading project files...');$('#sb-f').textContent='Uploading...';
+  logEvent('Uploading submission files...');
+  async function uploadOne(file,kind){
+    const url=`${SUBMISSION_API_URL}/upload?kind=${kind}&name=${encodeURIComponent(file.name)}`;
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+    let data=null;try{data=await response.json()}catch(_){}
+    if(!response.ok||!data||data.success!==true||typeof data.url!=='string'){
+      const message=data&&(data.error||data.message);
+      const err=new Error(typeof message==='string'?message:`Could not upload ${file.name}.`);err.fromApi=true;throw err;
+    }
+    return data.url;
+  }
   try{
-    const uploadOne=async(file,kind,index,total)=>{
-      setFormStatus('busy',kind==='project'?'Uploading project file '+index+' of '+total+'...':'Uploading proof file...');
-      const response=await fetch(`${SUBMISSION_API_URL}/upload?kind=${kind}&name=${encodeURIComponent(file.name)}`,{method:'POST',headers:{'Content-Type':file.type},body:file});
-      let data=null;try{data=await response.json()}catch(_){}
-      if(!response.ok||!data||!data.url){const err=new Error(data&&(data.error||data.message)||'File upload failed.');err.fromApi=true;throw err}
-      return data.url;
-    };
     const projectUrls=[];
-    for(let i=0;i<projectFiles.length;i++)projectUrls.push(await uploadOne(projectFiles[i],'project',i+1,projectFiles.length));
-    const proofUrl=await uploadOne(proofFile,'proof',1,1);
-    setFormStatus('busy','Saving submission details...');
-    const formData=new FormData(beForm);formData.delete('finalProject');formData.delete('proof');
+    for(let i=0;i<projectFiles.length;i++){
+      setFormStatus('busy',`Uploading project file ${i+1} of ${projectFiles.length}...`);
+      projectUrls.push(await uploadOne(projectFiles[i],'project'));
+    }
+    setFormStatus('busy','Uploading proof file...');
+    const proofUrl=await uploadOne(proofFile,'proof');
+    const formData=new FormData(beForm);
+    formData.delete('finalProject');formData.delete('proof');
     formData.set('projectUrls',JSON.stringify(projectUrls));formData.set('proofUrl',proofUrl);
+    setFormStatus('busy','Sending submission details...');
     const response=await fetch(`${SUBMISSION_API_URL}/submit`,{method:'POST',body:formData});
     let data=null;try{data=await response.json()}catch(_){}
-    if(!response.ok||(data&&data.success===false)){const err=new Error(data&&(data.error||data.message)||'Submission could not be saved.');err.fromApi=true;throw err}
-    setFormStatus('ok','Submission received. Your work has been uploaded successfully.');beForm.reset();fDirty=false;
-    $('#sb-f').textContent='Submission received';$('#s-form').textContent='Submission received at '+nowTime()+'.';logEvent('Submission received.');
-  }catch(err){const detail=err&&err.fromApi&&err.message?err.message:'';setFormStatus('err','Something went wrong while submitting.'+(detail?' '+detail:' Please try again.'));playError();$('#sb-f').textContent='Submission failed';logEvent('Submission failed.');}
-  finally{setBusy(false)}
+    if(!response.ok||!data||data.success!==true){
+      const apiMsg=data&&(data.error||data.message);
+      const err=new Error(typeof apiMsg==='string'?apiMsg:'Submission details could not be saved.');err.fromApi=true;throw err;
+    }
+    setFormStatus('ok','Submission received. Your work has been uploaded successfully.');
+    beForm.reset();fDirty=false;
+    $('#sb-f').textContent='Submission received';
+    $('#s-form').textContent='Submission received at '+nowTime()+'.';
+    logEvent('Submission received.');
+  }catch(err){
+    const detail=err&&err.message?err.message:'';
+    setFormStatus('err','Something went wrong while submitting.'+(detail?' '+detail:' Please try again.'));playError();
+    $('#sb-f').textContent='Submission failed';
+    logEvent('Submission failed.');
+  }finally{setBusy(false)}
 });
 
 /* ---------- submission center ---------- */
