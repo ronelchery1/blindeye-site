@@ -24,6 +24,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!--/ICONS-->
 <style>
+/* Arial Black is not installed on phones. Use the real one where it exists, otherwise the bundled Archivo Black (SIL OFL, see /assets/archivo-black-OFL.txt). */
+@font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
   :root{
     --yellow:#f3c012;
     --bg:#000;
@@ -3061,6 +3063,7 @@
   var AMBIENCE_GAIN = 1.35;
   var SFX_GAIN = 1.3;
   var CAT_PURR_GAIN = 2.2;
+  var WEB_MUSIC_GAIN = 0.4; // the "surf the web" soundtrack plays at 40% (a gain node also works on iPhones, where audio.volume is ignored)
 
   function boostGain(el, gainValue){
     try{
@@ -3081,6 +3084,7 @@
       boostGain(audSelect, SFX_GAIN);
       boostGain(audInvalid, SFX_GAIN);
       boostGain(audCatPurr, CAT_PURR_GAIN);
+      boostGain(audWebMusic, WEB_MUSIC_GAIN);
     }catch(e){ /* WebAudio unavailable — fall back to plain playback */ }
   }
 
@@ -3600,6 +3604,14 @@
   // there is exactly one place that decides the button's resting state.
   function updateRoomExitVisibility(){
     updateJustShop(); // arcade open/closed and returns from the rack / hat wall all pass through here
+    // a product page (shop rack / hat wall) is covering the room: the room's big
+    // back button stays hidden there. Phones fire resize events while the address
+    // bar slides in and out, and that used to bring the button back on top.
+    if(shopScene.classList.contains("active") || hatScene.classList.contains("active")){
+      storeExitBtn.style.opacity = 0;
+      storeExitBtn.style.pointerEvents = "none";
+      return;
+    }
     if(arcadeScene.classList.contains("active")){
       storeExitBtn.style.opacity = 0;
       storeExitBtn.style.pointerEvents = "none";
@@ -6368,6 +6380,7 @@
     storeExitBtn.style.pointerEvents = "none";
     await fade(blackout, 0, 1, HD_SHOP_FADE_MS, "ease");
     hdShopScene.classList.add("active");
+    setHdExitVisible(false); // the cursor may have popped the store's back button during the fade
     renderHdShopRack();
     goToHdGarment(hdShopIndex, true);
     hdShopBackBtn.style.opacity = 1;
@@ -7289,6 +7302,7 @@
     storeExitBtn.style.pointerEvents = show ? "auto" : "none";
   }
   function hdMouseMove(evt){
+    if(hdShopScene.classList.contains("active")){ setHdExitVisible(false); return; } // product pages have their own back button
     if(lcState !== "closed") return;
     if(fcState !== "closed") return;
     setHdExitVisible(evt.clientY >= window.innerHeight * (2 / 3));
@@ -8163,7 +8177,7 @@
   //     anywhere to continue" gate is kept, because that click is also what
   //     lets the browser play sound.
   //   * leaving through the game's own menu (EXIT) fades to black and
-  //     lands on the Blind Eye main menu, fading up out of the black.
+  //     lands back on the boulevard, fading up out of the black.
   // ==================================================================
   var FRANKS_URL = "/assets/frank.html";
   // the preview host stores the game as a text file, which can only be
@@ -8300,14 +8314,24 @@
     franksBusy = true;
     await fade(blackout, 0, 1, 600, "ease");
 
+    if(boulevardUp){
+      // the visitor came in from the boulevard, which is still sitting behind
+      // the game: put the street back exactly as it was, so the Blind Eye
+      // store, Hidden Dragon and the Frank's store are all reachable again
+      await backToBoulevardFromFranks();
+      startCameraShake(); // entering the game stopped the street's camera shake
+      return;
+    }
+
+    // the visitor landed straight on /franks (search result, shared link) and
+    // has never seen the street: open the site the normal way, then walk them
+    // down to the boulevard exactly as the "explore the blvd" button does
     franksScene.classList.remove("active");
     franksOpen = false;
     unloadFranksFrame();
 
     resetBoulevardToIdle();
     if(!entered){
-      // came in from a search result and never saw the site's own intro:
-      // the visitor has already clicked, so open the menu the normal way
       entered = true;
       enterSite();
     } else {
@@ -8317,6 +8341,8 @@
 
     await fade(blackout, 1, 0, 700, "ease");
     franksBusy = false;
+    await sleep(900); // let the menu finish fading in
+    if(!shopActive && !webActive && !franksOpen){ btnShop.click(); }
   }
 
   window.addEventListener("message", function(evt){
