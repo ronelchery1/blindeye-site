@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frank's – America's #1 Hot Dog Simulator</title>
 <style>
+/* Arial Black is not installed on phones. Use the real one where it exists, otherwise the bundled Archivo Black (SIL OFL, see /assets/archivo-black-OFL.txt). */
+@font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root{--u:calc(min(100vw,150vh)/100);--bar:calc(2.6*var(--u));--tile:calc(98.07*var(--u));--mustard:#f2a900;--red:#ff0000}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;font-family:"Arial Black","Arial Bold",Arial,sans-serif;user-select:none}
@@ -931,8 +933,10 @@ function pvHTML(it){
 }
 setInterval(()=>{document.querySelectorAll(".cimg.cycle").forEach(b=>{const k=b.children;if(k.length<2)return;const i=((+b.dataset.i||0)+1)%k.length;b.dataset.i=i;for(let j=0;j<k.length;j++)k[j].classList.toggle("on",j===i)})},450);   // "gif" previews
 function tipText(it,kind){
-  if(it.multi)return "Click to select, then click and drag to sprinkle";
-  if(kind==="sauce")return "Click to select, then hold to pour";
+  const tap=!!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches);   // touch screens: tap instead of click
+  if(it.multi)return tap?"Tap to select, then touch and drag to sprinkle":"Click to select, then click and drag to sprinkle";
+  if(kind==="sauce")return tap?"Tap to select, then touch and hold to pour":"Click to select, then hold to pour";
+  if(tap)return "Tap to select, then tap to place";
   if(it.click)return "Click to select, then click to drop";
   return "Click and drag to place";
 }
@@ -946,11 +950,11 @@ function hideTip(){$("tip").classList.remove("show")}
 function fillCards(box,list,kindArg){
   list.forEach(it=>{
     const kind=it.kind||kindArg;
-    const c=document.createElement("button");c.className="card";c.dataset.id=it.id;c.dataset.kind=kind;if(it.click)c.dataset.click="1";c.setAttribute("aria-label",it.label);
+    const c=document.createElement("button");c.className="card";c.dataset.id=it.id;c.dataset.kind=kind;if(it.click||(!it.multi&&kind!=="sauce"))c.dataset.click="1";c.setAttribute("aria-label",it.label);
     const fs=Math.min(2.0,17.2/(it.label.length*0.74));
     c.innerHTML=`<div class="cimg${({multi:" multi",cycle:" cycle"})[pvMode(it)]||""}">${pvHTML(it)}</div><span class="clab" style="font-size:calc(${fs.toFixed(2)}*var(--u))">${esc(it.label)}</span>`;
     c.addEventListener("mouseenter",()=>{sfx("sfx4");showTip(c,tipText(it,kind))});c.addEventListener("mouseleave",hideTip);c.addEventListener("pointerdown",hideTip);
-    c.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pend={kind,it,sx:e.clientX,sy:e.clientY,box,sl:box.scrollLeft,mode:null}});
+    c.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pend={kind,it,sx:e.clientX,sy:e.clientY,box,sl:box.scrollLeft,mode:null,touch:e.pointerType!=="mouse"}});
     box.appendChild(c);
   });
 }
@@ -1019,17 +1023,18 @@ function calcProfile(src,w,h){
 /* Random rotation on drop: each rotated/mirrored sprite is rendered once (cached per 10 degrees) and gets its own
    collision outline, so what you see is exactly what collides. Every piece turns up to 60 degrees either way. */
 const ROT={coleslaw:60,fry:60,mozzarella:60,corn:60,banana_pepper:60,diced_onion:60,blue_cheese:60,feta:60,diced_tomato:60,marshmallow:60,popcorn:60,pineapple:60,mac_n_cheese:60};   // max +/- degrees
+const ROT_MAX_PX=256;
 function rotSprite(d,ang,flip){
   if(!d._im||(!ang&&!flip))return d;
   const key=ang+(flip?"f":""),c=d._rot||(d._rot={});if(c[key])return c[key];
-  const a=ang*Math.PI/180,w=d._im.naturalWidth,h=d._im.naturalHeight,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),W=Math.ceil(w*ca+h*sa)+2,H=Math.ceil(w*sa+h*ca)+2;
+  const a=ang*Math.PI/180,w0=d._im.naturalWidth,h0=d._im.naturalHeight,sc=Math.min(1,ROT_MAX_PX/Math.max(w0,h0)),w=w0*sc,h=h0*sc,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),W=Math.ceil(w*ca+h*sa)+2,H=Math.ceil(w*sa+h*ca)+2;   // sc: build the rotated copy at most ROT_MAX_PX on its long side (full size made every new angle stall the pour)
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d",{willReadFrequently:true});
   cx.imageSmoothingQuality="high";cx.translate(W/2,H/2);cx.rotate(a);if(flip)cx.scale(-1,1);cx.drawImage(d._im,-w/2,-h/2,w,h);
   const px=cx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(px[(y*W+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return d;
   const cw=x1-x0+1,ch=y1-y0+1,c2=document.createElement("canvas");c2.width=cw;c2.height=ch;c2.getContext("2d").drawImage(cv,x0,y0,cw,ch,0,0,cw,ch);
-  return c[key]={w:cw,h:ch,src:c2.toDataURL("image/png"),_p:calcProfile(c2,cw,ch)};
+  return c[key]={w:cw/sc,h:ch/sc,src:c2.toDataURL("image/png"),_p:calcProfile(c2,cw,ch)};   // w/h stay in the original sprite units, so sizes and collisions are unchanged
 }
 const byUid=u=>ITEMS.find(i=>i.uid===u);
 function makeItem(s){
@@ -1067,7 +1072,7 @@ function toStage(e){
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function startSpawn(p,e){
-  if(p.kind==="sauce"||p.it.click)return;                          // sauces are poured and click-items are clicked, not dragged
+  if(p.kind==="sauce"||p.it.click||p.touch)return;                 // sauces are poured and click-items are clicked, not dragged; on a touch screen every card is tapped to select, then the board is tapped to place
   setSauce(null);setDrop(null);
   const pt=toWorld(toStage(e)), it=makeItem({kind:p.kind,id:p.it.id,x:pt.x,y:pt.y});
   drag={it,fromCard:true,armed:false,dx:0,dy:0,start:null}; it.dragging=true; it.el.classList.add("drag"); $("world").classList.add("drag"); moveDrag(e);
@@ -1120,7 +1125,7 @@ window.addEventListener("pointermove",e=>{
   if(scatter){const w=toWorld(toStage(e));scatter.x=w.x;scatter.y=w.y}
   if(pourLive){const w=toWorld(toStage(e));pourLive.x=w.x;pourLive.y=w.y;if(pourLive.samples.length<900)pourLive.samples.push({t:performance.now()-pourLive.t0,x:w.x,y:w.y})}
 });
-const dropAll=e=>{if(drag)endDrag(e);if(pourLive)endPour();if(scatter)endScatter();if(pend&&!pend.mode&&pend.kind==="sauce")toggleSauce(pend.it.id);else if(pend&&!pend.mode&&pend.it.click)toggleDrop(pend.kind,pend.it.id);pend=null};
+const dropAll=e=>{if(drag)endDrag(e);if(pourLive)endPour();if(scatter)endScatter();if(pend&&!pend.mode&&pend.kind==="sauce")toggleSauce(pend.it.id);else if(pend&&!pend.mode&&(pend.it.click||pend.touch))toggleDrop(pend.kind,pend.it.id);pend=null};
 window.addEventListener("pointerup",dropAll);
 window.addEventListener("pointercancel",dropAll);
 window.addEventListener("blur",()=>dropAll({clientX:-9999,clientY:-9999}));
@@ -1248,6 +1253,7 @@ function tick(t){
   }
   if(uzT===1&&uz===1&&(Math.abs(camX)>.001||Math.abs(camY)>.001)){camX*=1-Math.min(1,dt*10);camY*=1-Math.min(1,dt*10);if(Math.abs(camX)<=.001)camX=0;if(Math.abs(camY)<=.001)camY=0;camDirty=true}   // back at 100%: glide home
   if(camDirty){zoom=az*uz;$("world").style.transform=`translate(${(camX*UPX).toFixed(2)}px,${(camY*UPX).toFixed(2)}px) scale(${zoom.toFixed(4)})`}
+  scatterTick(performance.now());                               // spawn first, so every new piece is positioned below in the SAME frame it appears (no flash at the left edge)
   if(ITEMS.length){
     hasSauce=false;for(let y=0;y<GROWS;y++)if(rowCnt[y]){hasSauce=true;break}
     UPX=$("stage").clientWidth/100;
@@ -1258,7 +1264,6 @@ function tick(t){
       it.el.style.zIndex=zOf(it,zmap,0);
     }
   }
-  scatterTick(performance.now());
   sauceTick();
 }
 requestAnimationFrame(tick);
@@ -1307,7 +1312,13 @@ function setSauce(id){sauceSel=id;if(id)dropSel=null;document.querySelectorAll('
 function setDrop(sel){dropSel=sel;if(sel)sauceSel=null;
   document.querySelectorAll('.card[data-kind="sauce"]').forEach(c=>c.classList.remove("sel"));
   document.querySelectorAll('.card[data-click="1"]').forEach(c=>c.classList.toggle("sel",!!sel&&c.dataset.id===sel.id&&c.dataset.kind===sel.kind));syncMode()}
-function toggleDrop(kind,id){sfx("sfx4");const d0=DATA[kind].find(x=>x.id===id);setDrop(dropSel&&dropSel.id===id?null:{kind,id,multi:!!(d0&&d0.multi)})}
+function warmRot(kind,id){   // build this topping's rotated sprites in idle time, while the player is still choosing where to pour, so the pour itself finds them ready
+  const rm=ROT[id],d0=DATA[kind]&&DATA[kind].find(x=>x.id===id);if(!rm||!d0||d0._warm)return;d0._warm=true;
+  const jobs=[];(d0.variants||[d0]).forEach(v=>{for(let a=-rm;a<=rm;a+=10)for(const f of[0,1])if(a||f)jobs.push([v,a,f])});
+  const idle=window.requestIdleCallback||(fn=>setTimeout(()=>fn({timeRemaining:()=>10}),40));
+  (function run(dl){if(jobs.length&&dl.timeRemaining()>6){const j=jobs.pop();try{rotSprite(j[0],j[1],j[2])}catch(e){}}if(jobs.length)idle(run)})({timeRemaining:()=>10});
+}
+function toggleDrop(kind,id){sfx("sfx4");const d0=DATA[kind].find(x=>x.id===id);setDrop(dropSel&&dropSel.id===id?null:{kind,id,multi:!!(d0&&d0.multi)});if(dropSel)warmRot(kind,id)}
 function toggleSauce(id){sfx("sfx4");setSauce(sauceSel===id?null:id)}
 $("pad").addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
