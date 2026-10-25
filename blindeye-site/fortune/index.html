@@ -12,9 +12,18 @@
 <meta property="og:title" content="Fortune Cookie | Blind Eye Creative Collective">
 <meta property="og:description" content="Stuck in a creative block? Crack open Blind Eye’s Fortune Cookie for a fresh creative idea, a new direction, or the spark you need to start creating again.">
 <meta property="og:url" content="https://blindeye.cc/fortune">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://blindeye.cc/assets/preview.jpg">
+<meta property="og:image:secure_url" content="https://blindeye.cc/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Blind Eye boulevard: Hidden Dragon, the Blind Eye store and Frank's">
+<link rel="image_src" href="https://blindeye.cc/assets/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fortune Cookie | Blind Eye Creative Collective">
 <meta name="twitter:description" content="Stuck in a creative block? Crack open Blind Eye’s Fortune Cookie for a fresh creative idea, a new direction, or the spark you need to start creating again.">
+<meta name="twitter:image" content="https://blindeye.cc/assets/preview.jpg">
+<meta name="twitter:image:alt" content="The Blind Eye boulevard: Hidden Dragon, the Blind Eye store and Frank's">
 <!--/SEO-->
 <!--ICONS-->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -3833,7 +3842,7 @@
   // and ready — it just needs this one value to start pulling real data.
   // Until it's set, the rack still works fully with placeholder cards and
   // a locally-held cart, so the whole interaction is testable right now.
-  var SHOPIFY_DOMAIN = "kzvcqa-yh.myshopify.com";
+  var SHOPIFY_DOMAIN = "blindeyecc.myshopify.com";
   var SHOPIFY_API_VERSION = "2026-07";
   var SHOPIFY_STOREFRONT_TOKEN = "5eef26754bd3a80cb467410cfcd83f98";
 
@@ -8070,10 +8079,17 @@
     // Dragon keep the bare domain
     if(key === "blindeye" && !(opts && opts.pushHistory === false)){ routeTo("/store", { store: "blindeye" }); }
 
-    await Promise.all([
-      fade(blackout, 0, 1, 500, "ease"),
-      animateBlvdZoom(BLVD_BASE_SCALE, BLVD_ZOOM_SCALE, 500)
-    ]);
+    if(opts && opts.instant){
+      // arrived straight at /store: the room is the first thing the visitor sees,
+      // so there is no street on screen to fade or zoom away from
+      blackout.style.opacity = 1;
+      blvdLayer.style.transform = "scale(" + BLVD_ZOOM_SCALE + ")";
+    } else {
+      await Promise.all([
+        fade(blackout, 0, 1, 500, "ease"),
+        animateBlvdZoom(BLVD_BASE_SCALE, BLVD_ZOOM_SCALE, 500)
+      ]);
+    }
 
     setBlvdChromeHidden(true);
 
@@ -8115,7 +8131,7 @@
       storeExitBtn.style.pointerEvents = "auto";
     }
 
-    await fade(blackout, 1, 0, 500, "ease");
+    await fade(blackout, 1, 0, (opts && opts.instant) ? 350 : 500, "ease");
 
     setCartVisible(true);
   }
@@ -8166,6 +8182,87 @@
 
     setCartVisible(true);
     currentStoreKey = null;
+  }
+
+  // ==================================================================
+  // arrived straight at blindeye.cc/store (shared link, search result, or a
+  // refresh while inside the store): go STRAIGHT into the Blind Eye store.
+  // The intro screen and the main menu are never shown. The boulevard is put
+  // into the state the normal reveal leaves it in (without the fall and the
+  // pan), so leaving the store lands on the street with every storefront
+  // usable, exactly as if the visitor had walked in from it.
+  // ==================================================================
+  function prepareBoulevardInstantly(){
+    entered = true;
+    cancelBlvdImgAnimations();
+
+    // the front door (intro, logo, menu) is not part of this visit
+    introScreen.style.display = "none";
+    introScreen.style.pointerEvents = "none";
+    logo.style.display = "none";
+    landingVideoWanted = false;
+    try{ landingVideo.pause(); }catch(e){}
+    landingLayer.style.opacity = 0;
+    fallingLayer.style.opacity = 0;
+    menuButtons.style.opacity = 0;
+    menuButtons.style.pointerEvents = "none";
+
+    // the street, as the reveal leaves it
+    currentStoreIndex = 1;
+    blvdLayer.style.opacity = 1;
+    if(isMobile){
+      blvdImg.style.width = mobileZoomedWidth() + "px";
+      blvdImg.style.transform = "translateX(" + mobileTranslateX(currentStoreIndex) + "px) translateY(-" + PAN_PERCENT + "%)";
+      storeEnterImg.src = MOBILE_STORES[currentStoreIndex].enterImg;
+      updateArrowStates();
+      mobileStoreNav.style.opacity = 1;
+      mobileStoreNav.style.pointerEvents = "auto";
+    } else {
+      blvdImg.style.width = "100%";
+      blvdImg.style.transform = "translateY(-" + PAN_PERCENT + "%)";
+      storeZones.style.opacity = 1;
+      storeZones.style.pointerEvents = "auto";
+    }
+    audioToggles.style.opacity = 1;
+    audioToggles.style.pointerEvents = "auto";
+    returnBtn.style.opacity = 1;
+    returnBtn.style.pointerEvents = "auto";
+    socialIcons.style.opacity = 1;
+    socialIcons.style.pointerEvents = "auto";
+    boulevardUp = true;
+    startCameraShake();
+    document.documentElement.classList.remove("direct-store");   // the page's own pre-load hiding is no longer needed
+  }
+
+  function openStoreDirect(){
+    prepareBoulevardInstantly();
+    try{ history.replaceState({ store: "blindeye" }, "", location.pathname); }catch(e){}
+
+    // no click has happened yet, so the browser will not play sound: the first
+    // touch, click or key press starts the store's music and the street outside
+    var startSound = function(){
+      ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.removeEventListener(ev, startSound, true); });
+      try{
+        initAudioGraph();
+        if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+      }catch(e){}
+      var track = STORE_MUSIC[currentStoreKey];
+      if(inStore && track){
+        if(track.paused){ track.muted = audioMuted; track.volume = 1; play(track); }
+        swapMusicTrack(track);
+      }
+      if(audBlvdAmbience.paused){
+        audBlvdAmbience.muted = audioMuted;
+        play(audBlvdAmbience);
+        volumeFade(audBlvdAmbience, 0, inStore ? STORE_AMBIENCE_LEVEL : 1, 800);
+      }
+      swapAmbienceTrack(audBlvdAmbience);
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.addEventListener(ev, startSound, true); });
+
+    enterStore("blindeye", { pushHistory:false, instant:true }).catch(function(err){
+      if(window.console) console.error("direct store entry failed", err);
+    });
   }
 
   // ==================================================================
@@ -8441,6 +8538,8 @@
   // visitors who land on blindeye.cc/franks (search results, shared links)
   // go straight to the game instead of the site's intro screen
   if(/^\/franks\/?$/.test(location.pathname)){ openFranksDirect(); }
+  // ...and on blindeye.cc/store they go straight into the store (no intro, no menu)
+  else if(/^\/store\/?$/.test(location.pathname)){ openStoreDirect(); }
 
 })();
 </script>
