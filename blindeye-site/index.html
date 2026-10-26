@@ -32,7 +32,15 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!--/ICONS-->
 <style>
+/* ---- retro pixel cursor: white with a black outline ---- */
+:root{--cur-arrow:image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAAjklEQVR42s3USwrAIAwE0Ezx/leebhSklBqtEyO48/cyqpkZa5e0y8St30AiiROQNJLbJaEZSCTxgt2Sc4JdkvOCv5I8glVJPsGsJK/AK8kvGEnkgrI6EcAQlUPQTlrr+zrk6EtGq9XzhF2N0dfUMS5WUD5uB1I9tGEG3lsxm0VoBlBsEJLB8gfqWUsuuAGjal4I6m5tzgAAAABJRU5ErkJggg==") 1x,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABICAYAAACwc3YrAAAAxElEQVR42u2byw6AMAjAwPj/v4xnHwfnBgNX7h6atGGLqiJich6VQrNJ8QFg9uhDA1KpCRQCYHQDZuckVDV1EygEgHcDtweSNYFCAEQ3kK0JFAJgdgOzm0AhALI1EN0ECgGQvQHvJlAIgGoNjG4ChQCo3kBvEygEwN8aaG0ChQDonD2B061jKARApgauTn/YI9yJASh1FnpxXg9974xCAHjvAb4XAmC1PTD6rOK9F1AIAIc9wP8DAKy2B6Jn6N5BIQA65wAKkDiTLy7PDAAAAABJRU5ErkJggg==") 2x) 0 0,auto;--cur-hand:image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAlUlEQVR42u1YQQ7AIAizZv//Mjvs5KYylQkscNPEAKUWFIk3uq2RBC0nZQOXOVEJAABRJNQRiAAigGPhrIg++EWgog80oTW+OTCLDMz2glak3Z4wum8SAa7rVTMadmQVgdxj82rW7iYikqi1aw7gChSPGxDzwBe1N60DW7nwXw68fUGZHsu3cCEeJqb/B1qzoqgPdQROpZErZxr45MoAAAAASUVORK5CYII=") 1x,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABICAYAAABGOvOzAAAA4UlEQVR42u3bQQ6EIBAFUXoy978y7mchYRBswuutRkOF+jYQo4xXbVyPkrg+5fAC4HQAMep8rfcREBGpM4ECAAAAAAAAAAAAAAAcWt8X3plq/4ACAMiAxQHQ3j+onY8MMwAAALbqA1ZnRpgBAADQ5UevU0PnBLPvlwEUAKDp8+hZX5ej0wckAygAwNS1wK/jrUwwAwAAYO+1wNvfdX0ABQBYngFbZ4IMoAAAc9cCuztvBgAAwP++ZOwLZAAFADirD3j6HyQKAKAPGK6lfYEMoAAAAAAAAAB5+4DdxkABAA6vC9ITNJwRIRqUAAAAAElFTkSuQmCC") 2x) 8 0,pointer;--cur-text:image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAgCAYAAAAi7kmXAAAATUlEQVR42mNkYGD4z0AGYGIgE7DAGP//E2cxIyMjZTYy4vIjzAUwG6jqR3Qj/+NxHeU2jmoc1TiqcSRrZCGhJP9PFRvh5erAl+Q0C1UAqnIQPojXJvIAAAAASUVORK5CYII=") 1x,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAABACAYAAAAJQRcYAAAAaklEQVR42u3YMQ6AMAxDURv1/lc2exhQUQkq+h67PClullhS1JhDzfk/OOpDsrZS23T4bjy7h7Xj2hEj/WQP70rIg39Bh4CAgICAgICAgICAgICAgIBzGVp/8w4dtuZyL+XmvX+HjHQ78ATROxB+JWMpDQAAAABJRU5ErkJggg==") 2x) 6 16,text}
+@supports not (cursor:image-set(url("data:image/gif;base64,R0lGODlhAQABAAAAACw=") 1x) 0 0,auto){:root{--cur-arrow:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAAjklEQVR42s3USwrAIAwE0Ezx/leebhSklBqtEyO48/cyqpkZa5e0y8St30AiiROQNJLbJaEZSCTxgt2Sc4JdkvOCv5I8glVJPsGsJK/AK8kvGEnkgrI6EcAQlUPQTlrr+zrk6EtGq9XzhF2N0dfUMS5WUD5uB1I9tGEG3lsxm0VoBlBsEJLB8gfqWUsuuAGjal4I6m5tzgAAAABJRU5ErkJggg==") 0 0,auto;--cur-hand:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAlUlEQVR42u1YQQ7AIAizZv//Mjvs5KYylQkscNPEAKUWFIk3uq2RBC0nZQOXOVEJAABRJNQRiAAigGPhrIg++EWgog80oTW+OTCLDMz2glak3Z4wum8SAa7rVTMadmQVgdxj82rW7iYikqi1aw7gChSPGxDzwBe1N60DW7nwXw68fUGZHsu3cCEeJqb/B1qzoqgPdQROpZErZxr45MoAAAAASUVORK5CYII=") 8 0,pointer;--cur-text:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAgCAYAAAAi7kmXAAAATUlEQVR42mNkYGD4z0AGYGIgE7DAGP//E2cxIyMjZTYy4vIjzAUwG6jqR3Qj/+NxHeU2jmoc1TiqcSRrZCGhJP9PFRvh5erAl+Q0C1UAqnIQPojXJvIAAAAASUVORK5CYII=") 6 16,text}}
+html{cursor:var(--cur-arrow)}
+button,select,summary,label,input[type=checkbox],input[type=radio],input[type=range],input[type=button],input[type=submit],input[type=reset],input[type=file]{cursor:var(--cur-arrow)}
+a:any-link,[role=link]{cursor:var(--cur-hand)}
+input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type=number],[type=tel],:not([type])),textarea,[contenteditable=true]{cursor:var(--cur-text)}
 /* Arial Black is not installed on phones. Use the real one where it exists, otherwise the bundled Archivo Black (SIL OFL, see /assets/archivo-black-OFL.txt). */
+@font-face{font-family:"Archivo Black";src:url("/assets/archivo-black.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
   :root{
     --yellow:#f3c012;
@@ -72,12 +80,12 @@
 
   /* click zones over the blvd image */
   #storeZones{ position:absolute; inset:0; display:flex; z-index:8; opacity:0; pointer-events:none; }
-  #storeZones .zone{ flex:1 1 33.333%; cursor:pointer; }
+  #storeZones .zone{ flex:1 1 33.333%; cursor:var(--cur-hand); }
 
   /* ---------- intro ---------- */
   #introScreen{
     position:absolute; inset:0; z-index:50;
-    background:#000; cursor:pointer;
+    background:#000; cursor:var(--cur-hand);
   }
   #introScreen .enterText{
     position:absolute; left:50%; top:63%;
@@ -107,7 +115,7 @@
     position:fixed; left:50%; top:22px;
     transform:translateX(-50%);
     background:none; border:none; padding:0;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     z-index:61; opacity:0; pointer-events:none;
     display:block; line-height:0;
   }
@@ -133,7 +141,7 @@
     letter-spacing:0.08em;
     color:var(--white);
     background:none; border:none; padding:6px 12px;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     text-shadow:0 2px 6px rgba(0,0,0,0.6);
     transition:color .18s ease, opacity .18s ease;
   }
@@ -157,7 +165,7 @@
   #socialIcons button{
     appearance:none; background:none; border:none; padding:0; margin:0;
     color:var(--white); display:flex; align-items:center; justify-content:center;
-    opacity:.85; cursor:pointer; transition:opacity .18s ease, color .18s ease;
+    opacity:.85; cursor:var(--cur-hand); transition:opacity .18s ease, color .18s ease;
   }
   #socialIcons svg{ width:22px; height:22px; filter:drop-shadow(0 2px 7px rgba(0,0,0,0.8)) drop-shadow(0 0 3px rgba(0,0,0,0.6)); }
 
@@ -177,7 +185,7 @@
     z-index:60;
     appearance:none; background:none; border:none; margin:0; padding:3px 10px;
     color:#fff; font-family:inherit; font-size:12px; line-height:16px; letter-spacing:.06em;
-    white-space:nowrap; cursor:pointer;
+    white-space:nowrap; cursor:var(--cur-hand);
     text-shadow:0 1px 6px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.85);
     opacity:0; pointer-events:none; transition:opacity .35s ease;
   }
@@ -210,7 +218,7 @@
   .more-menu-item{
     appearance:none; background:none; border:none; text-align:left;
     font-family:inherit; font-size:14px; color:#161616;
-    padding:11px 14px; border-radius:9px; cursor:pointer;
+    padding:11px 14px; border-radius:9px; cursor:var(--cur-hand);
     transition:background .12s ease;
   }
   .more-menu-item:hover{ background:#efefef; }
@@ -237,7 +245,7 @@
     position:absolute; top:14px; right:16px;
     appearance:none; background:none; border:none;
     font-size:28px; line-height:1; color:#161616; opacity:.5;
-    cursor:pointer; transition:opacity .15s ease;
+    cursor:var(--cur-hand); transition:opacity .15s ease;
   }
   #policyModalClose:hover{ opacity:1; }
   #policyModalTitle{
@@ -258,7 +266,7 @@
     width:38px; height:38px;
     border:none; background:none; padding:0;
     display:flex; align-items:center; justify-content:center;
-    color:var(--white); cursor:pointer;
+    color:var(--white); cursor:var(--cur-hand);
     transition:color .18s ease, background-color .18s ease, box-shadow .18s ease;
     position:relative;
   }
@@ -370,12 +378,18 @@
     border:none; display:block; background:#000;
   }
   #franksLoading{
-    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
-    z-index:99; display:none; pointer-events:none;
-    color:#777; font-family:"Arial Black","Arial Bold",Arial,sans-serif;
-    font-size:14px; letter-spacing:.2em; text-transform:lowercase;
+    position:fixed; inset:0; z-index:99; display:none; pointer-events:none;
+    flex-direction:column; align-items:center; justify-content:center; gap:22px;
+    color:#fff; font-family:"Arial Black","Arial Bold",Arial,sans-serif; text-align:center;
   }
-  #franksLoading.show{ display:block; }
+  #franksLoading.show{ display:flex; }
+  #franksLoadLogo{ width:min(72vw,560px); height:auto; display:block; user-select:none; -webkit-user-drag:none; }
+  #franksLoadBar{ width:min(58vw,420px); height:16px; border:3px solid #fff; box-sizing:border-box; background:#000; }
+  #franksLoadFill{ display:block; height:100%; width:0; background:#f00; transition:width .2s linear; }
+  #franksLoadPct{ font-size:22px; letter-spacing:.12em; line-height:1; }
+  #franksLoadMsg{ font-size:14px; letter-spacing:.2em; text-transform:lowercase; color:#777; }
+  #franksLoading.err #franksLoadLogo, #franksLoading.err #franksLoadBar, #franksLoading.err #franksLoadPct{ display:none; }
+  @media (pointer:coarse){ #franksLoading{ font-family:"Archivo Black","Arial Black",Arial,sans-serif; } }
 
   #webScene{
     position:fixed; inset:0; z-index:50;
@@ -449,13 +463,13 @@
   #hdFortuneBox{
     position:absolute;
     left:17.01%; top:53.4%; width:6.55%; height:auto;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     user-select:none; -webkit-user-drag:none;
   }
   #hdBell{
     position:absolute;
     left:66.75%; top:58.98%; width:5.33%; aspect-ratio:345 / 289;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     transform-origin:50% 100%;
     transition:transform .15s ease, filter .15s ease;
   }
@@ -522,7 +536,7 @@
   /* back arrow – navy, top-left */
   #fcBackBtn{
     position:absolute; left:3%; top:3%; z-index:10;
-    background:none; border:none; padding:0; cursor:pointer;
+    background:none; border:none; padding:0; cursor:var(--cur-hand);
     color:#16294f; line-height:0;
     opacity:0; pointer-events:none;
     transition:color .18s ease, transform .18s ease;
@@ -561,7 +575,7 @@
   .fc-cookie-stage{
     position:relative;
     width:min(46vmin,380px); height:min(46vmin,380px);
-    cursor:pointer;
+    cursor:var(--cur-hand);
     transition:transform 0.35s cubic-bezier(.34,1.56,.64,1);
   }
   .fc-cookie-stage.hoverable:hover{ transform:scale(1.08); }
@@ -652,7 +666,7 @@
   .fc-footer-line2{
     margin-top:6px; font-size:clamp(12px,1.7vw,16px);
     font-weight:700; letter-spacing:0.06em;
-    cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+    cursor:var(--cur-hand); text-decoration:underline; text-underline-offset:3px;
     opacity:0; transition:opacity 0.6s ease,transform 0.15s ease;
     pointer-events:none;
   }
@@ -684,7 +698,7 @@
   }
   #luckyCatBackBtn{
     position:absolute; left:4%; top:4%; z-index:10;
-    background:none; border:none; padding:0; cursor:pointer; line-height:0;
+    background:none; border:none; padding:0; cursor:var(--cur-hand); line-height:0;
     opacity:0; pointer-events:none;
     transition:opacity .25s ease;
   }
@@ -704,7 +718,7 @@
   }
   #lcCat{
     display:block; width:220px; height:auto;
-    cursor:pointer; user-select:none; -webkit-user-drag:none;
+    cursor:var(--cur-hand); user-select:none; -webkit-user-drag:none;
     transform:scale(1); transition:transform .2s ease-out;
   }
   /* mobile: the cat at its desktop 220px size dominates a narrow portrait
@@ -749,7 +763,7 @@
     aspect-ratio: 3840 / 1080;
     will-change:transform;
   }
-  body.is-mobile #roomInner{ touch-action:pan-y; cursor:grab; }
+  body.is-mobile #roomInner{ touch-action:pan-y; cursor:var(--cur-hand); }
   #roomImg{
     position:absolute; inset:0; width:100%; height:100%;
     display:block;
@@ -766,7 +780,7 @@
     left:11%; top:52.6%;
     width:3.5%;
     transform:translate(-50%,-90%);
-    cursor:pointer; z-index:5;
+    cursor:var(--cur-hand); z-index:5;
   }
   #catImgStack{
     position:relative;
@@ -831,7 +845,7 @@
      its visibility to being panned all the way to the left */
   #storeExitBtn{
     position:fixed; left:24px; right:auto; bottom:8%; transform:none;
-    background:none; border:none; padding:0; cursor:pointer;
+    background:none; border:none; padding:0; cursor:var(--cur-hand);
     z-index:91; opacity:0; pointer-events:none; line-height:0;
     transition:opacity .25s ease;
   }
@@ -889,14 +903,14 @@
   }
   .store-arrow{
     width:42px; height:42px; border:none; background:none; padding:0;
-    color:var(--white); cursor:pointer;
+    color:var(--white); cursor:var(--cur-hand);
     display:flex; align-items:center; justify-content:center;
     filter:drop-shadow(0 2px 6px rgba(0,0,0,.65));
     transition:opacity .18s ease;
   }
   .store-arrow svg{ width:26px; height:26px; }
   .store-arrow.disabled{ opacity:.22; pointer-events:none; }
-  #storeEnterBtn{ background:none; border:none; padding:0; cursor:pointer; line-height:0; }
+  #storeEnterBtn{ background:none; border:none; padding:0; cursor:var(--cur-hand); line-height:0; }
   #storeEnterImg{
     display:block; width:clamp(150px,46vw,220px); height:auto;
     filter:drop-shadow(0 2px 8px rgba(0,0,0,.7));
@@ -908,21 +922,21 @@
     position:absolute;
     left:33.39%; top:11.2%;
     width:1.3%; height:4.63%;
-    cursor:pointer; z-index:6;
+    cursor:var(--cur-hand); z-index:6;
   }
   .hat-hotspot{
     position:absolute;
-    cursor:pointer; z-index:6;
+    cursor:var(--cur-hand); z-index:6;
   }
   #rackHotspot{
     position:absolute;
     left:49.48%; top:22.22%;
     width:17.19%; height:42.6%;
-    cursor:pointer; z-index:6;
+    cursor:var(--cur-hand); z-index:6;
   }
   #arcadeHotspot{
     position:absolute;
-    cursor:pointer; z-index:6;
+    cursor:var(--cur-hand); z-index:6;
   }
 
   /* ================= the shop (clothing rack) scene — redesigned layout ================= */
@@ -944,7 +958,7 @@
   #arcadeScene.active{ display:flex; }
   #arcadeBackBtn{
     position:absolute; left:4%; top:4%; z-index:10;
-    background:none; border:none; padding:0; cursor:pointer; line-height:0;
+    background:none; border:none; padding:0; cursor:var(--cur-hand); line-height:0;
   }
   #arcadeBackBtn img{
     display:block; width:clamp(78px,7.2vw,120px); height:auto;
@@ -987,7 +1001,7 @@
 
   #shopBackBtn{
     position:absolute; left:4%; top:4%; z-index:10;
-    background:none; border:none; padding:0; cursor:pointer; line-height:0;
+    background:none; border:none; padding:0; cursor:var(--cur-hand); line-height:0;
   }
   #shopBackBtn img{
     display:block; width:clamp(78px,7.2vw,120px); height:auto;
@@ -1015,7 +1029,7 @@
     border:1.5px solid rgba(255,255,255,.55); border-radius:0;
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:12px; text-transform:lowercase;
-    padding:11px 16px; cursor:pointer;
+    padding:11px 16px; cursor:var(--cur-hand);
     display:inline-flex; align-items:center; gap:9px;
   }
   #shopDescBtn .plus{ font-size:15px; }
@@ -1023,7 +1037,7 @@
 
   .shop-nav-arrow{
     position:absolute; top:30%; z-index:8;
-    background:none; border:none; cursor:pointer; padding:0;
+    background:none; border:none; cursor:var(--cur-hand); padding:0;
     color:rgba(255,255,255,.5);
     width:32px; height:32px;
     transform:translateX(-50%);
@@ -1049,11 +1063,11 @@
     position:relative; left:0; height:100%;
     display:flex; align-items:center;
     will-change:transform;
-    cursor:grab;
+    cursor:var(--cur-hand);
     touch-action:pan-y;
     transition:transform .4s cubic-bezier(.22,.61,.36,1);
   }
-  #shopRackTrack.dragging{ cursor:grabbing; transition:none; }
+  #shopRackTrack.dragging{ cursor:var(--cur-hand); transition:none; }
 
   .garment-card{
     flex:0 0 auto;
@@ -1063,13 +1077,13 @@
     opacity:.55;
     transition:opacity .3s ease;
     user-select:none;
-    cursor:pointer;
+    cursor:var(--cur-hand);
   }
   .garment-card:hover{ opacity:.8; }
   .garment-card.focused{
     width:320px; height:100%;
     opacity:1;
-    cursor:zoom-in;
+    cursor:var(--cur-hand);
     z-index:4; /* above .shop-rack-fade's z-index:3, so the focused garment's own printed text/graphic is never dimmed by the edge fade — only unfocused peeking cards should fade out */
   }
   .garment-card.focused.zoomed{ z-index:20; }
@@ -1111,7 +1125,7 @@
     width:min(28vw,320px);
     transition:left .4s cubic-bezier(.22,.61,.36,1);
   }
-  #shopSideDots{ display:none; gap:9px; cursor:pointer; }
+  #shopSideDots{ display:none; gap:9px; cursor:var(--cur-hand); }
   #shopMainControls.spinnable #shopSideDots{ display:flex; }
   #shopSideDots .side-dot{
     width:8px; height:8px; border-radius:50%;
@@ -1135,7 +1149,7 @@
   #shopQtyRow button{
     background:none; border:none; color:#fff;
     width:38px; height:38px;
-    font-size:18px; cursor:pointer;
+    font-size:18px; cursor:var(--cur-hand);
     font-family:Arial,sans-serif;
   }
   #shopQtyRow button:hover{ color:var(--yellow); }
@@ -1155,7 +1169,7 @@
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:14px; text-transform:lowercase;
     padding:13px 20px;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     display:flex; align-items:center; justify-content:center; gap:9px;
   }
   #shopAddToCart svg, #shopAddToCart img{ width:17px; height:17px; display:block; }
@@ -1175,7 +1189,7 @@
     border-radius:0;
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:12px; text-transform:lowercase;
-    padding:9px 14px; cursor:pointer;
+    padding:9px 14px; cursor:var(--cur-hand);
     min-width:38px; text-align:center;
   }
   .variant-pill.selected{ background:#fff; color:#000; border-color:#fff; }
@@ -1192,7 +1206,7 @@
   #hdShopScene.active{ display:block; }
   #hdShopBackBtn{
     position:absolute; left:4%; top:4%; z-index:10;
-    background:none; border:none; padding:0; cursor:pointer; line-height:0;
+    background:none; border:none; padding:0; cursor:var(--cur-hand); line-height:0;
   }
   #hdShopBackBtn img{
     display:block; width:clamp(78px,7.2vw,120px); height:auto;
@@ -1219,14 +1233,14 @@
     border:1.5px solid rgba(255,255,255,.55); border-radius:0;
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:12px; text-transform:lowercase;
-    padding:11px 16px; cursor:pointer;
+    padding:11px 16px; cursor:var(--cur-hand);
     display:inline-flex; align-items:center; gap:9px;
   }
   #hdShopDescBtn .plus{ font-size:15px; }
   #hdShopDescBtn:hover{ border-color:var(--yellow); color:var(--yellow); }
   .hd-shop-nav-arrow{
     position:absolute; top:30%; z-index:8;
-    background:none; border:none; cursor:pointer; padding:0;
+    background:none; border:none; cursor:var(--cur-hand); padding:0;
     color:rgba(255,255,255,.5);
     width:32px; height:32px;
     transform:translateX(-50%);
@@ -1251,11 +1265,11 @@
     position:relative; left:0; height:100%;
     display:flex; align-items:center;
     will-change:transform;
-    cursor:grab;
+    cursor:var(--cur-hand);
     touch-action:pan-y;
     transition:transform .4s cubic-bezier(.22,.61,.36,1);
   }
-  #hdShopRackTrack.dragging{ cursor:grabbing; transition:none; }
+  #hdShopRackTrack.dragging{ cursor:var(--cur-hand); transition:none; }
   /* same hover magnifier as the hat scene's #hatImgWrap, but only ever
      armed on the currently-focused garment — unfocused peeking cards
      don't respond to hover-zoom */
@@ -1265,7 +1279,7 @@
     width:min(28vw,320px);
     transition:left .4s cubic-bezier(.22,.61,.36,1);
   }
-  #hdShopSideDots{ display:none; gap:9px; cursor:pointer; }
+  #hdShopSideDots{ display:none; gap:9px; cursor:var(--cur-hand); }
   #hdShopMainControls.spinnable #hdShopSideDots{ display:flex; }
   #hdShopSideDots .side-dot{
     width:8px; height:8px; border-radius:50%;
@@ -1288,7 +1302,7 @@
   #hdShopQtyRow button{
     background:none; border:none; color:#fff;
     width:38px; height:38px;
-    font-size:18px; cursor:pointer;
+    font-size:18px; cursor:var(--cur-hand);
     font-family:Arial,sans-serif;
   }
   #hdShopQtyRow button:hover{ color:var(--yellow); }
@@ -1307,7 +1321,7 @@
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:14px; text-transform:lowercase;
     padding:13px 20px;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     display:flex; align-items:center; justify-content:center; gap:9px;
   }
   #hdShopAddToCart svg, #hdShopAddToCart img{ width:17px; height:17px; display:block; }
@@ -1328,7 +1342,7 @@
   #hatScene.active{ display:block; }
   #hatBackBtn{
     position:absolute; left:4%; top:4%; z-index:10;
-    background:none; border:none; padding:0; cursor:pointer; line-height:0;
+    background:none; border:none; padding:0; cursor:var(--cur-hand); line-height:0;
   }
   #hatBackBtn img{
     display:block; width:clamp(78px,7.2vw,120px); height:auto;
@@ -1355,7 +1369,7 @@
     border:1.5px solid rgba(255,255,255,.55); border-radius:0;
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:12px; text-transform:lowercase;
-    padding:11px 16px; cursor:pointer;
+    padding:11px 16px; cursor:var(--cur-hand);
     display:inline-flex; align-items:center; gap:9px;
   }
   #hatDescBtn .plus{ font-size:15px; }
@@ -1363,7 +1377,7 @@
 
   .hat-nav-arrow{
     position:absolute; top:42%; z-index:8;
-    background:none; border:none; cursor:pointer; padding:0;
+    background:none; border:none; cursor:var(--cur-hand); padding:0;
     color:rgba(255,255,255,.5);
     width:32px; height:32px;
     transform:translateX(-50%);
@@ -1381,7 +1395,7 @@
     position:absolute; top:calc(8% + 150px); translate:-50% -50%;
     width:min(14vw,170px); max-height:170px; object-fit:contain;
     opacity:.4; filter:grayscale(.5) drop-shadow(0 8px 16px rgba(0,0,0,.6));
-    cursor:pointer; transition:opacity .2s ease, filter .2s ease, scale .2s ease;
+    cursor:var(--cur-hand); transition:opacity .2s ease, filter .2s ease, scale .2s ease;
     display:none; z-index:2; -webkit-user-drag:none;
   }
   .hat-side-preview.show{ display:block; }
@@ -1398,7 +1412,7 @@
     position:relative;
     width:100%; height:300px;
     display:flex; align-items:center; justify-content:center;
-    cursor:zoom-in;
+    cursor:var(--cur-hand);
   }
   #hatMainImg{
     display:block; max-width:100%; max-height:100%;
@@ -1419,7 +1433,7 @@
     display:none; /* color pills in the side panel already show the selected color name */
   }
   #hatDotsWrap{ position:relative; display:flex; justify-content:center; margin-top:14px; }
-  #hatAngleDots{ position:relative; display:flex; gap:1px; cursor:pointer; }
+  #hatAngleDots{ position:relative; display:flex; gap:1px; cursor:var(--cur-hand); }
   #hatAngleDots .side-dot{
     width:8px; height:8px; border-radius:50%;
     background:rgba(255,255,255,.3);
@@ -1443,7 +1457,7 @@
   #hatQtyRow button{
     background:none; border:none; color:#fff;
     width:38px; height:38px;
-    font-size:18px; cursor:pointer;
+    font-size:18px; cursor:var(--cur-hand);
     font-family:Arial,sans-serif;
   }
   #hatQtyRow button:hover{ color:var(--yellow); }
@@ -1462,7 +1476,7 @@
     font-family:"Arial Black","Arial Bold",Arial,sans-serif;
     font-size:14px; text-transform:lowercase;
     padding:13px 20px;
-    cursor:pointer;
+    cursor:var(--cur-hand);
     display:flex; align-items:center; justify-content:center; gap:9px;
   }
   #hatAddToCart svg, #hatAddToCart img{ width:17px; height:17px; display:block; }
@@ -1496,7 +1510,7 @@
   #shopDescModalClose{
     position:absolute; top:12px; right:16px;
     background:none; border:none; color:rgba(255,255,255,.6);
-    font-size:28px; line-height:1; cursor:pointer;
+    font-size:28px; line-height:1; cursor:var(--cur-hand);
   }
   #shopDescModalClose:hover{ color:var(--yellow); }
   #shopDescModalTitle{
@@ -1552,7 +1566,7 @@
   #cartToggleBtn{
     width:42px; height:42px; border-radius:50%;
     background:rgba(0,0,0,.4); border:1.6px solid #fff;
-    color:#fff; cursor:pointer; position:relative;
+    color:#fff; cursor:var(--cur-hand); position:relative;
     display:flex; align-items:center; justify-content:center;
     filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));
   }
@@ -1582,7 +1596,7 @@
   #cartItems .cart-item .qty{ color:rgba(255,255,255,.6); }
   #cartItems .cart-item .remove{
     background:none; border:none; color:rgba(255,255,255,.5);
-    cursor:pointer; font-size:14px; line-height:1; padding:0 4px;
+    cursor:var(--cur-hand); font-size:14px; line-height:1; padding:0 4px;
   }
   #cartEmpty{ color:rgba(255,255,255,.5); font-size:11px; font-family:Arial,sans-serif; text-align:center; padding:10px 0; }
   #cartTotalRow{
@@ -1594,7 +1608,7 @@
     width:100%; margin-top:10px;
     background:var(--yellow); color:#000; border:none;
     font-family:inherit; font-size:12px; text-transform:lowercase;
-    padding:9px; border-radius:2px; cursor:pointer;
+    padding:9px; border-radius:2px; cursor:var(--cur-hand);
   }
   #cartCheckoutBtn:disabled{ opacity:.35; cursor:not-allowed; }
 
@@ -1618,7 +1632,7 @@
   #cartLeaveConfirmBtns{ display:flex; gap:10px; margin-top:18px; justify-content:center; }
   #cartLeaveConfirmBtns button{
     font-family:inherit; font-size:12px; text-transform:lowercase;
-    border-radius:3px; padding:9px 16px; cursor:pointer; border:none;
+    border-radius:3px; padding:9px 16px; cursor:var(--cur-hand); border:none;
   }
   #cartLeaveStay{ background:var(--yellow); color:#000; }
   #cartLeaveGo{ background:none; color:rgba(255,255,255,.7); border:1px solid rgba(255,255,255,.35) !important; }
@@ -2136,6 +2150,55 @@
     }
   }
 
+
+  /* ---------- 10% off popup (teaser, signup form, discount) ---------- */
+  #promoRoot{ position:fixed; inset:0; z-index:100000; pointer-events:none; font-family:"Archivo Black","Arial Black",Arial,sans-serif; font-weight:400; color:#000; font-synthesis:none; }
+  #promoRoot button{ font-family:inherit; font-weight:inherit; color:inherit; -webkit-tap-highlight-color:transparent; }
+  #promoRoot :focus-visible{ outline:3px solid #000; outline-offset:2px; }
+  #promoTease{ position:fixed; left:max(16px, env(safe-area-inset-left)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + var(--lift, 0px)); display:none; pointer-events:auto; transition:bottom .3s cubic-bezier(.2,.9,.25,1); }
+  #promoTease.show{ display:block; animation:promoRise .55s cubic-bezier(.2,.9,.25,1) both; }
+  #promoTease .pt{ display:flex; align-items:stretch; background:#f3c012; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.28); animation:choppyWiggle .6s steps(11) infinite; }
+  #promoTease .pt-main{ appearance:none; background:none; border:0; margin:0; cursor:pointer; padding:0 12px 0 21px; height:66px; font-size:17.5px; line-height:66px; white-space:nowrap; border-radius:12px 0 0 12px; }
+  #promoTease .pt-x{ appearance:none; background:none; border:0; margin:0; cursor:pointer; width:33px; height:66px; padding:0; display:flex; align-items:center; justify-content:flex-start; box-sizing:content-box; padding-right:0; border-radius:0 12px 12px 0; }
+  #promoRoot .px{ width:18px; height:18px; display:block; pointer-events:none; }
+  #promoModal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.55); pointer-events:auto; }
+  #promoModal.show{ display:flex; }
+  #promoModal .pm-card{ position:relative; width:min(391px,100%); box-sizing:border-box; background:#f3c012; border-radius:12px; padding:36px 32px 34px; text-align:center; box-shadow:0 8px 40px rgba(0,0,0,.4); animation:promoPop .28s cubic-bezier(.2,.9,.25,1) both; max-height:calc(100vh - 32px); overflow-y:auto; }
+  #promoModal .pm-card[hidden]{ display:none; }
+  #promoModal .pm-x{ appearance:none; background:none; border:0; margin:0; cursor:pointer; position:absolute; top:14px; right:14px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; }
+  #promoModal .pm-title{ margin:0; font-size:21.6px; line-height:1.15; font-weight:400; }
+  #promoModal .pm-sub{ margin:5px auto 0; max-width:312px; font-size:13.7px; line-height:20px; }
+  #promoModal .pm-form{ margin-top:42px; }
+  #promoModal .pm-input{ display:block; width:100%; box-sizing:border-box; height:44px; border-radius:8px; border:1px solid #d9a800; background:#fff; padding:0 16px; font:14px/1 "Archivo Black","Arial Black",Arial,sans-serif; color:#000; }
+  #promoModal .pm-input::placeholder{ color:#7a7a7a; opacity:1; }
+  #promoModal .pm-input[aria-invalid="true"]{ border-color:#a40000; box-shadow:0 0 0 2px #a40000; }
+  #promoModal .pm-check{ display:flex; align-items:center; gap:9px; margin:10px 0 0; font-size:13.7px; line-height:18px; text-align:left; cursor:pointer; }
+  #promoModal .pm-check input{ flex:none; width:15px; height:15px; margin:0; accent-color:#000; cursor:pointer; }
+  #promoModal .pm-err{ min-height:17px; margin:3px 0 0; font-size:12px; line-height:17px; color:#a40000; text-align:left; }
+  #promoModal .pm-submit{ appearance:none; display:block; width:100%; height:44px; margin:5px 0 0; border:0; border-radius:8px; background:#202223; color:#fff; font-size:14px; cursor:pointer; }
+  #promoModal .pm-submit:disabled{ opacity:.6; cursor:wait; }
+  #promoModal .pm-fine{ margin:12px 0 0; font-size:11px; line-height:13px; }
+  #promoModal .pm-fine a{ color:#000; text-decoration:underline; cursor:pointer; }
+  #promoModal .pm-hp{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; opacity:0; overflow:hidden; }
+  #promoModal .pm-done{ padding:42px 32px 34px; }
+  #promoModal .pm-here{ margin:0; font-size:17px; line-height:20px; }
+  #promoModal .pm-coderow{ display:flex; align-items:center; justify-content:center; gap:10px; margin:18px 0 19px; height:21px; }
+  #promoModal .pm-code{ font-size:21px; line-height:21px; letter-spacing:.01em; user-select:all; -webkit-user-select:all; }
+  #promoModal .pm-copy{ appearance:none; background:none; border:0; margin:0; padding:0; cursor:pointer; display:flex; align-items:center; }
+  #promoModal .pm-copy svg{ width:20px; height:20px; display:block; }
+  #promoModal .pm-terms{ margin:0; font-size:13.7px; line-height:20.5px; }
+  #promoModal .pm-copied{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; }
+  #promoModal .pm-copied.vis{ position:static; width:auto; height:auto; clip:auto; overflow:visible; margin:10px 0 -8px; font-size:12px; white-space:normal; }
+  #policyModal{ z-index:100001; }   /* the privacy policy / terms opened from the popup's links must sit above the popup */
+  @keyframes promoRise{ from{ opacity:0; transform:translateY(26px) scale(.92); } to{ opacity:1; transform:none; } }
+  @keyframes promoPop{ from{ opacity:0; transform:translateY(14px) scale(.96); } to{ opacity:1; transform:none; } }
+  @media (max-width:420px){
+    #promoModal .pm-card{ padding-left:22px; padding-right:22px; }
+    #promoModal .pm-sub{ font-size:13.2px; }
+    #promoModal .pm-check{ font-size:13.2px; }
+  }
+  @media (pointer:coarse){ #promoModal .pm-input{ font-size:16px; } }   /* iPhones zoom the page when a text box smaller than 16px gets focus */
+  @media (prefers-reduced-motion:reduce){ #promoTease .pt{ animation:none; } #promoTease.show,#promoModal .pm-card{ animation:none; } }
 </style>
 </head>
 <body>
@@ -2185,7 +2248,7 @@
         <div id="hdShake">
           <div id="hdInner">
             <img id="hdPhoto" src="/assets/252e8accdb55ec7abf004de707831440.jpg" alt="Inside Hidden Dragon" draggable="false">
-            <div id="hdMenuHotspot" style="position:absolute; left:23.5%; top:4.35%; width:51.7%; height:26%; cursor:pointer;"></div>
+            <div id="hdMenuHotspot" style="position:absolute; left:23.5%; top:4.35%; width:51.7%; height:26%; cursor:var(--cur-hand);"></div>
             <img id="hdFortuneBox" src="/assets/76c21a63dcd2003a0b42dec6d021ac3d.png" alt="fortune cookies" draggable="false">
             <img id="hdLuckyCat" src="/assets/650be889d4633b1352b0c17b7ccce33f.gif" alt="lucky cat" draggable="false">
             <img id="hdRegister" src="/assets/2d282fe98caa3f2bd93be1719edc90c0.png" alt="register" draggable="false">
@@ -2611,12 +2674,263 @@
   <div id="franksScene">
     <iframe id="franksIframe" title="Frank's: America's #1 Hotdog Simulator" allow="autoplay; fullscreen"></iframe>
   </div>
-  <div id="franksLoading">loading&hellip;</div>
+  <div id="franksLoading" role="status" aria-live="polite"><img id="franksLoadLogo" src="/assets/frank-logo.png" alt="" draggable="false"><div id="franksLoadBar"><i id="franksLoadFill"></i></div><div id="franksLoadPct">0%</div><div id="franksLoadMsg"></div></div>
 
   <div id="blackout"></div>
 
 </div>
 
+<!-- 10% off popup: teaser (bottom left), signup form, discount -->
+<div id="promoRoot">
+  <div id="promoTease"><div class="pt"><button type="button" class="pt-main" id="ptMain" aria-haspopup="dialog">10% off?</button><button type="button" class="pt-x" id="ptX" aria-label="Dismiss the 10% off offer"><svg class="px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/></svg></button></div></div>
+  <div id="promoModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-card" id="pmFormCard">
+      <button type="button" class="pm-x" data-pm-close aria-label="Close"><svg class="px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/></svg></button>
+      <h2 class="pm-title" id="pmTitle">10% off entire order</h2>
+      <p class="pm-sub">get 10% off your first order + stay in the loop on new drops, secret spots, and website updates.</p>
+      <form class="pm-form" id="pmForm" novalidate>
+        <input class="pm-input" id="pmEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="email" aria-label="Email address" maxlength="254" required>
+        <div class="pm-hp" aria-hidden="true"><label>Website <input type="text" id="pmWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="pm-check"><input type="checkbox" id="pmConsent"><span>email me updates about blind eye.</span></label>
+        <p class="pm-err" id="pmErr" role="alert"></p>
+        <button type="submit" class="pm-submit" id="pmSubmit">submit</button>
+      </form>
+      <p class="pm-fine">view our <a href="https://blindeyecc.myshopify.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer" data-pm-policy="privacyPolicy">privacy policy</a> and <a href="https://blindeyecc.myshopify.com/policies/terms-of-service" target="_blank" rel="noopener noreferrer" data-pm-policy="termsOfService">terms of service</a>.</p>
+    </div>
+    <div class="pm-card pm-check-email" id="pmCheckCard" hidden>
+      <button type="button" class="pm-x" data-pm-close aria-label="Close"><svg class="px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/></svg></button>
+      <h2 class="pm-title">check your email</h2>
+      <p class="pm-sub" id="pmCheckMessage">Shopify will email you a confirmation link. Confirm your subscription to unlock your 10% discount.</p>
+      <p class="pm-err" id="pmCheckErr" role="status" aria-live="polite"></p>
+      <button type="button" class="pm-submit" id="pmCheckStatus">i confirmed — check status</button>
+    </div>
+    <div class="pm-card pm-done" id="pmDoneCard" hidden>
+      <button type="button" class="pm-x" data-pm-close aria-label="Close"><svg class="px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/></svg></button>
+      <p class="pm-here" id="pmHere">here's your discount:</p>
+      <div class="pm-coderow"><span class="pm-code" id="pmCode"></span><button type="button" class="pm-copy" id="pmCopy" aria-label="Copy the discount code"><svg viewBox="0 0 24 24" id="pmCopyIcon" aria-hidden="true"><path d="M7 3h13a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#000"/><path d="M3 7a1 1 0 0 1 1-1h1.5v12.5H18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z" fill="#000"/></svg></button></div>
+      <p class="pm-terms">10% off entire order<br>email subscribers only<br>one use per customer</p>
+      <p class="pm-copied" id="pmCopied" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+<script>
+/* 10% off popup. State lives in this browser (be_promo_v1): once the offer has been claimed or dismissed it never comes back.
+   The address is sent to the Worker, which stores it and answers with the code, so the code is not in this page's source. */
+(function(){
+  "use strict";
+  var API = "https://blind-eye-submissions-api.ronelcheryjr.workers.dev";
+  var SHOPIFY_CONTACT = "https://blindeyecc.myshopify.com/contact";
+  var KEY = "be_promo_v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var root = $("promoRoot"), tease = $("promoTease"), modal = $("promoModal");
+  var formCard = $("pmFormCard"), checkCard = $("pmCheckCard"), doneCard = $("pmDoneCard"), form = $("pmForm"), email = $("pmEmail"), consent = $("pmConsent"), errBox = $("pmErr"), submitBtn = $("pmSubmit");
+  var mem = null, timer = 0, busy = false, lastFocus = null, statusTimer = 0, currentToken = "";
+
+  function load(){ try{ var v = JSON.parse(localStorage.getItem(KEY)); if(v && typeof v === "object") return v; }catch(e){} return mem; }
+  function save(s, extra){ mem = Object.assign({ s: s, t: Date.now() }, extra || {}); try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+  function finished(){ var v = load(); return !!(v && (v.s === "claimed" || v.s === "dismissed")); }
+  function isOpen(){ return modal.classList.contains("show"); }
+
+
+  // ---- keep clear of the site's own buttons: it slides up just far enough not to cover a control, and settles back when the way is clear ----
+  var lift = 0, avoidTimer = 0;
+  function effectivelyVisible(e, win){
+    var n = e, i = 0;
+    while(n && n.nodeType === 1 && i++ < 14){
+      var cs = win.getComputedStyle(n);
+      if(cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.1) return false;
+      n = n.parentElement;
+    }
+    return true;
+  }
+  function controlsNear(L, R, T, B){                       // the tops of every visible control that overlaps this box (the box is in page coordinates)
+    var tops = [], vw = window.innerWidth, vh = window.innerHeight;
+    (function scan(doc, win, ox, oy, depth){
+      var els = doc.querySelectorAll('button, a[href], [role="button"], input, select, textarea, summary, [onclick], .tabhit, .card');
+      for(var i = 0; i < els.length; i++){
+        var e = els[i]; if(e.closest && e.closest("#promoRoot")) continue;
+        var r = e.getBoundingClientRect(), l = r.left + ox, t = r.top + oy, rr = r.right + ox, b = r.bottom + oy;
+        if(rr - l < 6 || b - t < 6) continue;
+        if(Math.min(rr, R) - Math.max(l, L) < 8 || Math.min(b, B) - Math.max(t, T) < 8) continue;      // not really under the box
+        if((rr - l) * (b - t) > 0.15 * vw * vh) continue;                                              // scene-sized hotspots are not controls
+        if(win.getComputedStyle(e).pointerEvents === "none" || !effectivelyVisible(e, win)) continue;
+        tops.push(t);
+      }
+      if(depth > 1) return;
+      var fr = doc.querySelectorAll("iframe");
+      for(var k = 0; k < fr.length; k++){
+        var f = fr[k], fr0 = f.getBoundingClientRect(); if(fr0.width < 80 || fr0.height < 80 || !effectivelyVisible(f, win)) continue;
+        try{ if(f.contentDocument && f.contentWindow) scan(f.contentDocument, f.contentWindow, ox + fr0.left, oy + fr0.top, depth + 1); }catch(err){}
+      }
+    })(document, window, 0, 0, 0);
+    return tops;
+  }
+  function avoidControls(){
+    if(!tease.classList.contains("show") || isOpen()) return;
+    var vh = window.innerHeight, cs = window.getComputedStyle(tease), base = parseFloat(cs.bottom) - lift;      // where it lives with no lift
+    var w = tease.offsetWidth, h = tease.offsetHeight, L = tease.getBoundingClientRect().left, R = L + w, trial = 0;
+    for(var i = 0; i < 6; i++){
+      var bottom = vh - base - trial, top = bottom - h, tops = controlsNear(L, R, top, bottom);
+      if(!tops.length) break;
+      trial = (vh - Math.min.apply(null, tops)) + 12 - base;                                                    // sit 12px above the highest control it would cover
+    }
+    trial = Math.max(0, Math.min(trial, vh * 0.45));
+    if(Math.abs(trial - lift) > 6){ lift = trial; tease.style.setProperty("--lift", Math.round(lift) + "px"); }
+  }
+  function startAvoid(){ if(avoidTimer) return; avoidTimer = setInterval(avoidControls, 450); setTimeout(avoidControls, 700); }
+  function stopAvoid(){ clearInterval(avoidTimer); avoidTimer = 0; }
+  window.addEventListener("resize", function(){ setTimeout(avoidControls, 120); });
+  function showTease(){ if(finished() || isOpen()) return; tease.classList.add("show"); startAvoid(); }
+  function hideTease(){ clearTimeout(timer); timer = 0; tease.classList.remove("show"); stopAvoid(); }
+  function show(delay){
+    if(finished() || timer || tease.classList.contains("show")) return;
+    timer = setTimeout(function(){ timer = 0; showTease(); }, delay || 0);
+  }
+
+  function setView(which){ formCard.hidden = which !== "form"; checkCard.hidden = which !== "check"; doneCard.hidden = which !== "done"; }
+  function stopStatusPolling(){ clearInterval(statusTimer); statusTimer = 0; }
+  function showVerified(code){
+    stopStatusPolling(); save("claimed", { code: code }); $("pmCode").textContent = code; $("pmCopied").textContent = ""; $("pmCopied").classList.remove("vis");
+    setCopyIcon(false); hideTease(); if(!isOpen()) modal.classList.add("show"); setView("done");
+    try{ $("pmCopy").focus({ preventScroll: true }); }catch(e){}
+  }
+  function checkSignupStatus(token){
+    if(!token) return Promise.resolve(false);
+    return fetch(API + "/subscribe/status?token=" + encodeURIComponent(token), { method: "GET", cache: "no-store" })
+      .then(function(res){ return res.json().catch(function(){ return {}; }).then(function(j){ return { status: res.status, body: j }; }); })
+      .then(function(r){
+        if(r.status === 200 && r.body && r.body.status === "verified" && typeof r.body.code === "string" && /^[A-Za-z0-9_-]{3,32}$/.test(r.body.code)) { showVerified(r.body.code); return true; }
+        if(r.body && r.body.status === "unsubscribed") { stopStatusPolling(); $("pmCheckErr").textContent = "This email is not currently subscribed. Please sign up again if you want to receive updates."; return false; }
+        if(r.status >= 500) $("pmCheckErr").textContent = "We couldn't check yet. Please try again in a moment.";
+        return false;
+      }).catch(function(){ $("pmCheckErr").textContent = "Couldn't reach the server. Check your connection and try again."; return false; });
+  }
+  function startStatusPolling(token){
+    currentToken = token; stopStatusPolling();
+    checkSignupStatus(token);
+    statusTimer = setInterval(function(){ if(isOpen() && !checkCard.hidden) checkSignupStatus(token); else if(!isOpen()) stopStatusPolling(); }, 5000);
+  }
+  function submitNativeShopifyForm(value){
+    var frame = document.getElementById("beShopifySignupFrame");
+    if(!frame){ frame = document.createElement("iframe"); frame.id = "beShopifySignupFrame"; frame.name = "beShopifySignupFrame"; frame.title = "Shopify newsletter signup"; frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1; frame.style.cssText = "position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0"; document.body.appendChild(frame); }
+    var nativeForm = document.createElement("form"); nativeForm.method = "POST"; nativeForm.action = SHOPIFY_CONTACT; nativeForm.target = frame.name; nativeForm.acceptCharset = "UTF-8"; nativeForm.style.display = "none";
+    function add(name, val){ var input = document.createElement("input"); input.type = "hidden"; input.name = name; input.value = val; nativeForm.appendChild(input); }
+    add("form_type", "customer"); add("utf8", "✓"); add("contact[email]", value); add("contact[tags]", "newsletter"); add("contact[accepts_marketing]", "true");
+    document.body.appendChild(nativeForm); nativeForm.submit(); setTimeout(function(){ nativeForm.remove(); }, 1500);
+  }
+  function setError(msg, field){
+    errBox.textContent = msg || "";
+    if(field === "email") email.setAttribute("aria-invalid", "true"); else email.removeAttribute("aria-invalid");
+  }
+  function openModal(view){
+    hideTease(); setError(""); setView(view);
+    lastFocus = document.activeElement;
+    modal.classList.add("show");
+    var target = view === "form" ? email : (view === "done" ? $("pmCopy") : $("pmCheckStatus"));
+    var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+    if(view === "done" || !coarse) setTimeout(function(){ try{ target.focus({ preventScroll: true }); }catch(e){} }, 60);
+  }
+  function closeModal(){
+    if(!isOpen()) return;
+    modal.classList.remove("show");
+    stopStatusPolling();
+    showTease();                                           // closed without claiming: the offer is still there
+    if(!finished()){ try{ ($("ptMain")).focus({ preventScroll: true }); }catch(e){} }
+    else if(lastFocus && lastFocus.focus){ try{ lastFocus.focus({ preventScroll: true }); }catch(e){} }
+  }
+
+  $("ptMain").addEventListener("click", function(){ var v = load(); if(v && v.s === "pending" && v.token) { openModal("check"); startStatusPolling(v.token); } else if(v && v.s === "claimed") { openModal("done"); if(v.code) $("pmCode").textContent = v.code; } else openModal("form"); });
+  $("pmCheckStatus").addEventListener("click", function(){ var v = load(); if(v && v.token) checkSignupStatus(v.token); });
+  $("ptX").addEventListener("click", function(){ save("dismissed"); hideTease(); });
+  modal.addEventListener("click", function(e){ if(e.target === modal) closeModal(); });
+  Array.prototype.forEach.call(modal.querySelectorAll("[data-pm-close]"), function(b){ b.addEventListener("click", closeModal); });
+  modal.addEventListener("keydown", function(e){ if(e.key !== "Escape") e.stopPropagation(); });   // typing an address must never trigger the site's own shortcuts (Esc is left alone so it can still close things)
+
+  // Esc closes the popup, unless a policy page is open on top of it (that one closes first)
+  var policyWasOpen = false;
+  document.addEventListener("keydown", function(e){ var p = document.getElementById("policyModal"); policyWasOpen = !!(p && p.classList.contains("show")); }, true);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && isOpen() && !policyWasOpen) closeModal(); });
+  // keep Tab inside the popup while it is open
+  modal.addEventListener("keydown", function(e){
+    if(e.key !== "Tab") return;
+    var f = Array.prototype.filter.call(modal.querySelectorAll("button, input, a[href]"), function(el){ return !el.disabled && el.offsetParent !== null && el.tabIndex !== -1; });
+    if(!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+
+  // "privacy policy" / "terms of service" open the site's own policy pages (they come from Shopify); if that is not possible the link just opens the Shopify page
+  Array.prototype.forEach.call(modal.querySelectorAll("[data-pm-policy]"), function(a){
+    a.addEventListener("click", function(e){
+      var item = document.querySelector('.more-menu-item[data-policy="' + a.getAttribute("data-pm-policy") + '"]');
+      if(item){ e.preventDefault(); item.click(); }
+    });
+  });
+
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(busy) return;
+    var value = email.value.trim();
+    if(!value || !EMAIL_RE.test(value) || value.length > 254){ setError("please enter a valid email address.", "email"); email.focus(); return; }
+    if(!consent.checked){ setError("please tick the box to get your discount.", ""); return; }
+    setError(""); busy = true; submitBtn.disabled = true;
+    var page = (location.pathname || "/").slice(0, 40);
+    fetch(API + "/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: value, consent: true, page: page, website: $("pmWebsite").value }) })
+      .then(function(res){ return res.json().catch(function(){ return {}; }).then(function(j){ return { status: res.status, body: j }; }); })
+      .then(function(r){
+        if(r.status === 200 && r.body && r.body.ok === true && typeof r.body.token === "string"){
+          if(r.body.status === "verified") {
+            save("pending", { token: r.body.token });
+            setView("check");
+            startStatusPolling(r.body.token);
+            return;
+          }
+          save("pending", { token: r.body.token });
+          $("pmCheckErr").textContent = "";
+          setView("check");
+          // Reuse an existing pending session without resubmitting the address to Shopify.
+          if(!r.body.alreadyPending) submitNativeShopifyForm(value);
+          startStatusPolling(r.body.token);
+        } else if(r.status === 400 && r.body && r.body.field === "email"){ setError("please enter a valid email address.", "email"); email.focus(); }
+        else if(r.status === 400 && r.body && r.body.field === "consent"){ setError("please tick the box to get your discount.", ""); }
+        else if(r.status === 429){ setError("too many tries. please wait a few minutes and try again.", ""); }
+        else { setError("signup is temporarily unavailable. please try again later.", ""); }
+      })
+      .catch(function(){ setError("couldn't reach the server. check your connection and try again.", ""); })
+      .then(function(){ busy = false; submitBtn.disabled = false; });
+  });
+  email.addEventListener("input", function(){ if(errBox.textContent) setError(""); });
+  consent.addEventListener("change", function(){ if(errBox.textContent) setError(""); });
+
+  var CHECK = '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  var COPY = '<path d="M7 3h13a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#000"/><path d="M3 7a1 1 0 0 1 1-1h1.5v12.5H18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z" fill="#000"/>';
+  var copiedTimer = 0;
+  function setCopyIcon(done){ $("pmCopyIcon").innerHTML = done ? CHECK : COPY; }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function(resolve, reject){
+      try{ var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+        document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta); ok ? resolve() : reject(); }catch(err){ reject(err); }
+    });
+  }
+  $("pmCopy").addEventListener("click", function(){
+    var code = $("pmCode").textContent;
+    copyText(code).then(function(){ $("pmCopied").classList.remove("vis"); $("pmCopied").textContent = "copied!"; }, function(){ $("pmCopied").classList.add("vis"); $("pmCopied").textContent = "press and hold the code to copy it"; })
+      .then(function(){ setCopyIcon(true); clearTimeout(copiedTimer); copiedTimer = setTimeout(function(){ setCopyIcon(false); $("pmCopied").textContent = ""; $("pmCopied").classList.remove("vis"); }, 2000); });
+  });
+
+  // another tab claimed or dismissed it: stop showing it here too
+  window.addEventListener("storage", function(e){ if(e.key === KEY && finished()){ hideTease(); if(isOpen() && !formCard.hidden){ modal.classList.remove("show"); } } });
+
+  // the site's policy pages sit inside a wrapper that cannot be raised above this popup, so lift that one element out to the top level
+  var pol = document.getElementById("policyModal");
+  if(pol && pol.parentNode !== document.body){ document.body.appendChild(pol); }
+
+  window.bePromo = { show: show, hide: hideTease, state: function(){ return load(); } };
+})();
+</script>
 <!-- audio elements (stored as aac-in-mp4 containers) -->
 <audio id="audWebMusic" src="/assets/you_will_never.mp4" loop preload="none"></audio>
 <audio id="audWind" src="/assets/81b313349218ae7ebd22c383374569df.mp4" loop preload="auto"></audio>
@@ -2702,6 +3016,18 @@
   var franksScene   = $("franksScene");
   var franksIframe  = $("franksIframe");
   var franksLoading = $("franksLoading");
+  var franksLoadFill = $("franksLoadFill"), franksLoadPct = $("franksLoadPct"), franksLoadMsg = $("franksLoadMsg");
+  var franksProgress = 0;
+  // the loading screen: the logo, a bar and a percentage that count the game file's bytes as they arrive
+  function setFranksProgress(f){
+    if(f < franksProgress) f = franksProgress;          // never goes backwards
+    franksProgress = Math.min(1, f);
+    var p = Math.floor(franksProgress * 100);
+    franksLoadFill.style.width = p + "%";
+    franksLoadPct.textContent = p + "%";
+  }
+  function resetFranksProgress(){ franksProgress = 0; setFranksProgress(0); franksLoading.classList.remove("err"); franksLoadMsg.textContent = ""; }
+  function showFranksLoadMsg(msg){ franksLoading.classList.add("err"); franksLoadMsg.textContent = msg; franksLoading.classList.add("show"); }
   var blindeyeStore = $("blindeyeStore");
   var roomShake     = $("roomShake");
   var roomInner     = $("roomInner");
@@ -3288,6 +3614,9 @@
     play(audTape);
     volumeFade(audWind, 0, 1, 1500);
     volumeFade(audTape, 0, 1, 1500);
+
+    // the "10% off?" teaser appears once the main menu is up
+    if(window.bePromo){ window.bePromo.show(1700); }
   }
 
   // ==================================================================
@@ -3844,7 +4173,7 @@
   // a locally-held cart, so the whole interaction is testable right now.
   var SHOPIFY_DOMAIN = "blindeyecc.myshopify.com";
   var SHOPIFY_API_VERSION = "2026-07";
-  var SHOPIFY_STOREFRONT_TOKEN = "5eef26754bd3a80cb467410cfcd83f98";
+  var SHOPIFY_STOREFRONT_TOKEN = "<SHOPIFY_STOREFRONT_TOKEN_PLACEHOLDER>";
 
   function shopifyFetch(query, variables){
     if(!SHOPIFY_STOREFRONT_TOKEN){
@@ -5446,7 +5775,7 @@
   hatImgWrap.addEventListener("touchmove", function(e){ hatDragMove(e.touches[0].clientX); }, { passive:true });
   hatImgWrap.addEventListener("touchend", function(e){ hatDragEnd(e.changedTouches[0].clientX); });
   hatImgWrap.style.touchAction = "pan-y";
-  hatImgWrap.style.cursor = "grab";
+  hatImgWrap.style.cursor = "var(--cur-hand)";
 
   hatImgWrap.addEventListener("click", function(){
     if(hatDragged){ hatDragged = false; return; }
@@ -8263,6 +8592,7 @@
     enterStore("blindeye", { pushHistory:false, instant:true }).catch(function(err){
       if(window.console) console.error("direct store entry failed", err);
     });
+    if(window.bePromo){ window.bePromo.show(1200); }
   }
 
   // ==================================================================
@@ -8284,11 +8614,37 @@
   var franksBusy = false;
   var franksPrefetch = null;
 
+  // The size of the game file as it arrives decoded (the browser hands over decoded bytes even when the server
+  // compresses it, so the response's own length is only used when nothing was compressed). The last five percent
+  // is left for the game starting up inside the frame.
+  var FRANKS_BYTES = 14223136;
+  function readFranksBody(r){
+    var len = parseInt(r.headers.get("content-length"), 10);
+    var total = (!r.headers.get("content-encoding") && len > 0) ? len : FRANKS_BYTES;
+    if(!(r.body && r.body.getReader)){
+      return (FRANKS_USES_SRCDOC ? r.text() : r.arrayBuffer().then(function(){ return null; })).then(function(x){ setFranksProgress(.95); return x; });
+    }
+    var reader = r.body.getReader(), got = 0, parts = [];
+    return (function pump(){
+      return reader.read().then(function(x){
+        if(x.done) return;
+        got += x.value.length;
+        if(FRANKS_USES_SRCDOC) parts.push(x.value);
+        setFranksProgress(Math.min(.95, got / total * .95));
+        return pump();
+      });
+    })().then(function(){
+      setFranksProgress(.95);
+      return FRANKS_USES_SRCDOC ? new Blob(parts).text() : null;
+    });
+  }
+
   function prefetchFranks(){
     if(!franksPrefetch){
+      resetFranksProgress();
       franksPrefetch = fetch(FRANKS_URL).then(function(r){
         if(!r.ok) throw new Error("frank's request failed: " + r.status);
-        return FRANKS_USES_SRCDOC ? r.text() : r.arrayBuffer().then(function(){ return null; });
+        return readFranksBody(r);
       });
       franksPrefetch.catch(function(){ franksPrefetch = null; }); // allow a retry
     }
@@ -8298,7 +8654,7 @@
   function loadFranksFrame(autostart){
     franksIframe.dataset.autostart = autostart ? "1" : "0";
     return new Promise(function(resolve, reject){
-      franksIframe.addEventListener("load", function(){ resolve(); }, { once: true });
+      franksIframe.addEventListener("load", function(){ setFranksProgress(1); resolve(); }, { once: true });
       prefetchFranks().then(function(html){
         if(FRANKS_USES_SRCDOC){ franksIframe.srcdoc = html; }
         else { franksIframe.src = FRANKS_URL; }
@@ -8317,7 +8673,7 @@
   }
 
   function showFranksLoadingLater(ms){
-    return setTimeout(function(){ franksLoading.textContent = "loading\u2026"; franksLoading.classList.add("show"); }, ms);
+    return setTimeout(function(){ franksLoading.classList.remove("err"); franksLoadMsg.textContent = ""; franksLoading.classList.add("show"); }, ms);
   }
 
   async function enterFranksFromBoulevard(){
@@ -8350,8 +8706,7 @@
     }catch(err){
       if(window.console) console.error("frank's failed to load", err);
       clearTimeout(loadingTimer);
-      franksLoading.textContent = "couldn't load frank's \u2014 heading back";
-      franksLoading.classList.add("show");
+      showFranksLoadMsg("couldn't load frank's \u2014 heading back");
       await sleep(1800);
       franksLoading.classList.remove("show");
       await backToBoulevardFromFranks();
@@ -8390,6 +8745,7 @@
     franksOpen = true;
     franksBusy = true;
     franksScene.classList.add("active");
+    if(window.bePromo){ window.bePromo.show(1200); }
     var loadingTimer = showFranksLoadingLater(250);
     loadFranksFrame(false).then(function(){
       clearTimeout(loadingTimer);
@@ -8399,8 +8755,7 @@
     }).catch(function(err){
       if(window.console) console.error("frank's failed to load", err);
       clearTimeout(loadingTimer);
-      franksLoading.textContent = "couldn't load frank's \u2014 refresh to try again";
-      franksLoading.classList.add("show");
+      showFranksLoadMsg("couldn't load frank's \u2014 refresh to try again");
       franksBusy = false;
     });
   }
