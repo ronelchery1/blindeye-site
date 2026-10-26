@@ -1,0 +1,21 @@
+# Never commit secrets or credentials
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
+
+# Cloudflare / Wrangler local state
+.wrangler/
+.wrangler-tmp/
+.mf/
+
+# Dependencies and build output
+node_modules/
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+*.log
