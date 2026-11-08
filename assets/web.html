@@ -12,14 +12,14 @@
 <script id="config">
   // Cloudflare Worker backend. Public URL only: no keys or secrets belong in this file.
   const SUBMISSION_API_URL =
-    "https://blind-eye-submissions-api.ronelcheryjr.workers.dev";
+    "https://api.blindeye.cc";
 
   // Public gallery data source: the Worker's /gallery route.
   // Expected: a JSON array of approved submissions (or { submissions: [...] }):
   //   [{ creator, handle, title, description, category, mediaUrl, date, creatorUrl }]
   // Extra fields (email, proof, ...) are ignored. Set to "" to use the mock data array.
   const GALLERY_API_URL =
-    "https://blind-eye-submissions-api.ronelcheryjr.workers.dev/gallery";
+    "https://api.blindeye.cc/gallery";
 
   const SHOP_URL = "https://blindeye.cc/store";
   const INSTAGRAM_URL = "https://instagram.com/blindeyecollective";
@@ -474,15 +474,13 @@ body.crt-off{animation:crtOff .45s ease-in both;pointer-events:none}
   .tray .hide-s{display:none}
 }
 
-/* ---------- tray volume button + track tooltip ---------- */
+/* ---------- tray volume button ---------- */
 .tray-vol-wrap{position:relative;display:flex;align-items:center}
 .tray,.taskbar{overflow:visible}
 .tray button.tray-vol{background:none;border:0;padding:0 1px;display:grid;place-items:center;cursor:var(--cur-hand);color:#fff;line-height:0;position:relative}
 .tray button.tray-vol svg{width:16px;height:16px;display:block}
 .tray button.tray-vol[aria-pressed="false"] svg{opacity:.45}
 .tray button.tray-vol[aria-pressed="false"]::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2px;background:#fff;transform:translate(-50%,-50%) rotate(-45deg);box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
-.tray-vol-tip{position:absolute;bottom:calc(100% + 8px);right:-6px;z-index:120;white-space:nowrap;background:#ffffe1;color:#000;border:1px solid #000;padding:3px 7px;font:11px var(--ui);box-shadow:2px 2px 0 rgba(0,0,0,.25);pointer-events:none}
-.tray-vol-tip[hidden]{display:none}
 </style>
 </head>
 <body class="crt-on">
@@ -836,8 +834,7 @@ body.crt-off{animation:crtOff .45s ease-in both;pointer-events:none}
     <button type="button" class="crt" id="crt-toggle" aria-pressed="true" title="Toggle old monitor filter">CRT</button>
     <button type="button" id="tray-eye" aria-label="Blind Eye notifications"><svg><use href="#i-eye"/></svg></button>
     <div class="tray-vol-wrap hide-s">
-      <button id="tray-vol" type="button" class="tray-vol" aria-label="Music: you will never - datfootdive" aria-pressed="true"><svg><use href="#i-vol"/></svg></button>
-      <div id="tray-vol-tip" class="tray-vol-tip" role="tooltip" hidden>you will never - datfootdive</div>
+      <button id="tray-vol" type="button" class="tray-vol" aria-label="Music" aria-pressed="true"><svg><use href="#i-vol"/></svg></button>
     </div>
     <span id="clock">12:00 AM</span>
   </div>
@@ -1071,19 +1068,14 @@ $('#balloon-x').addEventListener('click',hideBalloon);
 $('#balloon-go').addEventListener('click',()=>{hideBalloon();startSubmission()});
 $('#tray-eye').addEventListener('click',()=>{if(current==='submit')showBalloon()});
 
-/* ---------- tray volume: shows the track name on hover, toggles the
-   soundtrack on click. The track is played by the parent page so it keeps
+/* ---------- tray volume: toggles the soundtrack on click. The track is played by the parent page so it keeps
    going across the fade in and out; this tells the parent what to do and
    mirrors the state on the icon. ---------- */
 const BE_PARENT = (window.parent && window.parent !== window) ? window.parent : null;
-const trayVol=$('#tray-vol'),trayVolTip=$('#tray-vol-tip');
+const trayVol=$('#tray-vol');
 let webMusicOn=true;
 function setVolIcon(on){ webMusicOn=on; trayVol.setAttribute('aria-pressed',on?'true':'false'); }
 function tellParent(type,extra){ if(BE_PARENT){ try{ BE_PARENT.postMessage(Object.assign({source:'blindeye-web',type:type},extra||{}),'*'); }catch(e){} } }
-trayVol.addEventListener('mouseenter',()=>{trayVolTip.hidden=false});
-trayVol.addEventListener('mouseleave',()=>{trayVolTip.hidden=true});
-trayVol.addEventListener('focus',()=>{trayVolTip.hidden=false});
-trayVol.addEventListener('blur',()=>{trayVolTip.hidden=true});
 trayVol.addEventListener('click',()=>{ setVolIcon(!webMusicOn); tellParent('music-toggle',{on:webMusicOn}); });
 addEventListener('message',e=>{ const d=e.data; if(d&&d.source==='blindeye-parent'&&d.type==='music-state'){ setVolIcon(!!d.on); } });
 tellParent('ready');

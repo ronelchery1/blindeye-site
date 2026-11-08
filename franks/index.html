@@ -297,44 +297,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   body.store-luckycat .audio-btn.muted{ color:var(--muted-grey); }
   body.store-luckycat .audio-btn .icon{ filter:none; }
 
-  /* song-name reveal: letters emerge from the button and settle; moving the
-     cursor off the button fades whatever is currently showing away, from
-     wherever it currently is (no restart/flash). Positioned to the left of
-     the button so long titles stay fully on screen. */
-  #songReveal{
-    position:absolute; right:100%; top:50%;
-    transform:translateY(-50%);
-    margin-right:12px;
-    display:flex;
-    pointer-events:none;
-    white-space:nowrap;
-  }
-  #songReveal .letter{
-    display:inline-block;
-    opacity:0;
-    transform:translateX(7px);
-    transition:opacity .5s ease, transform .5s ease;
-  }
-  #songReveal .letter-inner{
-    display:inline-block;
-    color:#fff;
-    font-family:"Arial Black","Arial Bold",Arial,sans-serif;
-    font-size:12px;
-    letter-spacing:.2px;
-    text-shadow:0 2px 6px rgba(0,0,0,.85);
-    animation:songLetterFloat 2.3s ease-in-out infinite;
-  }
-  @keyframes songLetterFloat{
-    0%,100%{ transform:translateY(0) rotate(0deg); }
-    50%{ transform:translateY(-2px) rotate(2deg); }
-  }
-  /* the lucky cat page is white — flip the reveal text to black with a light
-     outline instead of white-on-white */
-  body.store-luckycat #songReveal .letter-inner{
-    color:#000;
-    text-shadow:0 0 4px rgba(255,255,255,.9), 0 1px 2px rgba(255,255,255,.9);
-  }
-
   /* ---------- storefront hover popup ---------- */
   #hoverPopupWrap{
     position:fixed; top:0; left:0;
@@ -485,7 +447,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   #hdBell.pressed #hdBell2{ display:block; }
   #hdLuckyCat{
     position:absolute;
-    left:24.53%; top:46.85%; width:8.33%; height:auto;
+    left:24.53%; top:47.8%; width:8.33%; height:auto;
     user-select:none; -webkit-user-drag:none;
   }
   #hiddenDragonStore{ overflow:hidden; }
@@ -506,7 +468,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     left:38.3%; top:52%; width:7.6%;
   }
   body.is-mobile #hdLuckyCat{
-    left:46.2%; top:45.5%; width:9.4%;
+    left:46.2%; top:46.6%; width:9.4%;
   }
   body.is-mobile #hdBell{
     left:55.6%; top:57.5%; width:6.8%;
@@ -689,7 +651,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   body.store-fcgame .audio-btn:hover{ color:#7ba7d4 !important; }
   body.store-fcgame .audio-btn.muted{ color:#16294f !important; opacity:0.45; }
   body.store-fcgame .audio-btn .icon{ filter:none; }
-  body.store-fcgame #songReveal .letter-inner{ color:#16294f !important; text-shadow:none; }
 
   /* ---------- Hidden Dragon: lucky cat game (white scene) ---------- */
   #luckyCatScene{
@@ -852,15 +813,14 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     transition:opacity .25s ease;
   }
   body.is-mobile #storeExitBtn{ left:50%; bottom:15%; transform:translateX(-50%); }
-  /* Hidden Dragon (desktop): back button centered at the bottom, popping up
-     when the cursor enters the lower third of the screen */
+  /* Hidden Dragon (desktop): the back button sits in the top-left corner of the screen and stays visible */
   body:not(.is-mobile).store-hiddendragon #storeExitBtn{
-    left:50%; bottom:5%;
-    transform:translate(-50%, 70px) scale(.8);
-    transition:opacity .25s ease, transform .4s cubic-bezier(.34,1.56,.64,1);
+    left:24px; right:auto; top:24px; bottom:auto;
+    transform:none;
+    transition:opacity .25s ease;
   }
   body:not(.is-mobile).store-hiddendragon #storeExitBtn.pop{
-    transform:translate(-50%, 0) scale(1);
+    transform:none;
   }
   #storeExitImg{
     display:block; width:clamp(150px,18vw,220px); height:auto;
@@ -2159,6 +2119,19 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     }
   }
 
+
+  /* ---------- 10% off teaser (a link to the Shopify signup page) ---------- */
+  #promoRoot{ position:fixed; inset:0; z-index:100000; pointer-events:none; font-family:"Archivo Black","Arial Black",Arial,sans-serif; font-weight:400; color:#000; font-synthesis:none; }
+  #promoRoot button{ font-family:inherit; font-weight:inherit; color:inherit; -webkit-tap-highlight-color:transparent; }
+  #promoRoot :focus-visible{ outline:3px solid #000; outline-offset:2px; }
+  #promoTease{ position:fixed; left:max(16px, env(safe-area-inset-left)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + var(--lift, 0px)); display:none; pointer-events:auto; transition:bottom .3s cubic-bezier(.2,.9,.25,1); border-radius:0; }
+  #promoTease.show{ display:block; animation:promoRise .55s cubic-bezier(.2,.9,.25,1) both; }
+  #promoTease .pt{ display:flex; align-items:stretch; background:#f3c012; border-radius:0; box-shadow:0 2px 12px rgba(0,0,0,.28); animation:choppyWiggle .6s steps(11) infinite; }
+  #promoTease .pt-main{ display:block; box-sizing:content-box; padding:0 12px 0 21px; height:66px; font-size:17.5px; line-height:66px; white-space:nowrap; color:#000; text-decoration:none; cursor:var(--cur-hand); border-radius:0; }
+  #promoTease .pt-x{ appearance:none; background:none; border:0; margin:0; cursor:pointer; width:33px; height:66px; padding:0; display:flex; align-items:center; justify-content:flex-start; box-sizing:content-box; border-radius:0; }
+  #promoRoot .px{ width:18px; height:18px; display:block; pointer-events:none; }
+  @keyframes promoRise{ from{ opacity:0; transform:translateY(26px) scale(.92); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion:reduce){ #promoTease .pt{ animation:none; } #promoTease.show{ animation:none; } }
 </style>
 </head>
 <body>
@@ -2207,10 +2180,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       <div id="hdOverscan">
         <div id="hdShake">
           <div id="hdInner">
-            <img id="hdPhoto" src="/assets/252e8accdb55ec7abf004de707831440.jpg" alt="Inside Hidden Dragon" draggable="false">
+            <img id="hdPhoto" src="/assets/56d2de04fd794c3df87fc6333d7e0b0c.jpg" alt="Inside Hidden Dragon" draggable="false">
             <div id="hdMenuHotspot" style="position:absolute; left:23.5%; top:4.35%; width:51.7%; height:26%; cursor:var(--cur-hand);"></div>
             <img id="hdFortuneBox" src="/assets/76c21a63dcd2003a0b42dec6d021ac3d.png" alt="fortune cookies" draggable="false">
-            <img id="hdLuckyCat" src="/assets/650be889d4633b1352b0c17b7ccce33f.gif" alt="lucky cat" draggable="false">
+            <img id="hdLuckyCat" src="/assets/6b6908976a1965afd34ee252d33644cf.png" alt="lucky cat" draggable="false">
             <img id="hdRegister" src="/assets/2d282fe98caa3f2bd93be1719edc90c0.png" alt="register" draggable="false">
             <div id="hdBell">
               <img id="hdBell1" src="/assets/f67ac19c4f3237cd17d76f8f493336e1.png" alt="service bell" draggable="false">
@@ -2293,7 +2266,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       <img id="lcBackImg" src="/assets/e77ea8a824971bc07030d68250c6a6ff.png" alt="back">
     </button>
     <div id="lcCatWrap">
-      <img id="lcCat" src="/assets/650be889d4633b1352b0c17b7ccce33f.gif" alt="lucky cat" draggable="false">
+      <img id="lcCat" src="/assets/6b6908976a1965afd34ee252d33644cf.png" alt="lucky cat" draggable="false">
     </div>
     <div id="lcPhrases"></div>
     <div id="lcHint">click me.</div>
@@ -2640,18 +2613,98 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
 </div>
 
+<!-- 10% off teaser: a link that opens the Shopify signup page in a new tab -->
+<div id="promoRoot">
+  <div id="promoTease"><div class="pt"><a class="pt-main" id="ptMain" href="https://blindeyecc.myshopify.com/pages/email-signup" target="_blank" rel="noopener noreferrer" aria-label="10% off: sign up for emails (opens in a new tab)">10% off?</a><button type="button" class="pt-x" id="ptX" aria-label="Close the 10% off offer"><svg class="px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"/></svg></button></div></div>
+</div>
+<script>
+/* 10% off teaser. It may only ever appear on the main menu and the boulevard ("blvd"). Every navigation in the site announces the page the visitor
+   is going to with bePromo.page(id): the two allowed ids show it (unless it was closed), every other id hides it on the spot and cancels anything pending.
+   Closing it with the X keeps it away for the rest of this browsing session (sessionStorage), on every page. Clicking the teaser itself is just a link:
+   it opens the Shopify signup page in a new tab and changes nothing here. */
+(function(){
+  "use strict";
+  var ELIGIBLE = { menu: true, blvd: true };         // the ONLY pages it may appear on. Anything else (hidden-dragon, franks, web, artists, work, the stores...) hides it.
+  var SESSION_KEY = "be_promo_closed";
+  var tease = document.getElementById("promoTease");
+  var page = null, timer = 0, closed = false;
+  try{ closed = sessionStorage.getItem(SESSION_KEY) === "1"; }catch(e){}
+  try{ localStorage.removeItem("be_promo_v1"); }catch(e){}       // the earlier signup-popup build saved its state here; it is no longer used
+
+  // ---- keep clear of the site's own buttons: it slides up just far enough not to cover a control, and settles back when the way is clear ----
+  var lift = 0, avoidTimer = 0;
+  function effectivelyVisible(e, win){
+    var n = e, i = 0;
+    while(n && n.nodeType === 1 && i++ < 14){
+      var cs = win.getComputedStyle(n);
+      if(cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.1) return false;
+      n = n.parentElement;
+    }
+    return true;
+  }
+  function controlsNear(L, R, T, B){
+    var tops = [], vw = window.innerWidth, vh = window.innerHeight;
+    (function scan(doc, win, ox, oy, depth){
+      var els = doc.querySelectorAll('button, a[href], [role="button"], input, select, textarea, summary, [onclick], .tabhit, .card');
+      for(var i = 0; i < els.length; i++){
+        var e = els[i]; if(e.closest && e.closest("#promoRoot")) continue;
+        var r = e.getBoundingClientRect(), l = r.left + ox, t = r.top + oy, rr = r.right + ox, b = r.bottom + oy;
+        if(rr - l < 6 || b - t < 6) continue;
+        if(Math.min(rr, R) - Math.max(l, L) < 8 || Math.min(b, B) - Math.max(t, T) < 8) continue;
+        if((rr - l) * (b - t) > 0.15 * vw * vh) continue;
+        if(win.getComputedStyle(e).pointerEvents === "none" || !effectivelyVisible(e, win)) continue;
+        tops.push(t);
+      }
+      if(depth > 1) return;
+      var fr = doc.querySelectorAll("iframe");
+      for(var k = 0; k < fr.length; k++){
+        var f = fr[k], fr0 = f.getBoundingClientRect(); if(fr0.width < 80 || fr0.height < 80 || !effectivelyVisible(f, win)) continue;
+        try{ if(f.contentDocument && f.contentWindow) scan(f.contentDocument, f.contentWindow, ox + fr0.left, oy + fr0.top, depth + 1); }catch(err){}
+      }
+    })(document, window, 0, 0, 0);
+    return tops;
+  }
+  function avoidControls(){
+    if(!tease.classList.contains("show")) return;
+    var vh = window.innerHeight, cs = window.getComputedStyle(tease), base = parseFloat(cs.bottom) - lift;
+    var w = tease.offsetWidth, h = tease.offsetHeight, L = tease.getBoundingClientRect().left, R = L + w, trial = 0;
+    for(var i = 0; i < 6; i++){
+      var bottom = vh - base - trial, top = bottom - h, tops = controlsNear(L, R, top, bottom);
+      if(!tops.length) break;
+      trial = (vh - Math.min.apply(null, tops)) + 12 - base;
+    }
+    trial = Math.max(0, Math.min(trial, vh * 0.45));
+    if(Math.abs(trial - lift) > 6){ lift = trial; tease.style.setProperty("--lift", Math.round(lift) + "px"); }
+  }
+  function startAvoid(){ if(avoidTimer) return; avoidTimer = setInterval(avoidControls, 450); setTimeout(avoidControls, 700); }
+  function stopAvoid(){ clearInterval(avoidTimer); avoidTimer = 0; }
+  window.addEventListener("resize", function(){ setTimeout(avoidControls, 120); });
+
+  function hide(){ clearTimeout(timer); timer = 0; tease.classList.remove("show"); stopAvoid(); }
+  function showNow(){ if(closed || !ELIGIBLE[page]) return; tease.classList.add("show"); startAvoid(); }
+  function go(id, delay){
+    page = id;
+    if(!ELIGIBLE[id]){ hide(); return; }                                 // not an allowed page: gone immediately, nothing left pending
+    if(closed || timer || tease.classList.contains("show")) return;      // closed this session, or already showing / about to
+    timer = setTimeout(function(){ timer = 0; showNow(); }, delay || 0);  // showNow re-checks the page, so a late timer can never show it on the wrong page
+  }
+
+  document.getElementById("ptX").addEventListener("click", function(){
+    closed = true;
+    try{ sessionStorage.setItem(SESSION_KEY, "1"); }catch(e){}
+    hide();
+  });
+  // (the link itself has no click handler: it is a plain anchor, so opening the Shopify page can never trigger the close button)
+
+  window.bePromo = { page: go, hide: hide, state: function(){ return { page: page, closed: closed, visible: tease.classList.contains("show") }; } };
+})();
+</script>
 <!-- audio elements (stored as aac-in-mp4 containers) -->
-<audio id="audWebMusic" src="/assets/you_will_never.mp4" loop preload="none"></audio>
+<audio id="audSiteMusic" src="/assets/airport-lounge.mp3" loop preload="auto"></audio>
 <audio id="audWind" src="/assets/81b313349218ae7ebd22c383374569df.mp4" loop preload="auto"></audio>
-<audio id="audTape" src="/assets/bb6b3b21227086f256e59886c17b8efe.mp4" loop preload="auto"></audio>
 <audio id="audFall" src="/assets/a6422f24b58b0c5b93d08485b9baab41.mp4" preload="auto"></audio>
-<audio id="audBlvdMusic" src="/assets/ec7a91f81e7cf5d03575173a2a8d5c29.mp4" loop preload="auto"></audio>
-<audio id="audBlindeyeMusic" src="/assets/abe899c010a89f47bb7279fc808211b2.mp4" loop preload="auto"></audio>
-<audio id="audHiddenDragonMusic" src="/assets/83f69c8354a8e3381a5501ad06d1f2ec.mp4" loop preload="auto"></audio>
-<audio id="audLuckyCatBgm" src="/assets/3e8e1a42bfa1c85310973284f33c7a50.mp4" loop preload="auto"></audio>
 <audio id="audMeow1" src="/assets/110d4ba0688b31b6a569aa94af78e434.mp4" preload="auto"></audio>
 <audio id="audMeow2" src="/assets/90ebff3fc74f8e9341e1548282ac7ae7.mp4" preload="auto"></audio>
-<audio id="audJayDee43" src="/assets/05de4832c6b0f89ceeea5d73de140c36.mp4" loop preload="auto"></audio>
 <audio id="fcSfxPlastic" src="/assets/eb4e3758c5dc988aaefea0261d01e6a3.mp4" preload="auto"></audio>
 <audio id="fcSfxBreak" src="/assets/a4f1f97ca10f947d4b6016ec89021e37.mp4" preload="auto"></audio>
 <audio id="fcSfxGong" src="/assets/3011055df0f3820da3bb3927dbb39e7a.mp4" preload="auto"></audio>
@@ -2701,7 +2754,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var blackout      = $("blackout");
   var webScene      = $("webScene");
   var webIframe     = $("webIframe");
-  var audWebMusic   = $("audWebMusic");
   var mobileStoreNav = $("mobileStoreNav");
   var arrowLeft     = $("arrowLeft");
   var arrowRight    = $("arrowRight");
@@ -2917,16 +2969,11 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   }
 
   var audWind  = $("audWind");
-  var audTape  = $("audTape");
+  var audSiteMusic = $("audSiteMusic");
   var audFall  = $("audFall");
-  var audBlvdMusic = $("audBlvdMusic");
   var audCatPurr = $("audCatPurr");
-  var audBlindeyeMusic = $("audBlindeyeMusic");
-  var audHiddenDragonMusic = $("audHiddenDragonMusic");
-  var audLuckyCatBgm = $("audLuckyCatBgm");
   var audMeow1 = $("audMeow1");
   var audMeow2 = $("audMeow2");
-  var audJayDee43  = $("audJayDee43");
   var fcSfxPlastic = $("fcSfxPlastic");
   var fcSfxBreak   = $("fcSfxBreak");
   var fcSfxGong    = $("fcSfxGong");
@@ -3106,7 +3153,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var AMBIENCE_GAIN = 1.35;
   var SFX_GAIN = 1.3;
   var CAT_PURR_GAIN = 2.2;
-  var WEB_MUSIC_GAIN = 0.4; // the "surf the web" soundtrack plays at 40% (a gain node also works on iPhones, where audio.volume is ignored)
 
   function boostGain(el, gainValue){
     try{
@@ -3127,13 +3173,12 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       boostGain(audSelect, SFX_GAIN);
       boostGain(audInvalid, SFX_GAIN);
       boostGain(audCatPurr, CAT_PURR_GAIN);
-      boostGain(audWebMusic, WEB_MUSIC_GAIN);
     }catch(e){ /* WebAudio unavailable — fall back to plain playback */ }
   }
 
   // ---------------- audio toggle state (single combined mute) ----------------
   var currentAmbience = audWind;
-  var currentMusic = audTape;
+  var currentMusic = audSiteMusic;
   var audioMuted = false;
 
   var btnMusic = $("btnMusic");
@@ -3164,87 +3209,18 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     currentAmbience = newTrack;
     currentAmbience.muted = audioMuted;
   }
-  function swapMusicTrack(newTrack){
-    currentMusic = newTrack;
+  // The whole site shares ONE soundtrack. It is started once (the first click or tap) and then simply keeps playing from scene to scene.
+  // It is only paused while the arcade or Frank's play their own music, and picks up where it left off afterwards.
+  // (play() rewinds a track to the start, so it is never used on this one.)
+  function startSiteMusic(fadeMs){
     currentMusic.muted = audioMuted;
+    if(!audSiteMusic.paused) return;
+    audSiteMusic.volume = fadeMs ? 0 : 1;
+    var started = audSiteMusic.play(); if(started && started.catch){ started.catch(function(){}); }
+    if(fadeMs){ volumeFade(audSiteMusic, 0, 1, fadeMs); }
   }
+  function pauseSiteMusic(){ try{ audSiteMusic.pause(); }catch(e){} }
 
-  // ==================================================================
-  // hovering the audio button reveals the current track's name immediately,
-  // letter by letter; moving off the button fades whatever is showing away
-  // ==================================================================
-  var TRACK_NAME_MENU   = "tape you (2001 outro) - n*e*r*d";
-  var TRACK_NAME_BLVD   = "waffles - ace, the creator";
-  var TRACK_NAME_STORE  = "garbage - tyler, the creator";
-  var TRACK_NAME_ARCADE = "step into a world (rapture's delight) - krs-one";
-  var TRACK_NAME_HIDDENDRAGON = "weary love - mike";
-  var TRACK_NAME_JAYDEE43 = "jay dee 43 - j dilla";
-  var TRACK_NAME_LUCKYCAT = "xi wang's theme";
-  var TRACK_NAME_WEB = "you will never - datfootdive";
-
-  function getCurrentTrackName(){
-    // the arcade's own background music lives inside its iframe, in a
-    // separate document this page's currentMusic tracking can't see —
-    // special-case it here rather than trying to track it as a track
-    if(arcadeScene.classList.contains("active")) return TRACK_NAME_ARCADE;
-    if(currentMusic === audTape) return TRACK_NAME_MENU;
-    if(currentMusic === audBlvdMusic) return TRACK_NAME_BLVD;
-    if(currentMusic === audBlindeyeMusic) return TRACK_NAME_STORE;
-    if(currentMusic === audHiddenDragonMusic) return TRACK_NAME_HIDDENDRAGON;
-    if(currentMusic === audJayDee43) return TRACK_NAME_JAYDEE43;
-    if(currentMusic === audLuckyCatBgm) return TRACK_NAME_LUCKYCAT;
-    if(currentMusic === audWebMusic) return TRACK_NAME_WEB;
-    return "";
-  }
-
-  var SONG_LETTER_STAGGER_MS = 45;
-  var SONG_OUT_MS = 500;
-  var songRevealEl = null;
-
-  function startSongReveal(){
-    if(songRevealEl){ songRevealEl.remove(); songRevealEl = null; }
-    var name = getCurrentTrackName();
-    if(!name) return;
-
-    var container = document.createElement("div");
-    container.id = "songReveal";
-    var chars = name.split("");
-    // the letter closest to the button reveals first, so the name reads as
-    // though it's emerging from the icon and growing outward
-    chars.forEach(function(ch, i){
-      var outer = document.createElement("span");
-      outer.className = "letter";
-      var inner = document.createElement("span");
-      inner.className = "letter-inner";
-      inner.textContent = ch === " " ? "\u00A0" : ch;
-      inner.style.animationDelay = (i * 0.11) + "s";
-      inner.style.animationDuration = (2.1 + (i % 3) * 0.25) + "s";
-      outer.appendChild(inner);
-      container.appendChild(outer);
-      var revealIndex = chars.length - 1 - i;
-      setTimeout(function(){
-        outer.style.opacity = "1";
-        outer.style.transform = "translateX(0)";
-      }, revealIndex * SONG_LETTER_STAGGER_MS + 15);
-    });
-    btnMusic.appendChild(container);
-    songRevealEl = container;
-  }
-
-  function endSongReveal(){
-    if(!songRevealEl) return;
-    var el = songRevealEl;
-    songRevealEl = null;
-    var letters = el.querySelectorAll(".letter");
-    for(var i = 0; i < letters.length; i++){
-      letters[i].style.opacity = "0";
-      letters[i].style.transform = "translateX(-16px)";
-    }
-    setTimeout(function(){ el.remove(); }, SONG_OUT_MS + 60);
-  }
-
-  btnMusic.addEventListener("mouseenter", startSongReveal);
-  btnMusic.addEventListener("mouseleave", endSongReveal);
 
   // ==================================================================
   // STATE 1 -> 2 : intro click -> menu
@@ -3276,6 +3252,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     });
   });
   landingVideo.addEventListener("loadeddata", ensureLandingVideo);
+
+  // The "10% off?" teaser may only ever be on the main menu and the boulevard. Each navigation below announces where the visitor is going,
+  // before anything on screen changes; an excluded page hides the teaser on the spot.
+  function promoPage(id, delay){ if(window.bePromo){ window.bePromo.page(id, delay); } }
 
   function enterSite(){
     initAudioGraph();
@@ -3318,11 +3298,11 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
     // fade the ambience + music in (rather than snapping straight to full volume)
     audWind.muted = audioMuted;
-    audTape.muted = audioMuted;
     play(audWind);
-    play(audTape);
     volumeFade(audWind, 0, 1, 1500);
-    volumeFade(audTape, 0, 1, 1500);
+    startSiteMusic(1500);                         // the site-wide track starts here and keeps going
+
+    promoPage("menu", 1700);                      // the "10% off?" teaser appears once the main menu is up
   }
 
   // ==================================================================
@@ -3363,11 +3343,13 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       webActive = false;
       btnWeb.textContent = WEB_LABEL_DEFAULT;
       btnWeb.style.color = "";
+      promoPage("menu", 600);
       if(window.console) console.error("web section error", err);
     });
   });
 
   async function enterWebSection(){
+    promoPage("web");
     // same beat as entering the blvd: the label swaps to "loading..." in
     // yellow for about a second before the screen goes dark
     var clickedAt = performance.now();
@@ -3406,18 +3388,14 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     audioToggles.style.opacity = 0;
     audioToggles.style.display = "none"; // the web section has its own volume control
     stopAndReset(audWind);
-    stopAndReset(audTape);
 
     webScene.classList.add("active");
     webOpen = true;
     routeTo("/web", { web: true });
 
-    // the soundtrack runs for the whole section
+    // the site's track keeps playing through the whole section
     webMusicOn = true;
-    audWebMusic.muted = audioMuted;
-    audWebMusic.currentTime = 0;
-    play(audWebMusic);
-    swapMusicTrack(audWebMusic);
+    startSiteMusic(0);
     postToWeb({ type: "music-state", on: true });
 
     // ...and the section fades up out of the black
@@ -3438,7 +3416,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     // fade to black, swap back to the menu, then fade the MENU up from black
     await fade(blackout, 0, 1, 600, "ease");
 
-    stopAndReset(audWebMusic);
     webScene.classList.remove("active");
     webIframe.srcdoc = "";        // reset the desktop for next time
     webIframe.removeAttribute("srcdoc");
@@ -3446,6 +3423,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
     showMainMenu();
     routeTo("/", { web: false });
+    promoPage("menu", 900);
 
     await fade(blackout, 1, 0, 700, "ease");
     menuButtons.style.pointerEvents = "auto";
@@ -3482,10 +3460,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     audWind.muted = audioMuted;
     play(audWind);
     swapAmbienceTrack(audWind);
-    audTape.muted = audioMuted;
-    audWind.volume = 1; audTape.volume = 1;
-    play(audTape);
-    swapMusicTrack(audTape);
+    audWind.volume = 1;
+    startSiteMusic(0);
 
     // Re-assert visibility with FRESH fades rather than trusting the inline
     // opacity alone: after the earlier fade-outs the menu's buttons could be
@@ -3511,10 +3487,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       exitWebSection();
     } else if(d.type === "music-toggle"){
       webMusicOn = !!d.on;
-      if(webMusicOn){ audWebMusic.muted = audioMuted; play(audWebMusic); }
-      else { audWebMusic.pause(); }
+      if(webMusicOn){ startSiteMusic(0); }
+      else { pauseSiteMusic(); }
     } else if(d.type === "ready"){
-      postToWeb({ type: "music-state", on: webMusicOn && !audWebMusic.paused });
+      postToWeb({ type: "music-state", on: webMusicOn && !audSiteMusic.paused });
     }
   });
 
@@ -4414,9 +4390,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     { key:"hitw",      handle:"hole-in-the-wall-tee",           label:"Hole in the Wall Tee",
       hangerImage:"/assets/1a4f0d5c2245c2147511cdbecb91d6eb.png", backImage:"/assets/46e6cb90e50eb383a8998908e993f52d.png",
       sizes:APPAREL_SIZES, tagline:"You'd walk right past it if you didn't know.", bullets:TEE_BULLETS },
-    { key:"luckycat",  handle:"lucky-cat-tee",                  label:"Lucky Cat Tee",
-      hangerImage:"/assets/08135f182487c75ce6d05bf452b39069.png", colorImages:{ Black:"/assets/08135f182487c75ce6d05bf452b39069.png", White:"/assets/d89d25aef5a63365b6fec81e55749b44.png" },
-      sizes:APPAREL_SIZES, tagline:"Good fortune, guaranteed.", bullets:TEE_BULLETS },
     { key:"hdhoodie",  handle:"hidden-dragon-hoodie",           label:"Hidden Dragon Hoodie",
       hangerImage:"/assets/08e1439afcaf1187d7c24426f536fbdc.png",
       sizes:APPAREL_SIZES, tagline:"#4thecreatives.", bullets:HOODIE_BULLETS },
@@ -6416,6 +6389,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var HD_SHOP_FADE_MS = 500;
   async function enterHdShop(){
     if(currentStoreKey !== "hiddenDragon") return;
+    promoPage("hidden-dragon-shop");
     hidePopup();
     play(audSelect);
     setHdExitVisible(false);
@@ -6440,7 +6414,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     if(isMobile){
       storeExitBtn.style.opacity = 1; storeExitBtn.style.pointerEvents = "auto";
     } else {
-      setHdExitVisible(false);
+      setHdExitVisible(true);
     }
     setCartVisible(true);
   }
@@ -6531,10 +6505,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     blindeyeStore.style.transformOrigin = "";
     if(!isMobile){ stopRoomPanning(); }
     fade(blackout, 1, 0, 500, "ease").then(function(){ arcadeTransitioning = false; });
-    // the store's own music (garbage - tyler) shouldn't play under the
-    // game; pause it here and pick back up where it left off on exit
-    arcadeMusicWasPlaying = !audBlindeyeMusic.paused;
-    audBlindeyeMusic.pause();
+    // the site's track shouldn't play under the game (the arcade has its
+    // own music); pause it here and pick back up where it left off on exit
+    arcadeMusicWasPlaying = !audSiteMusic.paused;
+    pauseSiteMusic();
     // the room's edge-hover exit hint is a position:fixed element that
     // would otherwise render on top of this overlay -- and on mobile, so
     // are the room's own directional arrows -- force both hidden via the
@@ -6563,7 +6537,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     arcadeScene.classList.remove("active");
     if(!isMobile){ startRoomPanning(); }
     fade(blackout, 1, 0, 500, "ease").then(function(){ arcadeTransitioning = false; });
-    if(arcadeMusicWasPlaying){ play(audBlindeyeMusic); }
+    if(arcadeMusicWasPlaying){ startSiteMusic(0); }
     // stop the arcade's own background music ("step into a world") now
     // that the cabinet is closed
     try{
@@ -6847,6 +6821,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   }
 
   async function startShopSequence(){
+    promoPage("blvd", 1200);
     // ---- defensive reset: guarantee a clean, known starting state every
     // single time this runs, whether it's the first visit or the fifth ----
     cancelBlvdImgAnimations();
@@ -6881,9 +6856,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     socialIcons.style.pointerEvents = "none";
     audioToggles.style.pointerEvents = "none";
 
-    // stop menu ambience/music, we're leaving this scene
+    // stop the menu ambience, we're leaving this scene (the site's music keeps playing)
     stopAndReset(audWind);
-    stopAndReset(audTape);
 
     // swap the button's own label — "shop the blvd" fades out, "entering the
     // blvd..." fades in, in the same spot, in yellow — while we wait out the
@@ -6913,10 +6887,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     // for the wait/crossfade timing) isn't affected by playbackRate
     fallingVideo.play().catch(function(){});
     play(audFall);
-    audBlvdMusic.muted = audioMuted;
-    audBlvdMusic.volume = 1; // a previous trip back to the menu fades it to 0 and leaves it there
-    play(audBlvdMusic);
-    swapMusicTrack(audBlvdMusic);
+    startSiteMusic(0);                            // already playing: nothing happens. (After Frank's it is picked up again.)
     await fade(fallingLayer, 0, 1, 300, "ease");
 
     // prep the blvd image at the top (y=0) position and start it revealing
@@ -7059,6 +7030,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // return to main menu
   // ==================================================================
   async function returnToMenu(){
+    promoPage("menu", 600);
     setCartVisible(false);
     storeZones.style.pointerEvents = "none";
     fade(storeZones, 1, 0, 300, "ease");
@@ -7121,12 +7093,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       fade(returnBtn, 1, 0, 400, "ease"),
       fade(socialIcons, 1, 0, 400, "ease"),
       panBackAnim,
-      volumeFade(audBlvdAmbience, audBlvdAmbience.volume, 0, PAN_BACK_MS),
-      volumeFade(audBlvdMusic, audBlvdMusic.volume, 0, PAN_BACK_MS)
+      volumeFade(audBlvdAmbience, audBlvdAmbience.volume, 0, PAN_BACK_MS)
     ]);
 
     stopAndReset(audBlvdAmbience);
-    stopAndReset(audBlvdMusic);
     stopCameraShake();
 
     // The pan has reached the top of the photo. Go to black, strip the
@@ -7216,10 +7186,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // store interior pages — fade to black, swap content, fade back in,
   // all on this same page (no navigation away)
   // ==================================================================
-  var STORE_MUSIC = {
-    blindeye: audBlindeyeMusic,
-    hiddenDragon: audHiddenDragonMusic
-  };
   var STORE_PAGE_EL = {
     blindeye: blindeyeStore,
     hiddenDragon: hiddenDragonStore
@@ -7337,8 +7303,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     stopHdShake = function(){ hdShakeRunning = false; };
   }
 
-  // Hidden Dragon (desktop): the back button pops up while the cursor is in
-  // the lower third of the screen, and tucks away otherwise
+  // Hidden Dragon (desktop): the back button lives in the top-left corner and stays visible
+  // (it only steps aside while one of Hidden Dragon's own sub-pages is open)
   function setHdExitVisible(show){
     storeExitBtn.classList.toggle("pop", show);
     storeExitBtn.style.opacity = show ? 1 : 0;
@@ -7348,9 +7314,9 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     if(hdShopScene.classList.contains("active")){ setHdExitVisible(false); return; } // product pages have their own back button
     if(lcState !== "closed") return;
     if(fcState !== "closed") return;
-    setHdExitVisible(evt.clientY >= window.innerHeight * (2 / 3));
+    setHdExitVisible(true);
   }
-  function hdMouseLeave(){ setHdExitVisible(false); }
+  function hdMouseLeave(){ /* the button stays put in its corner */ }
 
 
   // ==================================================================
@@ -7641,19 +7607,12 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     cancelAnim(fcScene);
     fcScene.style.display="block";
 
-    // parallel: zoom to black into the cookie box, Weary Love fades out
-    await Promise.all([
-      fade(fcScene, 0, 1, FC_FADE_MS, "ease-in-out"),
-      volumeFade(audHiddenDragonMusic, audHiddenDragonMusic.volume, 0, FC_MUSIC_OUT)
-    ]);
-    audHiddenDragonMusic.pause(); audHiddenDragonMusic.volume=1;
+    // zoom to black into the cookie box (the site's track keeps playing)
+    await fade(fcScene, 0, 1, FC_FADE_MS, "ease-in-out");
 
     document.body.classList.add("store-fcgame");
     fcState="open";
     fcBackBtn.classList.add("show");
-    audJayDee43.volume=0.55; audJayDee43.muted=audioMuted;
-    play(audJayDee43);
-    swapMusicTrack(audJayDee43);
     fcRestoreFromStorage();
   }
 
@@ -7665,17 +7624,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     if(fcCountdownInterval) clearInterval(fcCountdownInterval);
     fcBackBtn.classList.remove("show");
 
-    await Promise.all([
-      fade(fcScene, 1, 0, FC_EXIT_FADE, "ease-in-out"),
-      volumeFade(audJayDee43, audJayDee43.volume, 0, FC_EXIT_FADE*0.7)
-    ]);
-    audJayDee43.pause(); audJayDee43.currentTime=0; audJayDee43.volume=0.55;
-
-    // restore hidden dragon music
-    swapMusicTrack(audHiddenDragonMusic);
-    audHiddenDragonMusic.volume=0;
-    play(audHiddenDragonMusic);
-    volumeFade(audHiddenDragonMusic,0,1,1500);
+    await fade(fcScene, 1, 0, FC_EXIT_FADE, "ease-in-out");
 
     setTimeout(function(){document.body.classList.remove("store-fcgame");},FC_EXIT_FADE/2);
 
@@ -7687,7 +7636,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     if(isMobile){
       storeExitBtn.style.opacity=1; storeExitBtn.style.pointerEvents="auto";
     } else {
-      setHdExitVisible(false);
+      setHdExitVisible(true);
     }
   }
 
@@ -7997,22 +7946,13 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
     cancelAnim(luckyCatScene);
     luckyCatScene.style.display = "block";
-    await Promise.all([
-      fade(luckyCatScene, 0, 1, LC_WHITE_MS, "ease-in-out"),
-      volumeFade(audHiddenDragonMusic, audHiddenDragonMusic.volume, 0, LC_MUSIC_OUT_MS)
-    ]);
-    audHiddenDragonMusic.pause();
-    audHiddenDragonMusic.volume = 1;
+    await fade(luckyCatScene, 0, 1, LC_WHITE_MS, "ease-in-out");
 
     // fully white — now the game itself begins
     document.body.classList.add("store-luckycat");
     lcState = "open";
     luckyCatScene.classList.add("play");
     luckyCatBackBtn.classList.add("show");
-    audLuckyCatBgm.volume = 0.6;
-    audLuckyCatBgm.muted = audioMuted;
-    play(audLuckyCatBgm);
-    swapMusicTrack(audLuckyCatBgm);
     lcStartLoop();
   }
 
@@ -8039,19 +7979,9 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       [{ opacity: hintOpacity }, { opacity: 0 }],
       { duration: LC_CAT_OUT_MS, easing: "ease-out", fill: "forwards" }
     );
-    await Promise.all([
-      new Promise(function(resolve){ catAnim.onfinish = resolve; }),
-      volumeFade(audLuckyCatBgm, audLuckyCatBgm.volume, 0, LC_CAT_OUT_MS)
-    ]);
-    audLuckyCatBgm.pause();
-    audLuckyCatBgm.currentTime = 0;
-    audLuckyCatBgm.volume = 0.6;
+    await new Promise(function(resolve){ catAnim.onfinish = resolve; });
 
-    // ...then the white lifts back to Hidden Dragon and weary love returns
-    swapMusicTrack(audHiddenDragonMusic);
-    audHiddenDragonMusic.volume = 0;
-    play(audHiddenDragonMusic);
-    volumeFade(audHiddenDragonMusic, 0, 1, 1500);
+    // ...then the white lifts back to Hidden Dragon
     setTimeout(function(){ document.body.classList.remove("store-luckycat"); }, LC_WHITE_MS / 2);
     await fade(luckyCatScene, 1, 0, LC_WHITE_MS, "ease-in-out");
 
@@ -8072,7 +8002,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       storeExitBtn.style.opacity = 1;
       storeExitBtn.style.pointerEvents = "auto";
     } else {
-      setHdExitVisible(false);
+      setHdExitVisible(true);
     }
   }
 
@@ -8109,6 +8039,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     if(inStore) return;
     inStore = true;
     currentStoreKey = key;
+    promoPage(key === "hiddenDragon" ? "hidden-dragon" : "store-" + key);
 
     // the Blind Eye store (inside.jpg) lives at /store; Frank's and Hidden
     // Dragon keep the bare domain
@@ -8140,21 +8071,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     if(key === "hiddenDragon"){
       startHdShake();
       if(!isMobile){
-        setHdExitVisible(false);
+        setHdExitVisible(true);
         document.addEventListener("mousemove", hdMouseMove);
         document.documentElement.addEventListener("mouseleave", hdMouseLeave);
       }
-    }
-
-    // stop the boulevard music and start this store's music, cleanly
-    // (no crossfade — matches "stop X, start Y")
-    if(STORE_MUSIC[key]){
-      stopAndReset(audBlvdMusic);
-      var storeTrack = STORE_MUSIC[key];
-      storeTrack.muted = audioMuted;
-      storeTrack.volume = 1;
-      play(storeTrack);
-      swapMusicTrack(storeTrack);
     }
 
     // keep the outside city ambience playing, just very quiet — reads as
@@ -8197,16 +8117,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     setBlvdChromeHidden(false);
     updateJustShop();
 
-    // fade the boulevard music back in, stopping this store's track
-    if(leavingKey && STORE_MUSIC[leavingKey]){
-      stopAndReset(STORE_MUSIC[leavingKey]);
-      audBlvdMusic.muted = audioMuted;
-      audBlvdMusic.volume = 0;
-      play(audBlvdMusic);
-      volumeFade(audBlvdMusic, 0, 1, 1200);
-      swapMusicTrack(audBlvdMusic);
-    }
-
     // bring the outside ambience back up to its normal street volume
     volumeFade(audBlvdAmbience, audBlvdAmbience.volume, 1, 1200);
 
@@ -8217,6 +8127,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
     setCartVisible(true);
     currentStoreKey = null;
+    promoPage("blvd", 900);                       // back on the boulevard
   }
 
   // ==================================================================
@@ -8281,11 +8192,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
         initAudioGraph();
         if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
       }catch(e){}
-      var track = STORE_MUSIC[currentStoreKey];
-      if(inStore && track){
-        if(track.paused){ track.muted = audioMuted; track.volume = 1; play(track); }
-        swapMusicTrack(track);
-      }
+      startSiteMusic(0);
       if(audBlvdAmbience.paused){
         audBlvdAmbience.muted = audioMuted;
         play(audBlvdAmbience);
@@ -8322,7 +8229,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // The size of the game file as it arrives decoded (the browser hands over decoded bytes even when the server
   // compresses it, so the response's own length is only used when nothing was compressed). The last five percent
   // is left for the game starting up inside the frame.
-  var FRANKS_BYTES = 14223136;
+  var FRANKS_BYTES = 11402620;
   function readFranksBody(r){
     var len = parseInt(r.headers.get("content-length"), 10);
     var total = (!r.headers.get("content-encoding") && len > 0) ? len : FRANKS_BYTES;
@@ -8384,6 +8291,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   async function enterFranksFromBoulevard(){
     if(franksOpen || franksBusy) return;
     franksBusy = true;
+    promoPage("franks");
     prefetchFranks(); // runs in parallel with the fade below
     var loadingTimer = showFranksLoadingLater(900);
 
@@ -8397,7 +8305,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     setCartVisible(false);
 
     // the street goes completely quiet -- the game brings its own soundtrack
-    stopAndReset(audBlvdMusic);
+    pauseSiteMusic();
     stopAndReset(audBlvdAmbience);
     stopCameraShake();
 
@@ -8431,10 +8339,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     franksOpen = false;
     unloadFranksFrame();
     routeTo("/", { store: null });
+    promoPage("blvd", 900);                       // back on the boulevard
     setBlvdChromeHidden(false);
     updateJustShop();
-    audBlvdMusic.muted = audioMuted; audBlvdMusic.volume = 0;
-    play(audBlvdMusic); volumeFade(audBlvdMusic, 0, 1, 1200); swapMusicTrack(audBlvdMusic);
+    startSiteMusic(1200);
     audBlvdAmbience.muted = audioMuted; audBlvdAmbience.volume = 0;
     play(audBlvdAmbience); volumeFade(audBlvdAmbience, 0, 1, 1200);
     setCartVisible(true);
@@ -8450,6 +8358,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     franksOpen = true;
     franksBusy = true;
     franksScene.classList.add("active");
+    promoPage("franks");
     var loadingTimer = showFranksLoadingLater(250);
     loadFranksFrame(false).then(function(){
       clearTimeout(loadingTimer);
@@ -8516,7 +8425,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // boulevard (or one of its stores) straight to the main menu
   function resetBoulevardToIdle(){
     stopAndReset(audBlvdAmbience);
-    stopAndReset(audBlvdMusic);
     stopCameraShake();
     cancelBlvdImgAnimations();
     cancelAnim(blvdLayer);
@@ -8596,6 +8504,16 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
   // visitors who land on blindeye.cc/franks (search results, shared links)
   // go straight to the game instead of the site's intro screen
+  // safety net: if the visitor is ever on an excluded page and some route did not announce it, the teaser goes within 120 ms
+  setInterval(function(){
+    var id = null;
+    if(webActive) id = "web";
+    else if(franksOpen) id = "franks";
+    else if(hdShopScene.classList.contains("active")) id = "hidden-dragon-shop";
+    else if(inStore) id = currentStoreKey === "hiddenDragon" ? "hidden-dragon" : "store-" + currentStoreKey;
+    if(id) promoPage(id);
+  }, 120);
+
   if(/^\/franks\/?$/.test(location.pathname)){ openFranksDirect(); }
   // ...and on blindeye.cc/store they go straight into the store (no intro, no menu)
   else if(/^\/store\/?$/.test(location.pathname)){ openStoreDirect(); }
