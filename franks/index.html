@@ -2174,7 +2174,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
       <div id="hdOverscan">
         <div id="hdShake">
           <div id="hdInner">
-            <img id="hdPhoto" src="/assets/56d2de04fd794c3df87fc6333d7e0b0c.jpg" alt="Inside Hidden Dragon" draggable="false">
+            <img id="hdPhoto" src="/assets/015c5931dc01647d21ef90da4588cf2f.jpg" alt="Inside Hidden Dragon" draggable="false">
             <div id="hdMenuHotspot" style="position:absolute; left:23.5%; top:4.35%; width:51.7%; height:26%; cursor:var(--cur-hand);"></div>
             <img id="hdFortuneBox" src="/assets/76c21a63dcd2003a0b42dec6d021ac3d.png" alt="fortune cookies" draggable="false">
             <img id="hdLuckyCat" src="/assets/6b6908976a1965afd34ee252d33644cf.png" alt="lucky cat" draggable="false">
@@ -2192,7 +2192,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
         <div id="roomOverscan">
           <div id="roomShake">
             <div id="roomInner">
-              <img id="roomImg" src="/assets/b6b021457d1c7e2d9e6374331996faf1.png" alt="Inside the Blind Eye store" draggable="false">
+              <img id="roomImg" src="/assets/4c77e24d577c443b61508c2838173d8e.png" alt="Inside the Blind Eye store" draggable="false">
               <div class="hat-hotspot" data-hat="sdcard" style="left:10.68%; top:32.87%; width:3.26%; height:13.43%;"></div>
               <div class="hat-hotspot" data-hat="chinesecreate" style="left:18.75%; top:44.9%; width:4.17%; height:13.43%;"></div>
               <div class="hat-hotspot" data-hat="varsitysnapback" style="left:24.22%; top:46.76%; width:4.17%; height:11.57%;"></div>
@@ -7924,7 +7924,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     cancelAnim(luckyCatScene);
     luckyCatScene.style.display = "block";
 
-    // the cat's own music fades in alongside the white fade, not after it
+    // the site-wide track pauses while the cat game is up; its own music fades in alongside the white fade, not after it
+    pauseSiteMusic();
     audLuckyCatMusic.muted = audioMuted;
     audLuckyCatMusic.volume = 0;
     play(audLuckyCatMusic);
@@ -7955,6 +7956,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     volumeFade(audLuckyCatMusic, audLuckyCatMusic.volume, 0, LC_CAT_OUT_MS).then(function(){
       stopAndReset(audLuckyCatMusic);
     });
+    // the site-wide track resumes as the cat game starts fading away
+    startSiteMusic(0);
     var curOpacity = parseFloat(getComputedStyle(lcCatWrap).opacity);
     if(isNaN(curOpacity)) curOpacity = 1;
     var catAnim = lcCatWrap.animate(
@@ -8171,6 +8174,38 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // arrived straight at blindeye.cc/luckycat (e.g. a shared link): walk
   // straight into Hidden Dragon with no intro/menu, then straight into the
   // lucky cat game, exactly as clicking the cat on the counter would
+  // arrived straight at blindeye.cc/fortune (e.g. a shared link): walk
+  // straight into Hidden Dragon with no intro/menu, then straight into the
+  // fortune cookie game, exactly as clicking the cookie box would
+  function openFortuneDirect(){
+    prepareBoulevardInstantly();
+    try{ history.replaceState({ store: "hiddenDragon", game: "fortune" }, "", location.pathname); }catch(e){}
+
+    // no click has happened yet, so the browser will not play sound: the first
+    // touch, click or key press starts the site music and the street outside
+    var startSound = function(){
+      ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.removeEventListener(ev, startSound, true); });
+      try{
+        initAudioGraph();
+        if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+      }catch(e){}
+      startSiteMusic(0); // the fortune cookie game keeps the site track playing under it
+      if(audBlvdAmbience.paused){
+        audBlvdAmbience.muted = audioMuted;
+        play(audBlvdAmbience);
+        volumeFade(audBlvdAmbience, 0, STORE_AMBIENCE_LEVEL, 800);
+      }
+      swapAmbienceTrack(audBlvdAmbience);
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.addEventListener(ev, startSound, true); });
+
+    enterStore("hiddenDragon", { pushHistory:false, instant:true }).then(function(){
+      return openFortuneCookie();
+    }).catch(function(err){
+      if(window.console) console.error("direct fortune cookie entry failed", err);
+    });
+  }
+
   function openLuckyCatDirect(){
     prepareBoulevardInstantly();
     try{ history.replaceState({ store: "hiddenDragon", game: "luckycat" }, "", location.pathname); }catch(e){}
@@ -8539,6 +8574,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   else if(/^\/store\/?$/.test(location.pathname)){ openStoreDirect(); }
   // ...and on blindeye.cc/luckycat they go straight into Hidden Dragon's lucky cat game
   else if(/^\/luckycat\/?$/.test(location.pathname)){ openLuckyCatDirect(); }
+  // ...and on blindeye.cc/fortune they go straight into Hidden Dragon's fortune cookie game
+  else if(/^\/fortune\/?$/.test(location.pathname)){ openFortuneDirect(); }
 
 })();
 </script>
