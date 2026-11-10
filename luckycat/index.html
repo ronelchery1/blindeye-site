@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="direct-store">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,18 +12,18 @@
 <meta property="og:title" content="Lucky Cat | Blind Eye Creative Collective">
 <meta property="og:description" content="A little reminder when you need it. Receive a motivational message to keep creating, keep moving, and keep going.">
 <meta property="og:url" content="https://blindeye.cc/luckycat">
-<meta property="og:image" content="https://blindeye.cc/assets/preview.jpg">
-<meta property="og:image:secure_url" content="https://blindeye.cc/assets/preview.jpg">
+<meta property="og:image" content="https://blindeye.cc/assets/preview-luckycat.jpg">
+<meta property="og:image:secure_url" content="https://blindeye.cc/assets/preview-luckycat.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Blind Eye boulevard: Hidden Dragon, the Blind Eye store and Frank's">
-<link rel="image_src" href="https://blindeye.cc/assets/preview.jpg">
+<meta property="og:image:alt" content="The gold waving lucky cat surrounded by handwritten motivational notes">
+<link rel="image_src" href="https://blindeye.cc/assets/preview-luckycat.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lucky Cat | Blind Eye Creative Collective">
 <meta name="twitter:description" content="A little reminder when you need it. Receive a motivational message to keep creating, keep moving, and keep going.">
-<meta name="twitter:image" content="https://blindeye.cc/assets/preview.jpg">
-<meta name="twitter:image:alt" content="The Blind Eye boulevard: Hidden Dragon, the Blind Eye store and Frank's">
+<meta name="twitter:image" content="https://blindeye.cc/assets/preview-luckycat.jpg">
+<meta name="twitter:image:alt" content="The gold waving lucky cat surrounded by handwritten motivational notes">
 <!--/SEO-->
 <!--ICONS-->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -39,6 +39,8 @@ html{cursor:var(--cur-arrow)}
 button,select,summary,label,input[type=checkbox],input[type=radio],input[type=range],input[type=button],input[type=submit],input[type=reset],input[type=file]{cursor:var(--cur-arrow)}
 a:any-link,[role=link]{cursor:var(--cur-hand)}
 input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type=number],[type=tel],:not([type])),textarea,[contenteditable=true]{cursor:var(--cur-text)}
+/* /luckycat opens straight inside Hidden Dragon's lucky cat game: the intro screen and logo never show (the page removes this class once it is set up) */
+.direct-store #introScreen,.direct-store #logo{display:none}
 /* Arial Black is not installed on phones. Use the real one where it exists, otherwise the bundled Archivo Black (SIL OFL, see /assets/archivo-black-OFL.txt). */
 @font-face{font-family:"Archivo Black";src:url("/assets/archivo-black.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -878,12 +880,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   #storeEnterImg.wiggle{ animation:choppyWiggle .6s steps(11) infinite; }
 
   /* ================= clickable rack hotspot inside the room ================= */
-  #freddyHotspot{
-    position:absolute;
-    left:33.39%; top:11.2%;
-    width:1.3%; height:4.63%;
-    cursor:var(--cur-hand); z-index:6;
-  }
   .hat-hotspot{
     position:absolute;
     cursor:var(--cur-hand); z-index:6;
@@ -2189,8 +2185,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
         <div id="roomOverscan">
           <div id="roomShake">
             <div id="roomInner">
-              <img id="roomImg" src="/assets/72b9706c42e644e03dbb27497f98c27a.png" alt="Inside the Blind Eye store" draggable="false">
-              <div id="freddyHotspot"></div>
+              <img id="roomImg" src="/assets/b6b021457d1c7e2d9e6374331996faf1.png" alt="Inside the Blind Eye store" draggable="false">
               <div class="hat-hotspot" data-hat="sdcard" style="left:10.68%; top:32.87%; width:3.26%; height:13.43%;"></div>
               <div class="hat-hotspot" data-hat="chinesecreate" style="left:18.75%; top:44.9%; width:4.17%; height:13.43%;"></div>
               <div class="hat-hotspot" data-hat="varsitysnapback" style="left:24.22%; top:46.76%; width:4.17%; height:11.57%;"></div>
@@ -2691,7 +2686,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 })();
 </script>
 <!-- audio elements (stored as aac-in-mp4 containers) -->
-<audio id="audSiteMusic" src="/assets/airport-lounge.mp3" loop preload="auto"></audio>
+<audio id="audSiteMusic" src="/assets/neptunes.mp3" loop preload="auto"></audio>
 <audio id="audWind" src="/assets/81b313349218ae7ebd22c383374569df.mp4" loop preload="auto"></audio>
 <audio id="audFall" src="/assets/a6422f24b58b0c5b93d08485b9baab41.mp4" preload="auto"></audio>
 <audio id="audMeow1" src="/assets/110d4ba0688b31b6a569aa94af78e434.mp4" preload="auto"></audio>
@@ -2706,6 +2701,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 <audio id="fcSfxHit4" src="/assets/2a89e136a6dbf7ce4ac3dab1db3bb94c.mp4" preload="auto"></audio>
 <audio id="audBell" src="/assets/f5c36c05cf4bab20840f16110bf2957e.mp4" preload="auto"></audio>
 <audio id="audCatPurr" src="/assets/272fa59444503deefff079d1703e783a.mp4" loop preload="auto"></audio>
+    <audio id="audLuckyCatMusic" src="/assets/kitty.mp3" loop preload="auto"></audio>
 <audio id="audBlvdAmbience" src="/assets/d4dad6710f66f7f6afcc76686e9a67e4.mp4" loop preload="auto"></audio>
 <audio id="audHover" src="/assets/7c67c32b0ed5db5593c38d70dc79952b.mp4" preload="auto"></audio>
 <audio id="audSelect" src="/assets/4b735f37759adf004fa76af6790880ec.mp4" preload="auto"></audio>
@@ -2796,7 +2792,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var arcadeScene   = $("arcadeScene");
   var arcadeBackBtn = $("arcadeBackBtn");
   var arcadeIframe  = $("arcadeIframe");
-  var freddyHotspot = $("freddyHotspot");
   var shopScene     = $("shopScene");
   var shopRackTrack = $("shopRackTrack");
   var shopArrowLeft = $("shopArrowLeft");
@@ -2963,6 +2958,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var audSiteMusic = $("audSiteMusic");
   var audFall  = $("audFall");
   var audCatPurr = $("audCatPurr");
+    var audLuckyCatMusic = $("audLuckyCatMusic");
   var audMeow1 = $("audMeow1");
   var audMeow2 = $("audMeow2");
   var fcSfxPlastic = $("fcSfxPlastic");
@@ -3290,8 +3286,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     // fade the ambience + music in (rather than snapping straight to full volume)
     audWind.muted = audioMuted;
     play(audWind);
-    volumeFade(audWind, 0, 1, 1500);
-    startSiteMusic(1500);                         // the site-wide track starts here and keeps going
+    volumeFade(audWind, 0, 1, 1500);                // the site-wide track does NOT start here: only once "explore the blvd" is clicked
 
     promoPage("menu", 1700);                      // the "10% off?" teaser appears once the main menu is up
   }
@@ -3452,7 +3447,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     play(audWind);
     swapAmbienceTrack(audWind);
     audWind.volume = 1;
-    startSiteMusic(0);
+    pauseSiteMusic();                               // the site-wide track never plays on the main menu
 
     // Re-assert visibility with FRESH fades rather than trusting the inline
     // opacity alone: after the earlier fade-outs the menu's buttons could be
@@ -6421,13 +6416,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     enterHdShop().catch(function(e){ if(window.console) console.error("hd shop enter err", e); });
   });
 
-  var HONK_SRC = "/assets/b8f9f061e191860e5f3beae48328c333.mp4";
-  freddyHotspot.addEventListener("click", function(){
-    var honk = new Audio(HONK_SRC);
-    honk.volume = 1;
-    honk.play().catch(function(){});
-  });
-
   var RACK_VIEW_GIF = "/assets/d6248e685d61e45bb664ad4aea1a0656.gif";
   function showRackHint(evt){
     hoverSound();
@@ -6454,7 +6442,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // ==================================================================
   var ARCADE_GAME_URL = "/assets/arcade.html";
   var arcadeGameLoaded = false;
-  var arcadeMusicWasPlaying = false;
   // the arcade game has no sound toggle of its own anymore — this site's
   // universal sound icon is the single source of truth for its mute state,
   // synced in on first load and again on every reopen
@@ -6496,10 +6483,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     blindeyeStore.style.transformOrigin = "";
     if(!isMobile){ stopRoomPanning(); }
     fade(blackout, 1, 0, 500, "ease").then(function(){ arcadeTransitioning = false; });
-    // the site's track shouldn't play under the game (the arcade has its
-    // own music); pause it here and pick back up where it left off on exit
-    arcadeMusicWasPlaying = !audSiteMusic.paused;
-    pauseSiteMusic();
+    // the arcade no longer has its own music -- the site-wide track keeps
+    // playing straight through, the same as Hidden Dragon
     // the room's edge-hover exit hint is a position:fixed element that
     // would otherwise render on top of this overlay -- and on mobile, so
     // are the room's own directional arrows -- force both hidden via the
@@ -6528,12 +6513,6 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     arcadeScene.classList.remove("active");
     if(!isMobile){ startRoomPanning(); }
     fade(blackout, 1, 0, 500, "ease").then(function(){ arcadeTransitioning = false; });
-    if(arcadeMusicWasPlaying){ startSiteMusic(0); }
-    // stop the arcade's own background music ("step into a world") now
-    // that the cabinet is closed
-    try{
-      arcadeIframe.contentWindow.postMessage({ source:"blindeye-parent", type:"pause-audio" }, "*");
-    }catch(e){}
     updateRoomExitVisibility();
   });
 
@@ -6878,7 +6857,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     // for the wait/crossfade timing) isn't affected by playbackRate
     fallingVideo.play().catch(function(){});
     play(audFall);
-    startSiteMusic(0);                            // already playing: nothing happens. (After Frank's it is picked up again.)
+    startSiteMusic(0);                            // the site-wide track starts here, the moment "explore the blvd" is clicked
     await fade(fallingLayer, 0, 1, 300, "ease");
 
     // prep the blvd image at the top (y=0) position and start it revealing
@@ -7937,7 +7916,15 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 
     cancelAnim(luckyCatScene);
     luckyCatScene.style.display = "block";
-    await fade(luckyCatScene, 0, 1, LC_WHITE_MS, "ease-in-out");
+
+    // the cat's own music fades in alongside the white fade, not after it
+    audLuckyCatMusic.muted = audioMuted;
+    audLuckyCatMusic.volume = 0;
+    play(audLuckyCatMusic);
+    await Promise.all([
+      fade(luckyCatScene, 0, 1, LC_WHITE_MS, "ease-in-out"),
+      volumeFade(audLuckyCatMusic, 0, 1, LC_WHITE_MS)
+    ]);
 
     // fully white — now the game itself begins
     document.body.classList.add("store-luckycat");
@@ -7958,6 +7945,9 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     lcPhrasesEl.classList.add("out");
 
     // the cat (and its music) fade out first...
+    volumeFade(audLuckyCatMusic, audLuckyCatMusic.volume, 0, LC_CAT_OUT_MS).then(function(){
+      stopAndReset(audLuckyCatMusic);
+    });
     var curOpacity = parseFloat(getComputedStyle(lcCatWrap).opacity);
     if(isNaN(curOpacity)) curOpacity = 1;
     var catAnim = lcCatWrap.animate(
@@ -8169,6 +8159,37 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     boulevardUp = true;
     startCameraShake();
     document.documentElement.classList.remove("direct-store");   // the page's own pre-load hiding is no longer needed
+  }
+
+  // arrived straight at blindeye.cc/luckycat (e.g. a shared link): walk
+  // straight into Hidden Dragon with no intro/menu, then straight into the
+  // lucky cat game, exactly as clicking the cat on the counter would
+  function openLuckyCatDirect(){
+    prepareBoulevardInstantly();
+    try{ history.replaceState({ store: "hiddenDragon", game: "luckycat" }, "", location.pathname); }catch(e){}
+
+    // no click has happened yet, so the browser will not play sound: the first
+    // touch, click or key press starts the site music and the street outside
+    var startSound = function(){
+      ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.removeEventListener(ev, startSound, true); });
+      try{
+        initAudioGraph();
+        if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+      }catch(e){}
+      if(audBlvdAmbience.paused){
+        audBlvdAmbience.muted = audioMuted;
+        play(audBlvdAmbience);
+        volumeFade(audBlvdAmbience, 0, STORE_AMBIENCE_LEVEL, 800);
+      }
+      swapAmbienceTrack(audBlvdAmbience);
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.addEventListener(ev, startSound, true); });
+
+    enterStore("hiddenDragon", { pushHistory:false, instant:true }).then(function(){
+      return openLuckyCat();
+    }).catch(function(err){
+      if(window.console) console.error("direct lucky cat entry failed", err);
+    });
   }
 
   function openStoreDirect(){
@@ -8416,6 +8437,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // boulevard (or one of its stores) straight to the main menu
   function resetBoulevardToIdle(){
     stopAndReset(audBlvdAmbience);
+    pauseSiteMusic();                               // the site-wide track never plays on the main menu
     stopCameraShake();
     cancelBlvdImgAnimations();
     cancelAnim(blvdLayer);
@@ -8508,6 +8530,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   if(/^\/franks\/?$/.test(location.pathname)){ openFranksDirect(); }
   // ...and on blindeye.cc/store they go straight into the store (no intro, no menu)
   else if(/^\/store\/?$/.test(location.pathname)){ openStoreDirect(); }
+  // ...and on blindeye.cc/luckycat they go straight into Hidden Dragon's lucky cat game
+  else if(/^\/luckycat\/?$/.test(location.pathname)){ openLuckyCatDirect(); }
 
 })();
 </script>
