@@ -1127,7 +1127,8 @@ function startSpawn(p,e){
   if(p.kind==="sauce"||p.it.click)return;                          // sauces are poured and click-items are selected, then poured on the board; everything else can be dragged out of its card (mouse or finger)
   setSauce(null);setDrop(null);
   const pt=toWorld(toStage(e)), it=makeItem({kind:p.kind,id:p.it.id,x:pt.x,y:pt.y});
-  drag={it,fromCard:true,armed:false,dx:0,dy:p.touch?-7:0,start:null};          // a finger would hide the piece, so on touch it is held a little above the fingertip it.dragging=true; it.el.classList.add("drag"); $("world").classList.add("drag"); moveDrag(e);
+  drag={it,fromCard:true,armed:false,dx:0,dy:p.touch?-7:0,start:null};          // a finger would hide the piece, so on touch it is held a little above the fingertip
+  it.dragging=true; it.el.classList.add("drag"); $("world").classList.add("drag"); moveDrag(e);   // held pieces are ignored by the physics, so nothing already placed is pushed around
 }
 function beginItemDrag(e,it){
   if(e.pointerType==="mouse"&&e.button!==0)return; e.preventDefault();

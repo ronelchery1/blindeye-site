@@ -8283,7 +8283,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // The size of the game file as it arrives decoded (the browser hands over decoded bytes even when the server
   // compresses it, so the response's own length is only used when nothing was compressed). The last five percent
   // is left for the game starting up inside the frame.
-  var FRANKS_BYTES = 11402620;
+  var FRANKS_BYTES = 11402630;
   function readFranksBody(r){
     var len = parseInt(r.headers.get("content-length"), 10);
     var total = (!r.headers.get("content-encoding") && len > 0) ? len : FRANKS_BYTES;
