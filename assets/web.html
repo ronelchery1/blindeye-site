@@ -728,7 +728,7 @@ body.crt-off{animation:crtOff .45s ease-in both;pointer-events:none}
                   <optgroup label="Date"><option value="NEWEST">NEWEST</option><option value="OLDEST">OLDEST</option></optgroup>
                   <optgroup label="Title"><option value="AZ">A TO Z</option><option value="ZA">Z TO A</option></optgroup>
                 </select></label>
-                <label><input class="cb" type="checkbox" id="favonly">Favorites only</label>
+                <label><input class="cb" type="checkbox" id="favonly">Favorites only</label><label><input class="cb" type="checkbox" id="mineonly">My posts</label>
                 <span id="count" aria-live="polite" style="margin-left:auto"></span>
               </div>
               <div id="devnote" class="dev" hidden>Dev mode: showing sample posts. Set GALLERY_API_URL in the config to load approved submissions.</div>
@@ -1166,6 +1166,7 @@ document.getElementById("be-submission-form").addEventListener("submit",async e=
       const apiMsg=data&&(data.error||data.message);
       const err=new Error(typeof apiMsg==='string'?apiMsg:'Submission details could not be saved.');err.fromApi=true;throw err;
     }
+    rememberMine(formData);                       // so "My posts" can find this submission once it's approved
     setFormStatus('ok','Submission received. Your work has been uploaded successfully.');
     beForm.reset();fDirty=false;
     $('#sb-f').textContent='Submission received';
@@ -1225,7 +1226,7 @@ buildMenubar($('#mb-submit'),[
 ]);
 
 /* ---------- gallery ---------- */
-const gal={started:false,status:'idle',error:'',all:[],cat:'ALL',sort:'FAV24',creator:null,favOnly:false,q:'',page:1};   // opens on "most favorited, last 24 hours"
+const gal={started:false,status:'idle',error:'',all:[],cat:'ALL',sort:'FAV24',creator:null,favOnly:false,mineOnly:false,q:'',page:1};   // opens on "most favorited, last 24 hours"
 /* Favourites. Each visitor's own favourites are kept in this browser (localStorage) AND sent to the Worker, which keeps one count
    for everybody. The "most favorited" sorts use those shared counts (all time / last 24 hours / week / month).
    - be_voter: a random id for this browser (the server keeps only a one-way hash of it)
@@ -1233,6 +1234,46 @@ const gal={started:false,status:'idle',error:'',all:[],cat:'ALL',sort:'FAV24',cr
    If the Worker has no counts (older Worker, or it is unreachable) the sorts fall back to this browser's own favourites. */
 const FAV_TIMES_KEY='be_fav_times', SYNCED_KEY='be_fav_synced';
 const favs=new Set(store.get('be_favs',[]));
+/* "My posts": a personal bookmark, not a verified identity.
+   be_my_handles holds the @handle/name this browser has told itself it submitted under (built the
+   same way the gallery turns a submission into a handleKey - see normalize()). Nothing is sent to
+   the Worker and nothing is verified: anyone could add any handle here, the same way anyone could
+   favorite any post. It is only ever compared against public gallery fields that are already shown
+   on every post (creator, handle), never against the email address collected at submission, which
+   this page never receives or stores. */
+const mine=new Set(store.get('be_my_handles',[]));
+function mineKeysFromForm(fd){
+  const at=v=>{v=String(v==null?'':v).trim().replace(/^@+/,'');return v?'@'+v.toLowerCase():''};
+  const name=String(fd.get('name')||'').trim().toLowerCase();
+  const out=new Set();
+  if(name)out.add(name);
+  const ig=at(fd.get('instagram')),tt=at(fd.get('tiktok'));
+  if(ig)out.add(ig); if(tt)out.add(tt);
+  return out;
+}
+function rememberMine(fd){let changed=false;for(const k of mineKeysFromForm(fd))if(!mine.has(k)){mine.add(k);changed=true}if(changed)store.set('be_my_handles',[...mine])}
+function addMineHandle(raw){
+  let v=String(raw||'').trim(); if(!v)return false;
+  if(v[0]!=='@')v='@'+v.replace(/^@+/,'');
+  v=v.toLowerCase(); if(!/^@[a-z0-9._-]{1,40}$/.test(v))return false;
+  if(mine.has(v))return false; mine.add(v);store.set('be_my_handles',[...mine]);return true;
+}
+function forgetMine(k){if(mine.delete(k))store.set('be_my_handles',[...mine])}
+function promptAddMine(){
+  const raw=window.prompt('Add the @handle or name you submitted under (so The Network can find your posts on this browser):');
+  if(raw==null)return;
+  if(addMineHandle(raw)){gal.mineOnly=true;gal.page=1;renderGallery();dialog({title:'My posts',icon:'info',text:'Added. Posts credited to that handle will now show under \u201cMy posts only.\u201d'})}
+  else dialog({title:'My posts',icon:'error',text:'That doesn\u2019t look like a usable handle or name. Letters, numbers, dots, hyphens and underscores only.'})
+}
+function promptForgetMine(){
+  if(!mine.size){dialog({title:'My posts',icon:'info',text:'No handles saved on this browser yet.'});return}
+  const list=[...mine].sort();
+  const raw=window.prompt('Remove which handle? (type it exactly)\n'+list.join('\n'));
+  if(raw==null)return;
+  const v=raw.trim().toLowerCase();
+  if(mine.has(v)){forgetMine(v);gal.page=1;renderGallery();dialog({title:'My posts',icon:'info',text:'Removed.'})}
+  else dialog({title:'My posts',icon:'error',text:'That wasn\u2019t one of the saved handles.'})
+}
 const favTimes=(()=>{ const raw=store.get(FAV_TIMES_KEY,null); const out=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
   let changed=false; favs.forEach(id=>{ if(typeof out[id]!=='number'){ out[id]=0; changed=true } });
   for(const id of Object.keys(out)) if(!favs.has(id)){ delete out[id]; changed=true }
@@ -1362,6 +1403,7 @@ function filtered(){
   if(gal.cat!=='ALL')a=a.filter(s=>s.category===gal.cat);
   if(gal.creator)a=a.filter(s=>s.handleKey===gal.creator);
   if(gal.favOnly)a=a.filter(s=>favs.has(s.id));
+  if(gal.mineOnly)a=a.filter(s=>mine.has(s.handleKey));
   const terms=searchTerms(gal.q);
   if(terms.length)a=a.filter(s=>matchesSearch(s,terms));
   const newest=(x,y)=>y.ts-x.ts, byTitle=(x,y)=>x.title.localeCompare(y.title,undefined,{sensitivity:'base',numeric:true});
@@ -1477,7 +1519,7 @@ function renderGallery(){
     const b=h('button',{type:'button',role:'tab','aria-selected':String(gal.cat===c),tabindex:gal.cat===c?'0':'-1',onclick:()=>{gal.cat=c;gal.page=1;renderGallery()}},c+(ready?' ('+n+')':''));
     tabs.append(b);
   });
-  $('#sort').value=gal.sort;$('#favonly').checked=gal.favOnly;
+  $('#sort').value=gal.sort;$('#favonly').checked=gal.favOnly;$('#mineonly').checked=gal.mineOnly;
   if($('#q').value!==gal.q)$('#q').value=gal.q;
   $('#qclear').hidden=!gal.q;
   // crumb
@@ -1494,10 +1536,13 @@ function renderGallery(){
     pager.hidden=true;$('#count').textContent='';$('#sb-g').textContent='Connection failed';$('#sb-n').textContent='';return;
   }
   const items=filtered(),pages_=Math.max(1,Math.ceil(items.length/POSTS_PER_PAGE));
-  if(!items.length&&(gal.q||gal.favOnly||gal.cat!=='ALL'||gal.creator)){
+  if(!items.length&&(gal.q||gal.favOnly||gal.mineOnly||gal.cat!=='ALL'||gal.creator)){
     list.replaceChildren(h('div',{class:'state-box'},icon('info','ic l'),h('div',{style:'flex:1'},
-      h('p',{},gal.q?'Nothing matches that search.':'Nothing to show with these filters.'),
-      h('button',{class:'xbtn',type:'button',onclick:()=>{gal.q='';gal.favOnly=false;gal.cat='ALL';gal.creator=null;gal.page=1;renderGallery()}},'Show everything'))));
+      h('p',{},gal.q?'Nothing matches that search.':(gal.mineOnly?'No posts of yours on this browser yet.':'Nothing to show with these filters.')),
+      gal.mineOnly&&!gal.q?h('p',{},'Submit from this browser and it will show up here, or add a handle you\u2019ve submitted under.'):null,
+      h('div',{class:'btns',style:'justify-content:flex-start'},
+        gal.mineOnly?h('button',{class:'xbtn',type:'button',onclick:promptAddMine},'Add a handle'):null,
+        h('button',{class:'xbtn',type:'button',onclick:()=>{gal.q='';gal.favOnly=false;gal.mineOnly=false;gal.cat='ALL';gal.creator=null;gal.page=1;renderGallery()}},'Show everything')))));
     pager.hidden=true;$('#count').textContent='0 of '+gal.all.length+' posts';$('#sb-g').textContent='No matches';$('#sb-n').textContent='';return;
   }
   if(gal.page>pages_)gal.page=pages_;
@@ -1505,7 +1550,7 @@ function renderGallery(){
   $('#count').textContent='Showing '+items.length+' of '+gal.all.length+' posts';
   $('#sb-g').textContent='Done';$('#sb-n').textContent=items.length+' post(s)';
   if(!items.length){
-    list.replaceChildren(h('div',{class:'state-box'},icon('info','ic l'),h('div',{},h('p',{},h('b',{},gal.favOnly?'No favorites yet.':'Nothing here yet.')),h('p',{},gal.favOnly?'Use \u201cAdd to favorites\u201d on any post and it will show up here.':(gal.all.length?'Try another category.':'No approved submissions yet. Yours could be the first.')),h('button',{class:'xbtn',type:'button',onclick:()=>go('submit')},'Submit yours'))));
+    list.replaceChildren(h('div',{class:'state-box'},icon('info','ic l'),h('div',{},h('p',{},h('b',{},gal.mineOnly?'No posts of yours on this browser yet.':(gal.favOnly?'No favorites yet.':'Nothing here yet.'))),h('p',{},gal.mineOnly?'Submit from this browser and it will show up here, or add a handle you\u2019ve submitted under.':(gal.favOnly?'Use \u201cAdd to favorites\u201d on any post and it will show up here.':(gal.all.length?'Try another category.':'No approved submissions yet. Yours could be the first.'))),gal.mineOnly?h('button',{class:'xbtn',type:'button',onclick:promptAddMine},'Add a handle'):h('button',{class:'xbtn',type:'button',onclick:()=>go('submit')},'Submit yours'))));
     pager.hidden=true;return;
   }
   list.replaceChildren(...slice.map((s,i)=>postEl(s,i,counts)));
@@ -1522,6 +1567,7 @@ $('#q').addEventListener('search',e=>{clearTimeout(qTimer);gal.q=e.target.value;
 $('#q').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.preventDefault();e.stopPropagation();clearTimeout(qTimer);gal.q='';e.target.value='';gal.page=1;renderGallery()}});
 $('#qclear').addEventListener('click',()=>{clearTimeout(qTimer);gal.q='';gal.page=1;renderGallery();$('#q').focus()});
 $('#favonly').addEventListener('change',e=>{gal.favOnly=e.target.checked;gal.page=1;renderGallery()});
+$('#mineonly').addEventListener('change',e=>{gal.mineOnly=e.target.checked;gal.page=1;renderGallery()});
 $('#tabs').addEventListener('keydown',e=>{
   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
   const i=CATS.indexOf(gal.cat),n=CATS[(i+(e.key==='ArrowRight'?1:CATS.length-1))%CATS.length];
@@ -1530,7 +1576,7 @@ $('#tabs').addEventListener('keydown',e=>{
 function surprise(){
   if(current!=='gallery'){go('gallery');return}
   if(gal.status!=='ready'||!gal.all.length)return;
-  gal.cat='ALL';gal.creator=null;gal.favOnly=false;gal.q='';
+  gal.cat='ALL';gal.creator=null;gal.favOnly=false;gal.mineOnly=false;gal.q='';
   const items=filtered(),pick=items[Math.floor(Math.random()*items.length)];
   gal.page=Math.floor(items.indexOf(pick)/POSTS_PER_PAGE)+1;
   renderGallery();
@@ -1541,8 +1587,9 @@ buildMenubar($('#mb-gallery'),[
   {label:'File',items:()=>[{label:'Submit your work',run:()=>go('submit')},{label:'Refresh',run:()=>loadGallery()},'-',{label:'Close',run:()=>$('#win-gallery [data-wc=close]').click()}]},
   {label:'View',items:()=>[
     ...[['FAV24','Most favorited: last 24 hours'],['FAV7','Most favorited: last week'],['FAV30','Most favorited: last month'],['FAVALL','Most favorited: all time'],['NEWEST','Newest first'],['OLDEST','Oldest first'],['AZ','Title A to Z'],['ZA','Title Z to A']].map(([v,lb])=>({label:lb,checked:gal.sort===v,run:()=>{gal.sort=v;gal.page=1;renderGallery()}})),
-    '-',{label:'Clear search',run:()=>{gal.q='';gal.page=1;renderGallery()}},{label:'Favorites only',checked:gal.favOnly,run:()=>{gal.favOnly=!gal.favOnly;gal.page=1;renderGallery()}}]},
+    '-',{label:'Clear search',run:()=>{gal.q='';gal.page=1;renderGallery()}},{label:'Favorites only',checked:gal.favOnly,run:()=>{gal.favOnly=!gal.favOnly;gal.page=1;renderGallery()}},{label:'My posts only',checked:gal.mineOnly,run:()=>{gal.mineOnly=!gal.mineOnly;gal.page=1;renderGallery()}}]},
   {label:'Favorites',items:()=>[{label:'Surprise me',run:surprise},{label:'Show favorites only',run:()=>{gal.favOnly=true;gal.page=1;renderGallery()}}]},
+  {label:'My posts',items:()=>[{label:'Show my posts only',run:()=>{gal.mineOnly=true;gal.page=1;renderGallery()}},{label:'Add a handle...',run:promptAddMine},{label:'Forget a handle...',run:promptForgetMine}]},
   {label:'Help',items:()=>[{label:'About The Network',run:()=>dialog({title:'About The Network',icon:'info',text:'Posts here come from approved Blind Eye submissions. Favorites are saved on this browser only.'})}]}
 ]);
 
