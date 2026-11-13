@@ -1140,7 +1140,7 @@ function moveDrag(e){
   const sp=toStage(e),pt=toWorld(sp),it=drag.it;
   const left=50-(50+camX)/zoom,right=50+(50-camX)/zoom;
   it.x=clamp(pt.x+drag.dx,left+it.w*0.2,right-it.w*0.2);
-  it.y=clamp(pt.y+drag.dy,FLOOR_Y+(2.6-FLOOR_Y-camY)/zoom+it.h*0.25,FLOOR_Y+(70-FLOOR_Y-camY)/zoom);
+  it.y=clamp(pt.y+drag.dy,FLOOR_Y-TOP_MARGIN+it.h/2,FLOOR_Y+(70-FLOOR_Y-camY)/zoom);  // its top edge cannot go above TOP_MARGIN, matching zoomTarget()
   if(drag.fromCard&&sp.y<56)drag.armed=true;                       // a fresh card must leave the tab before the can can appear
   const inZone=drag.armed&&sp.y>=CAN_ZONE, hot=drag.armed&&sp.y>=CAN_HOT, can=$("can");
   can.classList.toggle("show",inZone); can.classList.toggle("hot",hot);
@@ -1297,7 +1297,11 @@ function step(it,dt){
 // camera: zoom out (anchored on the floor line) so the whole pile always fits between the header and the floor
 function zoomTarget(){
   let minTop=Infinity,dev=0,any=false;
-  for(const it of ITEMS){if(it.dragging)continue;any=true;minTop=Math.min(minTop,it.y-it.h/2);dev=Math.max(dev,Math.abs(it.x-it.w/2-50),Math.abs(it.x+it.w/2-50))}
+  for(const it of ITEMS){
+    any=true;minTop=Math.min(minTop,it.y-it.h/2);
+    if(it.dragging)continue;                                    // a piece being carried can be anywhere sideways (e.g. still over the tab): only its HEIGHT should ease the camera out, not its x position
+    dev=Math.max(dev,Math.abs(it.x-it.w/2-50),Math.abs(it.x+it.w/2-50))
+  }
   let rTop=0;while(rTop<GROWS&&!rowCnt[rTop])rTop++;if(rTop<GROWS){any=true;minTop=Math.min(minTop,GY0+rTop*CELL)}   // a sauce pile counts too
   if(!any)return 1;
   return clamp(Math.min(1,(FLOOR_Y-TOP_MARGIN)/Math.max(1,FLOOR_Y-minTop),47/Math.max(1,dev)),0.08,1);
