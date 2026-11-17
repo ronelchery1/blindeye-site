@@ -42,6 +42,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 /* Arial Black is not installed on phones. Use the real one where it exists, otherwise the bundled Archivo Black (SIL OFL, see /assets/archivo-black-OFL.txt). */
 @font-face{font-family:"Archivo Black";src:url("/assets/archivo-black.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+/* Comic Sans MS isn't installed on iOS/Android, so the lucky cat game's "cursive" fallback
+   looked different per-phone; this bundled look-alike keeps it consistent everywhere */
+@font-face{font-family:"Comic Neue";src:local("Comic Sans MS"),local("Comic Sans"),url("/assets/comic-neue-regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Comic Neue";src:url("/assets/comic-neue-bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
   :root{
     --yellow:#f3c012;
     --bg:#000;
@@ -680,7 +684,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     position:fixed; inset:0; z-index:55;
     display:none; opacity:0;
     background:#ffffff; overflow:hidden;
-    font-family:"Comic Sans MS","Comic Sans",cursive,sans-serif;
+    font-family:"Comic Neue","Comic Sans MS","Comic Sans",cursive,sans-serif;
   }
   #luckyCatBackBtn{
     position:absolute; left:4%; top:4%; z-index:10;
