@@ -2511,7 +2511,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   <div id="menuLayer">
     <div id="menuButtons">
       <button class="menu-btn active" id="btnShop">explore the blvd</button>
-      <button class="menu-btn locked" id="btnArtists">meet the artists</button>
+      <button class="menu-btn active" id="btnArtists">meet the team</button>
       <button class="menu-btn locked" id="btnWork">our work</button>
       <button class="menu-btn active" id="btnWeb">the network</button>
     </div>
@@ -2588,6 +2588,13 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
        approach as the arcade cabinet. -->
   <div id="webScene">
     <iframe id="webIframe" title="Blind Eye Submission Center" allow="autoplay"></iframe>
+  </div>
+
+  <!-- "meet the team": the Select Character file is embedded exactly as provided, with a
+       small close button drawn here (the file itself is never modified). -->
+  <div id="teamScene">
+    <iframe id="teamIframe" title="Blind Eye: Meet the Team" allow="autoplay"></iframe>
+    <button id="teamCloseBtn" aria-label="back to main menu">&times;</button>
   </div>
 
   <div id="franksScene">
@@ -2741,6 +2748,9 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var blackout      = $("blackout");
   var webScene      = $("webScene");
   var webIframe     = $("webIframe");
+  var teamScene     = $("teamScene");
+  var teamIframe    = $("teamIframe");
+  var teamCloseBtn  = $("teamCloseBtn");
   var mobileStoreNav = $("mobileStoreNav");
   var arrowLeft     = $("arrowLeft");
   var arrowRight    = $("arrowRight");
@@ -3294,7 +3304,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // ==================================================================
   // menu button behaviour
   // ==================================================================
-  var lockedButtons = [$("btnArtists"), $("btnWork")];
+  var lockedButtons = [$("btnWork")];
   lockedButtons.forEach(function(btn){
     btn.addEventListener("mouseenter", hoverSound);
     btn.addEventListener("click", function(){ play(audInvalid); });
@@ -3417,13 +3427,109 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     audioToggles.style.pointerEvents = "auto";
   }
 
+  // ---- "meet the team" ----
+  var btnArtists = $("btnArtists");
+  var TEAM_LABEL_DEFAULT = "meet the team";
+  var TEAM_LABEL_LOADING = "loading…";
+  var teamActive = false;
+  var teamOpen = false;
+  btnArtists.addEventListener("mouseenter", hoverSound);
+  btnArtists.addEventListener("click", function(){
+    if(teamActive || webActive || shopActive) return;
+    teamActive = true;
+    play(audSelect);
+    enterTeamSection().catch(function(err){
+      teamActive = false;
+      btnArtists.textContent = TEAM_LABEL_DEFAULT;
+      btnArtists.style.color = "";
+      promoPage("menu", 600);
+      if(window.console) console.error("team section error", err);
+    });
+  });
+
+  async function enterTeamSection(instant){
+    promoPage("team");
+    var clickedAt = performance.now();
+    if(!instant){
+      await fade(btnArtists, 1, 0, 220, "ease");
+      btnArtists.textContent = TEAM_LABEL_LOADING;
+      btnArtists.style.color = "#f3c012";
+      await fade(btnArtists, 0, 1, 220, "ease");
+    }
+
+    menuButtons.style.pointerEvents = "none";
+    socialIcons.style.pointerEvents = "none";
+    audioToggles.style.pointerEvents = "none";
+    closeMoreMenu();
+
+    // the file is embedded completely unmodified; load it behind the curtain
+    // so it is ready the moment the screen goes white (same srcdoc approach
+    // used for the web section and the arcade cabinet)
+    if(!teamIframe.srcdoc){
+      try{
+        var teamResp = await fetch("/assets/team.html");
+        teamIframe.srcdoc = await teamResp.text();
+      }catch(e){
+        if(window.console) console.error("failed to load team section:", e);
+      }
+    }
+    if(!instant){
+      var elapsed = performance.now() - clickedAt;
+      if(elapsed < 1000){ await sleep(1000 - elapsed); }
+    }
+
+    // the menu fades to white, then the file's own intro sequence takes it from there
+    logo.style.display = "none";
+    menuButtons.style.opacity = 0;
+    socialIcons.style.opacity = 0;
+    audioToggles.style.opacity = 0;
+    stopAndReset(audWind);
+    pauseSiteMusic(); // the file has its own audio; the site-wide track stays off while it is open
+
+    teamScene.classList.add("active");
+    teamOpen = true;
+    routeTo("/team", { team: true });
+
+    await fade(teamScene, 0, 1, 900, "ease-in-out");
+    teamCloseBtn.classList.add("show");
+    teamActive = false;
+  }
+
+  async function exitTeamSection(){
+    if(!teamOpen) return;
+    teamOpen = false;
+    teamCloseBtn.classList.remove("show");
+    await fade(blackout, 0, 1, 600, "ease");
+
+    teamScene.classList.remove("active");
+    teamIframe.srcdoc = "";        // reset the desktop for next time
+    teamIframe.removeAttribute("srcdoc");
+
+    showMainMenu();
+    routeTo("/", { team: false });
+    promoPage("menu", 900);
+
+    await fade(blackout, 1, 0, 700, "ease");
+    menuButtons.style.pointerEvents = "auto";
+    socialIcons.style.pointerEvents = "auto";
+    audioToggles.style.pointerEvents = "auto";
+  }
+
+  teamCloseBtn.addEventListener("mouseenter", hoverSound);
+  teamCloseBtn.addEventListener("click", function(){
+    play(audSelect);
+    exitTeamSection().catch(function(err){
+      if(window.console) console.error("team exit error", err);
+    });
+  });
+
   // restores the main menu to its resting state: logo in the menu position,
   // buttons/icons visible, menu music playing. Used when coming back from
-  // the web section and from the boulevard.
+  // the web section, the team section, and the boulevard.
   function showMainMenu(){
     // the fades that hid these ran with fill:forwards, so their final
     // keyframe keeps winning over any inline opacity until it is cancelled
-    [logo, menuButtons, socialIcons, audioToggles, btnShop, btnWeb].forEach(cancelAnim);
+    [logo, menuButtons, socialIcons, audioToggles, btnShop, btnWeb, btnArtists].forEach(cancelAnim);
     logo.style.display = "";
     logo.style.opacity = 1;
     logo.style.top = isMobile ? "15%" : "8%";
@@ -3441,8 +3547,12 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     btnShop.style.color = "";
     btnWeb.textContent = WEB_LABEL_DEFAULT;
     btnWeb.style.color = "";
+    btnArtists.style.opacity = 1;
+    btnArtists.textContent = TEAM_LABEL_DEFAULT;
+    btnArtists.style.color = "";
     shopActive = false;
     webActive = false;
+    teamActive = false;
     audWind.muted = audioMuted;
     play(audWind);
     swapAmbienceTrack(audWind);
@@ -8556,11 +8666,35 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   setInterval(function(){
     var id = null;
     if(webActive) id = "web";
+    else if(teamOpen || teamActive) id = "team";
     else if(franksOpen) id = "franks";
     else if(hdShopScene.classList.contains("active")) id = "hidden-dragon-shop";
     else if(inStore) id = currentStoreKey === "hiddenDragon" ? "hidden-dragon" : "store-" + currentStoreKey;
     if(id) promoPage(id);
   }, 120);
+
+  // arrived straight at blindeye.cc/team (e.g. a shared link): skip the
+  // intro screen and the main menu entirely and fade straight into the
+  // Meet the Team file, exactly as clicking "meet the team" would
+  function openTeamDirect(){
+    entered = true;
+    introScreen.style.display = "none";
+    introScreen.style.pointerEvents = "none";
+    logo.style.display = "none";
+    landingVideoWanted = false;
+    try{ landingVideo.pause(); }catch(e){}
+    landingLayer.style.opacity = 0;
+    fallingLayer.style.opacity = 0;
+    menuButtons.style.opacity = 0;
+    menuButtons.style.pointerEvents = "none";
+    document.documentElement.classList.remove("direct-store");   // the page's own pre-load hiding is no longer needed
+
+    teamActive = true;
+    enterTeamSection(true).catch(function(err){
+      teamActive = false;
+      if(window.console) console.error("direct team entry failed", err);
+    });
+  }
 
   if(/^\/franks\/?$/.test(location.pathname)){ openFranksDirect(); }
   // ...and on blindeye.cc/store they go straight into the store (no intro, no menu)
@@ -8569,6 +8703,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   else if(/^\/luckycat\/?$/.test(location.pathname)){ openLuckyCatDirect(); }
   // ...and on blindeye.cc/fortune they go straight into Hidden Dragon's fortune cookie game
   else if(/^\/fortune\/?$/.test(location.pathname)){ openFortuneDirect(); }
+  // ...and on blindeye.cc/team they go straight into Meet the Team
+  else if(/^\/team\/?$/.test(location.pathname)){ openTeamDirect(); }
 
 })();
 </script>
