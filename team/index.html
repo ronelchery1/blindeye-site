@@ -3459,9 +3459,38 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // ---- "meet the team" ----
   var btnArtists = $("btnArtists");
   var TEAM_LABEL_DEFAULT = "meet the team";
-  var TEAM_LABEL_LOADING = "loading…";
   var teamActive = false;
   var teamOpen = false;
+
+  // the button's single line becomes a live loading readout while the file
+  // downloads: "loading." / "loading.." / "loading..." cycling once a beat,
+  // with a real 0-100 progress number next to it, driven by the actual
+  // download rather than a guessed timer
+  var teamLoadDots = 1;
+  var teamLoadPct = 0;
+  var teamLoadTimer = null;
+  function renderTeamLoadLabel(){
+    btnArtists.textContent = "loading" + ".".repeat(teamLoadDots) + " " + teamLoadPct + "%";
+  }
+  function startTeamLoadLabel(){
+    teamLoadDots = 1;
+    teamLoadPct = 0;
+    renderTeamLoadLabel();
+    if(teamLoadTimer) clearInterval(teamLoadTimer);
+    teamLoadTimer = setInterval(function(){
+      teamLoadDots = (teamLoadDots % 3) + 1;
+      renderTeamLoadLabel();
+    }, 420);
+  }
+  function setTeamLoadPct(pct){
+    var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if(clamped === teamLoadPct) return;
+    teamLoadPct = clamped;
+    renderTeamLoadLabel();
+  }
+  function stopTeamLoadLabel(){
+    if(teamLoadTimer){ clearInterval(teamLoadTimer); teamLoadTimer = null; }
+  }
   btnArtists.addEventListener("mouseenter", hoverSound);
   btnArtists.addEventListener("click", function(){
     if(teamActive || webActive || shopActive) return;
@@ -3469,6 +3498,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     play(audSelect);
     enterTeamSection().catch(function(err){
       teamActive = false;
+      stopTeamLoadLabel();
       btnArtists.textContent = TEAM_LABEL_DEFAULT;
       btnArtists.style.color = "";
       promoPage("menu", 600);
@@ -3476,13 +3506,35 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     });
   });
 
+  // reads the response body as it streams in and reports 0-100 back to the
+  // loading label; falls back to resolving the body in one piece (no live
+  // percentage) if the server doesn't send a Content-Length or the browser
+  // can't read the stream incrementally
+  async function fetchTextWithProgress(url, onProgress){
+    var resp = await fetch(url);
+    var total = Number(resp.headers.get("Content-Length")) || 0;
+    if(!resp.body || !total){ return resp.text(); }
+    var reader = resp.body.getReader();
+    var received = 0;
+    var chunks = [];
+    while(true){
+      var r = await reader.read();
+      if(r.done) break;
+      chunks.push(r.value);
+      received += r.value.length;
+      onProgress(received / total * 100);
+    }
+    var blob = new Blob(chunks);
+    return blob.text();
+  }
+
   async function enterTeamSection(instant){
     promoPage("team");
     var clickedAt = performance.now();
     if(!instant){
       await fade(btnArtists, 1, 0, 220, "ease");
-      btnArtists.textContent = TEAM_LABEL_LOADING;
       btnArtists.style.color = "#f3c012";
+      startTeamLoadLabel();
       await fade(btnArtists, 0, 1, 220, "ease");
     }
 
@@ -3496,12 +3548,13 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     // used for the web section and the arcade cabinet)
     if(!teamIframe.srcdoc){
       try{
-        var teamResp = await fetch("/assets/team.html");
-        teamIframe.srcdoc = await teamResp.text();
+        teamIframe.srcdoc = await fetchTextWithProgress("/assets/team.html", setTeamLoadPct);
       }catch(e){
         if(window.console) console.error("failed to load team section:", e);
       }
     }
+    setTeamLoadPct(100);
+    stopTeamLoadLabel();
     if(!instant){
       var elapsed = performance.now() - clickedAt;
       if(elapsed < 1000){ await sleep(1000 - elapsed); }
@@ -8707,7 +8760,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // Meet the Team file, exactly as clicking "meet the team" would
   function openTeamDirect(){
     entered = true;
-    introScreen.style.display = "none";
+    introScreen.style.opacity = 0;        // matches what the normal "click anywhere to enter" fade leaves behind,
+    introScreen.style.display = "none";   // so it can't flash back at full opacity if anything re-shows it later
     introScreen.style.pointerEvents = "none";
     logo.style.display = "none";
     landingVideoWanted = false;
