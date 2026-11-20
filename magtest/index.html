@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Clippy Magazine – 3D Issue</title>
+<meta name="description" content="Clippy Magazine: the 3D Issue. A page-flip archive of every issue.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blind Eye Creative Collective">
+<meta property="og:title" content="Clippy Magazine – 3D Issue">
+<meta property="og:description" content="Clippy Magazine: the 3D Issue. A page-flip archive of every issue.">
+<meta property="og:url" content="https://blindeye.cc/magtest">
+<meta property="og:image" content="https://blindeye.cc/assets/preview-magtest.jpg">
+<meta property="og:image:secure_url" content="https://blindeye.cc/assets/preview-magtest.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clippy the paperclip asking \"Bend Ova? Yes / No\"">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clippy Magazine – 3D Issue">
+<meta name="twitter:description" content="Clippy Magazine: the 3D Issue. A page-flip archive of every issue.">
+<meta name="twitter:image" content="https://blindeye.cc/assets/preview-magtest.jpg">
+<meta name="twitter:image:alt" content="Clippy the paperclip asking \"Bend Ova? Yes / No\"">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#a8301a;--accent-rgb:168,48,26;--titlefont:"Archivo Black","Arial Black","Helvetica Neue",Helvetica,Arial,sans-serif;--namefont:Arial,"Helvetica Neue",Helvetica,sans-serif}
+  html,body{margin:0;height:100%;background:#070606;overflow:hidden;font-family:var(--namefont);color:#d9cfc8;-webkit-user-select:none;user-select:none}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none}
+  #cursor{position:fixed;top:0;left:0;width:22px;height:22px;pointer-events:none;z-index:50;mix-blend-mode:difference;transform:translate(-3px,-2px) rotate(-12deg);transition:transform .12s ease;will-change:transform;display:none}
+  #cursor svg{display:block;width:100%;height:100%}
+  #cursor.drag{transform:translate(-3px,-2px) rotate(-12deg) scale(.88)}
+  #cursor.click{transform:translate(-3px,-2px) rotate(2deg) scale(1.12)}
+  #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(0,0,0,.65) 100%)}
+  #title{position:fixed;left:0;right:0;top:clamp(10px,2.4vh,26px);text-align:center;font-family:var(--titlefont);font-weight:900;font-size:clamp(22px,3.4vw,44px);letter-spacing:.04em;line-height:1;color:var(--accent);text-shadow:0 2px 24px rgba(var(--accent-rgb),.35);pointer-events:none;text-transform:uppercase}
+  #issueInfoRow{position:fixed;top:clamp(12px,2.6vh,28px);left:18px;display:flex;align-items:center;gap:8px;z-index:6}
+  #issueInfo{text-align:left;font-family:var(--namefont);font-weight:500;font-size:clamp(8px,.85vw,11px);letter-spacing:.3em;line-height:1.7;color:#fff;text-transform:uppercase;cursor:pointer;background:none;border:none;padding:0;margin:0;transition:color .15s ease,opacity .15s ease,transform .15s ease}
+  #issueInfo.navAnim{animation:issueInfoPop .5s ease}
+  @keyframes issueInfoPop{0%{opacity:0;transform:translateX(-6px)}100%{opacity:1;transform:translateX(0)}}
+  #issueInfo:hover{color:var(--accent)}
+  #hint{position:fixed;left:0;right:0;bottom:18px;text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);pointer-events:none}
+  #page{position:fixed;left:22px;bottom:18px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#fff;mix-blend-mode:difference;pointer-events:none;transition:transform .45s cubic-bezier(.65,0,.35,1),opacity .35s ease}
+  #page.hide{transform:translateX(-140%);opacity:0}
+  #pageNavRow{display:none}
+  .txtlabel{display:inline}
+  .txticon{display:none}
+  #zoom{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:6}
+  #zoom button{width:34px;height:34px;border:none;background:none;color:#d9cfc8;font-size:18px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+  #zoom button:hover,#zoom button.on{color:var(--accent)}
+  #zoom button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+  #tools{position:fixed;top:clamp(12px,2.6vh,28px);right:18px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:6}
+  .txtbtn{font:700 10px/1 var(--namefont);letter-spacing:.2em;text-transform:uppercase;color:#d9cfc8;background:none;border:none;padding:4px 2px;cursor:pointer}
+  .txtbtn:hover,.txtbtn.on{color:var(--accent)}
+  .panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);box-sizing:border-box;background:rgba(12,9,8,.95);border-left:1px solid #3a2a25;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);color:#e6dcd4;z-index:5;display:flex;flex-direction:column}
+  .panel.open{transform:none}
+  .panel .panelHead{position:relative;flex:0 0 auto;padding:54px 30px 18px;display:flex;align-items:stretch;gap:12px}
+  .panel .panelBack{flex:0 0 auto;background:none;border:none;color:#8a7a72;cursor:pointer;padding:0;display:flex;align-items:center;transition:color .15s ease}
+  .panel .panelBack:hover{color:var(--accent)}
+  .panel .panelBack svg{width:18px;height:100%;min-height:36px}
+  .panel .panelHeadText{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .panel .panelScroll{flex:1 1 auto;overflow-y:auto;padding:14px 30px 40px;-webkit-user-select:text;user-select:text;position:relative}
+  .panel h2{font-family:var(--titlefont);font-size:20px;letter-spacing:.04em;color:var(--accent);margin:0 0 4px;text-transform:uppercase}
+  .panel .sub{font-family:var(--namefont);font-size:10px;letter-spacing:.3em;color:#8a7a72;text-transform:uppercase;margin:0}
+  .panel section{border-top:1px solid #2e211c;padding:18px 0 6px}
+  .panel h3{font:400 11px var(--titlefont);letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;cursor:pointer}
+  .panel h3:hover{color:#fff}
+  .panel h3.noHover:hover{color:var(--accent)}
+  .panel h3.nohover{cursor:default;pointer-events:none}
+  .panel h3.nohover:hover{color:var(--accent)}
+  .panel h3 span{color:#8a7a72;font-weight:500;margin-left:8px}
+  .panel p{font:400 14.5px/1.65 Georgia,"Times New Roman",serif;margin:0 0 14px}
+  .panel p.m{font:500 12px/1.6 var(--namefont);color:#9d8e86;letter-spacing:.04em}
+  .panel dl{margin:0 0 12px;font:400 14px/1.5 var(--namefont)}
+  .panel dt{font-family:var(--titlefont);font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--accent);margin-top:12px}
+  .panel dd{margin:2px 0 0}
+  .panel p.letter{font:400 14px/1.7 Georgia,"Times New Roman",serif;margin:0 0 14px}
+  .panel p.letter.sign{font-style:italic;color:#c9bdb4}
+  .panel p.letter.sign b{font-style:normal;display:block;font:700 13px var(--namefont);letter-spacing:.03em;margin-top:2px}
+  .panel .team{display:flex;flex-direction:column;gap:14px}
+  .panel .member{border:1px solid #2e211c;border-radius:10px;padding:12px 14px}
+  .panel .member .role{font:400 10px var(--titlefont);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .panel .member .who{font:400 15px var(--namefont);color:#e6dcd4}
+  .panel .member .socials{display:flex;gap:10px;margin-top:8px}
+  .panel .member .socials a{color:#8a7a72;display:flex;transition:color .15s ease}
+  .panel .member .socials a:hover{color:var(--accent)}
+  .panel .issueCard{display:flex;gap:14px;border:1px solid #2e211c;border-radius:10px;padding:12px;margin-bottom:14px;align-items:center}
+  .panel .issueCover{width:64px;flex:0 0 64px;border-radius:4px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  .panel .issueCover img{display:block;width:100%;height:auto}
+  .panel .issueTitle{font:400 14px/1.3 var(--titlefont);color:#e6dcd4;text-transform:uppercase;letter-spacing:.02em}
+  .panel .issueDate{font:400 12px var(--namefont);color:#9d8e86;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+  .panel .issueTag{display:inline-block;margin-top:7px;font:400 9px var(--titlefont);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .panel .issueCard{cursor:pointer}
+  .panel .issueCard.current:hover{border-color:var(--accent)}
+  .igFollow{display:inline-block;font:700 11px var(--namefont);letter-spacing:.18em;text-transform:uppercase;color:#fff;text-decoration:none;transition:opacity .15s ease}
+  .igFollow:hover{opacity:.72}
+  .igFollow .igHandle{color:var(--accent)}
+  .viewToggle{flex:0 0 auto;display:flex;gap:16px;padding:0 30px 16px;border-bottom:1px solid #2e211c}
+  .viewBtn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;color:#8a7a72;background:none;border:none;padding:0;cursor:pointer;transition:color .15s ease}
+  .viewBtn svg{width:17px;height:17px}
+  .viewBtn:hover{color:#d9cfc8}
+  .viewBtn.on{color:var(--accent)}
+  #issueCards.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  #issueCards.grid .issueCardGrid{padding:0;margin-bottom:0;border-radius:6px;overflow:hidden;transition:border-color .15s ease,transform .15s ease}
+  #issueCards.grid .issueCardGrid:hover{border-color:var(--accent);transform:translateY(-2px)}
+  #issueCards.grid .issueCardGrid.current{border-color:var(--accent)}
+  #issueCards.grid .issueCover{width:100%;flex:none;border-radius:0;box-shadow:none}
+  body.panel-open #tools,body.panel-open #zoom,body.panel-open #readBtn{opacity:0;pointer-events:none;transition:opacity .2s ease}
+  #tools,#zoom,#readBtn{transition:opacity .2s ease}
+  #loader{position:fixed;inset:0;background:#070606;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.3em;font-size:14px;transition:opacity .6s}
+  .issueNav{flex:0 0 auto;width:16px;height:16px;border:none;background:none;padding:0;color:#8a7a72;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s ease,opacity .2s ease}
+  .issueNav svg{width:12px;height:12px}
+  .issueNav:hover{color:var(--accent)}
+  .issueNav[disabled]{opacity:.28;pointer-events:none}
+  body.panel-open #issueInfoRow .issueNav{opacity:0;pointer-events:none}
+
+  /* ---------- mobile layout ---------- */
+  @media (max-width:640px){
+    #title{position:fixed;left:50%;right:auto;top:10px;transform:translateX(-50%);font-size:clamp(18px,7vw,26px)}
+    #issueInfoRow{top:16px;left:0;width:33vw;justify-content:center;text-align:center;gap:2px}
+    #issueInfo{font-size:7.5px;letter-spacing:.08em;line-height:1.35;white-space:normal;text-align:center}
+    body.panel-open #issueInfo{opacity:0;pointer-events:none}
+    .issueNav{width:20px;height:20px;flex:0 0 14px}
+    .issueNav svg{width:12px;height:12px}
+    #tools{top:14px;right:0;width:33vw;align-items:center;flex-direction:row;justify-content:center;gap:18px}
+    .txtbtn{font-size:8.5px;padding:4px 2px}
+    .txtlabel{display:none}
+    .txticon{display:block;width:19px;height:19px}
+    #readBtn{top:46px!important}
+    #hint{bottom:8px;font-size:7.5px;letter-spacing:.06em;padding:0 10px;line-height:1.45;white-space:normal}
+    #page{display:none}
+    #pageNavRow{display:flex;position:fixed;left:50%;bottom:30px;transform:translateX(-50%);align-items:center;gap:10px;z-index:6}
+    #pageMobile{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#fff;white-space:nowrap}
+    #pageNavRow .pageNav{width:18px;height:18px}
+    #pageNavRow .pageNav svg{width:11px;height:11px}
+    #zoom{display:none}
+    .panel{width:100vw}
+    .panel .panelHead{padding:44px 20px 14px}
+    .panel .panelScroll{padding:12px 20px 32px}
+    .viewToggle{padding:0 20px 14px}
+    #vig{background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0) 28%,rgba(0,0,0,.65) 100%)}
+  }
+  #lockScreen{position:fixed;inset:0;z-index:999;background:#0a0908;display:flex;align-items:center;justify-content:center;padding:24px}
+  #lockScreen.hidden{display:none}
+  #lockForm{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:320px;width:100%}
+  #lockTitle{font-size:22px;font-weight:800;letter-spacing:.06em;color:#c0392b;text-align:center}
+  #lockSub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8580;text-align:center}
+  #lockInput{width:100%;background:transparent;border:1px solid #3a3530;color:#fff;font-size:14px;letter-spacing:.04em;padding:12px 14px;border-radius:2px;text-align:center;outline:none}
+  #lockInput:focus{border-color:#c0392b}
+  #lockSubmit{width:100%;background:#c0392b;color:#fff;border:none;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:12px 14px;border-radius:2px;cursor:pointer}
+  #lockSubmit:hover{background:#a93226}
+  #lockError{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#c0392b;opacity:0;text-align:center}
+  #lockError.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+  <form id="lockForm" autocomplete="off">
+    <div id="lockTitle">CLIPPY MAGAZINE</div>
+    <div id="lockSub">Enter password to continue</div>
+    <input id="lockInput" type="password" placeholder="Password" autocomplete="off" autocapitalize="off" spellcheck="false"/>
+    <button type="submit" id="lockSubmit">Enter</button>
+    <div id="lockError">Incorrect password</div>
+  </form>
+</div>
+<div id="vig"></div>
+<div id="cursor"><svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"><path d="M2 1.3 L20 10.6 L11.6 12.2 L8.6 20.2 Z" fill="#fff"/></svg></div>
+
+<div id="title">Clippy Magazine</div>
+<div id="issueInfoRow">
+  <button id="issuePrev" class="issueNav" aria-label="Previous issue"><svg viewBox="0 0 22 22"><path d="M14 3 6 11l8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="issueInfo" aria-label="Open issue archive">The Gentlemen’s Issue<br>October 2026</button>
+  <button id="issueNext" class="issueNav" aria-label="Next issue"><svg viewBox="0 0 22 22"><path d="M8 3l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<div id="page">Cover</div>
+<div id="pageNavRow">
+  <button id="pagePrev" class="issueNav pageNav" aria-label="Previous page"><svg viewBox="0 0 22 22"><path d="M14 3 6 11l8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="pageMobile">Cover</div>
+  <button id="pageNext" class="issueNav pageNav" aria-label="Next page"><svg viewBox="0 0 22 22"><path d="M8 3l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<div id="hint">Drag to rotate &nbsp;·&nbsp; Click to open &amp; flip &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Hold Space to magnify</div>
+<button class="txtbtn" id="readBtn" style="position:fixed;left:0;right:0;top:clamp(58px,10vh,100px);text-align:center;z-index:6">VIEW TRANSCRIPT</button>
+<div id="tools">
+  <button class="txtbtn" id="issuesBtn"><span class="txtlabel">Archive</span><svg class="txticon" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="1.6" rx="0.8" fill="currentColor"/><rect x="2.5" y="9.2" width="15" height="1.6" rx="0.8" fill="currentColor"/><rect x="2.5" y="13.9" width="15" height="1.6" rx="0.8" fill="currentColor"/></svg></button>
+  <button class="txtbtn" id="aboutBtn"><span class="txtlabel">About</span><svg class="txticon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.15" y="8.6" width="1.7" height="5.4" rx="0.8" fill="currentColor"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button>
+</div>
+<aside id="panel" class="panel" aria-label="Transcript">
+<div class="panelHead">
+<button class="panelBack" id="close" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M14 3 6 11l8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="panelHeadText"><h2 id="tHead">Clippy Magazine</h2><div class="sub" id="tSub">Transcript</div></div>
+</div>
+<div class="panelScroll"><div id="tBody"></div></div>
+</aside>
+
+<aside id="aboutPanel" class="panel" aria-label="About & Team">
+<div class="panelHead">
+<button class="panelBack" id="aboutClose" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M14 3 6 11l8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="panelHeadText"><h2>About Clippy</h2><div class="sub">Who we are</div></div>
+</div>
+<div class="panelScroll">
+<section style="border-top:none;padding-top:0">
+<h3 style="cursor:default" class="noHover">Letter from the Founder</h3>
+<p class="letter">Dear First-Time Readers,</p>
+<p class="letter">Welcome to the very first chapter of an exciting journey with Clippy Magazine! As the Founder and Editor-in-Chief, it’s an honor to share this creative space with you. This magazine was born out of a vision to celebrate the voices, styles, and stories that often go unheard, and together, we’ll uncover the extraordinary in the overlooked.</p>
+<p class="letter">But this is just the beginning. In the coming months, I’ll be expanding our platform, bringing you collaborations with new and independent music artists, showcasing innovative fashion designers, and exploring the intersections of culture, art, and creativity like never before. Each issue will be a celebration of ambition, authenticity, and the people shaping our world in ways big and small.</p>
+<p class="letter">This magazine isn’t just about telling stories—it’s about building a community. I invite you to walk this path with me, to connect, to engage, and to grow with this publication. Together, we’ll redefine what it means to amplify creativity and support the trailblazers of tomorrow.</p>
+<p class="letter">Thank you for being here at the start of something special. I can’t wait to share what’s next.</p>
+<p class="letter sign">With excitement and gratitude,<br><b>Jeffrey “Jet Just Landed” Daniels</b><br><span class="m">Founder &amp; Editor-in-Chief</span></p>
+</section>
+<section>
+<h3 style="cursor:default">The Team</h3>
+<div class="team">
+  <div class="member">
+    <div class="role">Founder / Editor-in-Chief / Creative Director</div>
+    <div class="who">Jeffrey "Jet Just Landed" Daniels</div>
+    <div class="socials">
+      <a href="https://www.instagram.com/jetjustlanded" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+      <a href="https://www.linkedin.com/in/jeffrey-daniels-87a62426b/" target="_blank" rel="noopener" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8.2" r="1.3" fill="currentColor"/><line x1="8" y1="11" x2="8" y2="17" stroke="currentColor" stroke-width="1.6"/><path d="M12 17v-3.6c0-1.6 1-2.6 2.3-2.6s2.1 1 2.1 2.6V17" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+      <a href="https://youtube.com/@jetjustlanded" target="_blank" rel="noopener" title="YouTube"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.2 9.3 15.4 12l-5.2 2.7Z" fill="currentColor"/></svg></a>
+      <a href="https://open.spotify.com/artist/359hSCFsAw4d16MrGUARBu" target="_blank" rel="noopener" title="Spotify"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.8 10.2c3.3-.9 7.1-.6 10 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7.3 13.2c2.7-.7 5.8-.5 8.2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7.8 16.1c2.2-.5 4.6-.3 6.5.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+      <a href="https://music.apple.com/us/artist/jet-just-landed/1681101232" target="_blank" rel="noopener" title="Apple Music"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15.5 4c.15 1.1-.3 2.2-1 3-.7.8-1.8 1.4-2.9 1.3-.15-1.1.35-2.2 1-2.9.75-.85 2-1.4 2.9-1.4Z" fill="currentColor"/><path d="M16.9 17.2c-.5 1.1-1 2.1-1.9 3-.9.9-1.7 1.2-2.6 1.2-.9 0-1.3-.5-2.4-.5s-1.6.5-2.5.5c-.9 0-1.6-.4-2.5-1.3-1.9-1.9-3.3-5.5-1.4-8.3.9-1.4 2.4-2.3 3.9-2.3.9 0 1.8.6 2.5.6.6 0 1.7-.7 2.9-.6.5 0 2 .2 2.9 1.5-.1 0-1.8 1-1.7 3 0 2.4 2.1 3.2 2.1 3.2Z" fill="currentColor"/></svg></a>
+    </div>
+  </div>
+  <div class="member">
+    <div class="role">Content Director</div>
+    <div class="who">Tyshaun Cunningham</div>
+    <div class="socials">
+      <a href="https://www.instagram.com/tysh6un/" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+      <a href="https://www.instagram.com/tookby_ty/" target="_blank" rel="noopener" title="Photography Instagram"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+      <a href="https://www.linkedin.com/in/tyshaun-cunningham-307a07346/" target="_blank" rel="noopener" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8.2" r="1.3" fill="currentColor"/><line x1="8" y1="11" x2="8" y2="17" stroke="currentColor" stroke-width="1.6"/><path d="M12 17v-3.6c0-1.6 1-2.6 2.3-2.6s2.1 1 2.1 2.6V17" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    </div>
+  </div>
+  <div class="member">
+    <div class="role">Assist. Content Director</div>
+    <div class="who">Camiron Smith</div>
+    <div class="socials">
+      <a href="https://www.instagram.com/thecamarc/" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+      <a href="https://www.instagram.com/throughcamslens_/" target="_blank" rel="noopener" title="Photography Instagram"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a>
+    </div>
+  </div>
+</div>
+<p style="margin:18px 0 0;text-align:center">
+  <a href="https://www.instagram.com/clippymagazine" target="_blank" rel="noopener" class="igFollow">
+    FOLLOW US ON INSTAGRAM · <span class="igHandle">@CLIPPYMAGAZINE</span>
+  </a>
+</p>
+</section>
+<section>
+<p class="m" style="font-size:11px;letter-spacing:.08em">Website designed by <a href="https://ronelcherydesign.com" target="_blank" rel="noopener" style="color:var(--accent)">Ronel Chery</a></p>
+</section>
+</div>
+</aside>
+
+<aside id="issuesPanel" class="panel" aria-label="Past Issues">
+<div class="panelHead">
+<button class="panelBack" id="issuesClose" aria-label="Close"><svg viewBox="0 0 22 22"><path d="M14 3 6 11l8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="panelHeadText"><h2>Issue Archive</h2><div class="sub">Past releases from Clippy Magazine</div></div>
+</div>
+<div class="viewToggle">
+  <button class="viewBtn on" id="viewListBtn" data-view="list" aria-label="List view"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="1.6" rx="0.8" fill="currentColor"/><rect x="3" y="9.2" width="14" height="1.6" rx="0.8" fill="currentColor"/><rect x="3" y="13.9" width="14" height="1.6" rx="0.8" fill="currentColor"/></svg></button>
+  <button class="viewBtn" id="viewGridBtn" data-view="grid" aria-label="Grid view"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1" fill="currentColor"/><rect x="11" y="3" width="6" height="6" rx="1" fill="currentColor"/><rect x="3" y="11" width="6" height="6" rx="1" fill="currentColor"/><rect x="11" y="11" width="6" height="6" rx="1" fill="currentColor"/></svg></button>
+</div>
+<div class="panelScroll">
+<section style="border-top:none;padding-top:0" id="issueCards"></section>
+</div>
+</aside>
+
+<div id="zoom">
+  <button id="magBtn" title="Or hold Space" aria-label="Magnify"><svg viewBox="0 0 22 22"><circle cx="9.5" cy="9.5" r="6.2" stroke="currentColor" fill="none"/><line x1="14.2" y1="14.2" x2="19.5" y2="19.5" stroke="currentColor"/></svg></button>
+  <button id="zin" aria-label="Zoom in">+</button>
+  <button id="zout" aria-label="Zoom out">−</button>
+</div>
+<div id="loader">LOADING…</div>
+<script>
+(function(){
+  var PASS = 'SmokingOnTop5!';
+  var lock = document.getElementById('lockScreen');
+  var form = document.getElementById('lockForm');
+  var input = document.getElementById('lockInput');
+  var err = document.getElementById('lockError');
+  try {
+    if (sessionStorage.getItem('clippyUnlocked') === '1') lock.classList.add('hidden');
+  } catch(e) {}
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if (input.value === PASS) {
+      try { sessionStorage.setItem('clippyUnlocked', '1'); } catch(e) {}
+      lock.classList.add('hidden');
+      err.classList.remove('show');
+    } else {
+      err.classList.add('show');
+      input.value = '';
+      input.focus();
+    }
+  });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const W = 2.2, H = W * 2001 / 1546, SEG = 28, N = 6, T = 0.0034, GAP = 0.0074, BOARD = 0.014;
+const BG = 0x070606;
+const canvas = document.createElement('canvas');
+document.body.insertBefore(canvas, document.body.firstChild);
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(BG, 1);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.FogExp2(BG, 0.045);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+
+// ---- cinematic lighting: warm key spot, cool-red rim, faint fill ----
+scene.add(new THREE.HemisphereLight(0x8a93a8, 0x453328, 0.4));
+const key = new THREE.SpotLight(0xffe1c0, 1.55, 0, 0.36, 0.9, 1);
+key.position.set(-4.2, 8.5, 3.6);
+// a second, wider spot aimed at the floor so its pool of light is visible on the surface itself
+const floorSpot = new THREE.SpotLight(0xffd9ac, 1.8, 16, 0.52, 0.55, 1.4);
+floorSpot.position.set(-2.6, 6.4, 2.2);
+floorSpot.target.position.set(0.3, 0, 0.6);
+scene.add(floorSpot, floorSpot.target);
+key.target.position.set(0, 0, 0);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 4; key.shadow.camera.far = 20; key.shadow.camera.fov = 24;
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0xff5a30, 0.6);
+rim.position.set(5, 2.2, -6);
+scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0x6f8cff, 0.22);
+rim2.position.set(-6, 1.5, -4);
+scene.add(rim2);
+
+// dark textured table: procedural brushed-concrete grain + normal map
+function makeFloorTextures(){
+  const S = 512;
+  const col = document.createElement('canvas'); col.width = col.height = S;
+  const cg = col.getContext('2d');
+  // even, mid-dark warm-grey base — no blotches
+  cg.fillStyle = '#2b2622'; cg.fillRect(0,0,S,S);
+  // fine, even directional brushed streaks (subtle, consistent tone)
+  cg.globalAlpha = 1;
+  for(let i=0;i<3200;i++){
+    const y = Math.random()*S, x = Math.random()*S, len = 14+Math.random()*70;
+    const v = 38+Math.random()*10|0;
+    cg.strokeStyle = `rgba(${v+3},${v},${v-3},${0.05+Math.random()*0.08})`;
+    cg.lineWidth = 0.5+Math.random()*0.6;
+    cg.beginPath(); cg.moveTo(x,y); cg.lineTo(x+len,y+(Math.random()-0.5)*2); cg.stroke();
+  }
+
+  // bump/normal map: low, even relief from the same streak pattern (no blobs)
+  const bump = document.createElement('canvas'); bump.width = bump.height = S;
+  const bg = bump.getContext('2d');
+  bg.fillStyle = '#8080ff'; bg.fillRect(0,0,S,S);
+  for(let i=0;i<3200;i++){
+    const y = Math.random()*S, x = Math.random()*S, len = 14+Math.random()*70;
+    const g = 118+Math.random()*30|0;
+    bg.strokeStyle = `rgba(${g},${g},255,0.22)`;
+    bg.lineWidth = 0.5+Math.random()*0.6;
+    bg.beginPath(); bg.moveTo(x,y); bg.lineTo(x+len,y+(Math.random()-0.5)*2); bg.stroke();
+  }
+
+  // flat, bright roughness map so specular highlights stay crisp and even (no dark/mottled spots)
+  const rough = document.createElement('canvas'); rough.width = rough.height = S;
+  const rg = rough.getContext('2d');
+  rg.fillStyle = '#b9b9b9'; rg.fillRect(0,0,S,S);
+  rg.globalAlpha = .5;
+  for(let i=0;i<3200;i++){
+    const y = Math.random()*S, x = Math.random()*S, len = 14+Math.random()*70;
+    rg.strokeStyle = 'rgba(190,190,190,0.1)';
+    rg.lineWidth = 0.5+Math.random()*0.6;
+    rg.beginPath(); rg.moveTo(x,y); rg.lineTo(x+len,y+(Math.random()-0.5)*2); rg.stroke();
+  }
+
+  const colTex = new THREE.CanvasTexture(col);
+  colTex.encoding = THREE.sRGBEncoding; colTex.wrapS = colTex.wrapT = THREE.RepeatWrapping; colTex.repeat.set(10,10);
+  const normTex = new THREE.CanvasTexture(bump);
+  normTex.wrapS = normTex.wrapT = THREE.RepeatWrapping; normTex.repeat.set(10,10);
+  const roughTex = new THREE.CanvasTexture(rough);
+  roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping; roughTex.repeat.set(10,10);
+  return {colTex, normTex, roughTex};
+}
+const {colTex: floorCol, normTex: floorNorm, roughTex: floorRough} = makeFloorTextures();
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({
+    color:0xffffff, map: floorCol, normalMap: floorNorm, normalScale: new THREE.Vector2(0.35,0.35),
+    roughness:0.62, roughnessMap: floorRough, metalness:0.08
+  }));
+floor.rotation.x = -Math.PI/2; floor.position.y = -0.0; floor.receiveShadow = true;
+scene.add(floor);
+
+// magazine group: lies flat, local +z = up, local +y = away from viewer
+const mag = new THREE.Group();
+mag.rotation.x = -Math.PI/2;
+mag.position.y = 0.003;
+scene.add(mag);
+
+const ROLES = ['cover','p2','p3','p4','p5','p6','p7','p8','p9','p10','back'];
+// Printed page N (as given in each issue's own file naming) always renders one slot later in the book:
+// page 2 is reserved as a permanent blank/skip page, so the masthead/credits art supplied as "p2" becomes
+// the book's page 3, "p3" becomes page 4, and so on. The closing wordmark always lives on the role 'back',
+// which is the true OUTSIDE back cover (a separate flippable leaf), never an inside page.
+// names: role -> image file (no extension). Any role left out is a blank white page.
+// The closing "Clippy Magazine" slide sits on an inside page; the outside back cover is blank.
+const ISSUES = [
+  { key:'oct2026', label:'The Gentlemen\'s Issue', date:'October 2026', cover:'Noah Nelson', folder:'img',
+    names:{cover:'cover',p2:'p2',p3:'p3',p4:'p4',p5:'p5',p6:'p6',p7:'p7',p8:'p8',back:'back'},
+    accent:'#a8301a', accentRgb:'168,48,26' },
+  { key:'sep2026', label:'Outside the Lens Issue', date:'September 2026', cover:'Camiron Smith', folder:'img2',
+    names:{cover:'cover2',p2:'p2_2',p3:'p3_2',p4:'p4_2',p5:'p5_2',p6:'p6_2',p7:'p7_2',back:'back2'},
+    accent:'#d9b24a', accentRgb:'217,178,74' },
+  { key:'aug2026', label:'Clippy X Voyage Mia', date:'August 2026', cover:'Jet Just Landed', folder:'img16',
+    names:{cover:'cover16'}, singlePage:true, externalUrl:'https://voyagemia.com/interview/life-work-with-jeffrey-daniels-of-miami-south-florida/',
+    accent:'#e07a2c', accentRgb:'224,122,44' },
+  { key:'apr2026', label:'The Trailblazer Issue', date:'April 2026', cover:'Paige Fernandez', folder:'img4',
+    names:{cover:'cover4',p2:'p2_4',p3:'p3_4',p4:'p4_4',p5:'p5_4',p6:'p6_4',p7:'p7_4',p8:'p8_4',back:'back4'},
+    accent:'#9a9a9a', accentRgb:'154,154,154' },
+  { key:'mar2026', label:'The Mental Health Issue', date:'March 2026', cover:'Gaby Cumins', folder:'img3',
+    names:{cover:'cover3',p2:'p2_3',p3:'p3_3',p4:'p4_3',p5:'p5_3',p6:'p6_3',p7:'p7_3',p8:'p8_3',back:'back3'},
+    accent:'#e6c3a1', accentRgb:'230,195,161' },
+  { key:'feb2026', label:'The Futurist Issue', date:'February 2026', cover:'Niko', folder:'img15',
+    names:{cover:'cover15',p2:'p2_15',p3:'toc15',p4:'p4_15',p5:'p5_15',p6:'p6_15',p7:'p7_15',p8:'p8_15',back:'back15'},
+    accent:'#d9c9a3', accentRgb:'217,201,163' },
+  { key:'jan2026', label:'The Crown Issue', date:'January 2026', cover:'Jet Just Landed', folder:'img14',
+    names:{cover:'cover14',p2:'p2_14',p3:'toc14',p4:'p4_14',p5:'p5_14',p6:'p6_14',p7:'p7_14',p8:'p8_14',back:'back14'},
+    accent:'#b8a0c9', accentRgb:'184,160,201' },
+  { key:'nov2025', label:'The Footyboys Issue', date:'November 2025', cover:'Nakai Antoine', folder:'img5',
+    names:{cover:'cover5',p2:'p2_5',p3:'p3_5',p4:'p4_5',p5:'p5_5',back:'p9_5'},
+    accent:'#ff9fe0', accentRgb:'255,159,224' },
+  { key:'aug2025', label:'The Ground Up Issue', date:'August 2025', cover:'Ryan Heron', folder:'img13',
+    names:{cover:'cover13',p2:'p2_13',p3:'p2b_13',p4:'p3_13',p5:'p4_13',p6:'p5_13',p7:'p6_13',p8:'p7_13',back:'back13'},
+    accent:'#6b5a46', accentRgb:'107,90,70' },
+  { key:'jul2025b', label:'The Sweet Power Issue', date:'July 2025', cover:'Isa Rodriguez', folder:'img8',
+    names:{cover:'cover8',p2:'p2_8',p3:'p3_8',p4:'p4_8',p5:'p5_8',back:'p9_8'},
+    accent:'#6e1033', accentRgb:'110,16,51' },
+  { key:'may2025', label:'The Groundbreakers Issue', date:'May 2025', cover:'Nadège Aika Lamarre', folder:'img7',
+    names:{cover:'cover7',p2:'p2_7',p3:'p3_7',p4:'p4_7',p5:'p5_7',p6:'p6_7',back:'p9_7'},
+    accent:'#cc1f8f', accentRgb:'204,31,143' },
+  { key:'apr2025', label:'The Rising Athlete Issue', date:'April 2025', cover:'Zavian McLean', folder:'img11',
+    names:{cover:'cover11',p2:'p2_11',p3:'p3_11',p4:'p4_11',p5:'p5_11',back:'p9_11'},
+    accent:'#1d4fd6', accentRgb:'29,79,214' },
+  { key:'mar2025', label:'The Bigger Picture Issue', date:'March 2025', cover:'Tyshaun Cunningham', folder:'img10',
+    names:{cover:'cover10',p2:'p2_10',p3:'p3_10',p4:'p4_10',p5:'p5_10',back:'p9_10'},
+    accent:'#8a5a3a', accentRgb:'138,90,58' },
+  { key:'feb2025', label:'The Black Startup Issue', date:'February 2025', cover:'Neo Lamisere', folder:'img9',
+    names:{cover:'cover9',p2:'p2_9',p3:'p3_9',p4:'p4_9',p5:'p5_9',p6:'p6_9',back:'p9_9'},
+    accent:'#c23a5e', accentRgb:'194,58,94' },
+  { key:'jan2025', label:'The Takeoff Issue', date:'January 2025', cover:'Jet Just Landed', folder:'img12',
+    names:{cover:'cover12',p2:'p2_12',p3:'p3_12',p4:'p4_12',p5:'p5_12',p6:'p6_12',p7:'p7_12',back:'back12'},
+    accent:'#a8301a', accentRgb:'168,48,26' }
+];
+let currentIssue = 0;
+
+// Per-issue transcript content for the Transcript panel. Each section maps to a leaf index (data-flip)
+// so clicking a heading jumps the book to that spread. Sections without confirmed source text use a
+// plain page-label stub rather than invented quotes.
+const TRANSCRIPTS = {
+  aug2026: { sub:'Transcript · Jet Just Landed · August 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy X Voyage Mia · August 2026 · The Reinvent Issue</p>'+
+      '<p><b>Jeffrey "Jet Just Landed" Daniels</b><br>Jet Just Landed — life and work in Miami &amp; South Florida.</p>'+
+      '<p class="m">Dials in new perspective on current ventures. Motives behind new project. The art of being dialed-in.</p>'+
+      '<p class="m">This feature originally ran as an online interview on Voyage Mia — read the full piece at the link below.</p>'+
+      '<p><a href="https://voyagemia.com/interview/life-work-with-jeffrey-daniels-of-miami-south-florida/" target="_blank" rel="noopener" style="color:var(--accent)">voyagemia.com — Life &amp; Work with Jeffrey Daniels of Miami &amp; South Florida</a></p>'+
+      '<p><b>Hi Jeffrey, please kick things off for us with an introduction to yourself and your story.</b><br>Jeffrey was born in Michigan and raised across Metro Detroit, with family roots in both Detroit and Youngstown, Ohio. He describes himself as a student, artist, producer, creative director, and entrepreneur, with ventures spanning BLCKROSE Company, Jet Just Landed Entertainment, and FGCU TRIUMPH.</p>'+
+      '<p>He fell in love with music at 14 through Kanye West’s catalogue, teaching himself to chop samples, and went on to direct Black History Month music programs. He speaks candidly about the bumpy road of self-reliance — funding his own productions without organizational handouts — and credits his faith for keeping him grounded through it.</p>'+
+      '<p>Asked what he’s learned, Jeffrey points to being at peace with others moving faster than him, finding real joy in other people’s success, and letting his upcoming album reflect how much he’s grown.</p>'}
+  ]},
+
+  feb2026: { sub:'Transcript · Niko · February 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · February 2026 · The Futurist Issue</p>'+
+      '<p><b>Niko</b><br>Rapper, Producer, Upcoming Performer.</p>'+
+      '<p class="m">Gearing up for new album. Rap’s new melodic heir.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Photography Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p>In this exclusive interview, we dive into the story behind Niko’s rise in hip-hop and the mindset that continues to set him apart. Readers will get an inside look at the inspirations that shaped his sound, the early moments that sparked his journey into rap, and the challenges that helped refine his voice. As he prepares to release his upcoming album, he also shares what fans can expect next and the vision he’s building for his future in the game.</p>'},
+    {flip:2, title:'Table of Contents', tag:'page 3', html:
+      '<dl><dt>4 · Beyond the Booth.</dt><dd></dd>'+
+      '<dt>5 · The Spark.</dt><dd></dd>'+
+      '<dt>6 · Gallery.</dt><dd></dd>'+
+      '<dt>7 · Inspiration.</dt><dd></dd>'+
+      '<dt>8 · Gallery II.</dt><dd></dd>'+
+      '<dt>9 · Trademark.</dt><dd></dd></dl>'},
+    {flip:2, title:'Beyond the Booth.', tag:'page 4', html:
+      '<p class="q">“I am not a trend chaser, I set them.”</p>'+
+      '<p>From the very beginning, Niko has been driven by the desire to set trends, not chase them. While many artists study what’s hot and try to replicate it, he focuses on crafting a sound that feels authentic and forward-thinking, even if it means standing alone at first. For him, standing out in the rap game isn’t about fitting into the current wave — it’s about creating the next one. Niko’s motivation has always been simple: leave a mark so distinct that the culture has no choice but to follow.</p>'},
+    {flip:3, title:'The Spark.', tag:'page 5', html:
+      '<p class="m">Every artist has a turning point. When did you realize music wasn’t just a hobby for you — it was something bigger?</p>'+
+      '<p class="q">“Though I’m still a kid, when I was even younger growing up in Chicago I decided to release an EP for me and my classmates to share what I lost so much sleep for that light. Later the next day when I was in the halls a classmate visited me and she had told me that she really liked my EP and I was like damn… I think it really made me think about the power of my sound and what I could do with it in the future, so I guess that kind of put the battery in my back to explore my love for music and honestly all art in general.”</p>'},
+    {flip:3, title:'Gallery.', tag:'page 6', html:
+      '<p class="m">A portrait from the shoot, framed by the Clippy Magazine wordmark.</p>'},
+    {flip:4, title:'Inspiration.', tag:'page 7', html:
+      '<p class="m">Who were some of your earliest inspirations growing up, and how do their influences show up in your sound today?</p>'+
+      '<p class="q">“I find myself inspired by Tarentino, Mike D, Thug, Christopher Nolan, Joe LaPorta, Ye, and God. In no particular order of course, they all have helped me in the past and I know will continue to help me in the present and future.”</p>'},
+    {flip:4, title:'Gallery II.', tag:'page 8', html:
+      '<p class="q">“Creativity is our currency. We need to constantly reinvent and push the boundaries to stay relevant.”</p>'},
+    {flip:6, title:'Trademark', tag:'page 9', html:
+      '<p class="m">By Jeffrey S. Daniels | Photography by Tyshaun Cunningham &amp; Harry Torrez</p>'}
+  ]},
+
+  jan2026: { sub:'Transcript · Jet Just Landed · January 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · January 2026 · The Crown Issue</p>'+
+      '<p><b>Jeffrey “Jet Just Landed” Daniels</b><br>The Renaissance Man Himself. Greatest Rapper of Gen Z.</p>'+
+      '<p class="m">Music talks visionary mixtape, fashion, and paying homage.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Photography Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p>January’s cover puts Jet Just Landed front and center, stepping into the new year with purpose, vision, and momentum. In this exclusive interview, the rapper, entrepreneur, and fashion brand owner opens up about what’s next musically and why his upcoming releases mark a new level of precision and intent. He also teases the long-awaited re-launch of BLCKROSE Clothing Company, breaking down how the brand is evolving beyond fashion into a full cultural statement. Beyond music and style, Jet speaks on moving with strategy on campus, creating and facilitating spaces where Black music is not just played, but honored. From creative discipline to community impact, this conversation pulls back the curtain on how Jet is building legacy in real time. January isn’t just a cover, it’s a declaration of what’s coming next.</p>'},
+    {flip:2, title:'Table of Contents', tag:'page 3', html:
+      '<dl><dt>4 · Moving the Needle.</dt><dd></dd>'+
+      '<dt>5 · New Music.</dt><dd></dd>'+
+      '<dt>6 · Re-launch to Takeoff.</dt><dd></dd>'+
+      '<dt>7 · Paying Homage.</dt><dd></dd>'+
+      '<dt>8 · Next Steps.</dt><dd></dd>'+
+      '<dt>9 · Closer Page.</dt><dd></dd></dl>'},
+    {flip:2, title:'Moving the Needle', tag:'page 4', html:
+      '<p class="m">More than beats. Far more intentional than the base of lyricism. Marking a new age in Gen-Z hip-hop.</p>'+
+      '<p>He’s moving the needle creatively by carving out a lane where faith-driven storytelling meets modern rap energy, proving that gospel-rooted lyricism can live comfortably over mainstream sonics. Jet Just Landed approaches music like a testimony and a soundtrack at the same time, layering themes of purpose, struggle, gratitude, and spiritual tension over hard-hitting drums and melodic flows. Instead of separating sacred influence from popular sound, he blends them, letting scripture-inspired lines, moral reflections, and real-life battles sit inside catchy hooks and contemporary production.</p>'},
+    {flip:3, title:'New Music', tag:'page 5', html:
+      '<p><b>Two-Part Series EP.</b><br>Blending his current journey in his faith, while also strengthening the sword of his pen, Jet brings us on a prolific joinery with a two-part story telling EP series, in which part one, “Thy Kingdom Come.”, will be released February 6th.</p>'+
+      '<p><b>Debut Mixtape.</b><br>We tried our very best to get a release date out of Jet, but he wouldn’t budge. The level of focus, intention, and enthusiasm he is bringing to his workspace for the upcoming projects set forth is enough evidence to hype his fans.</p>'+
+      '<p><b>Performance.</b><br>They’re many performances lined up for Jet Just Landed this year, starting with his TR|UMPH Black History Month tribute show, as well as his second annual lineup opportunity for Eagle Radio Music Festival.</p>'},
+    {flip:3, title:'Re-Launch to Takeoff — Blck.Rose Clothing Co.', tag:'page 6', html:
+      '<p class="m">By BRCC, a company of JSD Enterprises, LLC</p>'+
+      '<p>Jet Just Landed is stepping into his next era with a clear goal of becoming the best-dressed rapper in his lane, using style as an extension of his artistry and message. With the re-launch of BLCKROSE Clothing Company, he’s crafting a signature look that blends luxury, edge, and meaning, setting the tone for how he wants to be seen every time he walks in the room.</p>'},
+    {flip:4, title:'Triumph', tag:'page 7', html:
+      '<p>He is the creator and executive producer behind TRIUMPH, a Black History Month music performance designed to celebrate and honor the depth, legacy, and evolution of Black music. Through this production, Jet Just Landed curates moments that highlight cultural impact, live artistry, and the roots that shaped today’s sound, with hip hop taking a central role as the lane he intends to dominate. For him, it’s bigger than a show — it’s a platform for legacy, elevation, and representation.</p>'},
+    {flip:4, title:'Edition X. Mixtape One. OTW.', tag:'page 8', html:
+      '<p class="q">“Edition X. Mixtape One. OTW.” — Jet Just Landed</p>'},
+    stubSection(6,'Back Cover','outside back cover')
+  ]},
+
+  oct2026: { sub:'Transcript · Noah Nelson · October 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · October 2026 · The Gentlemen’s Issue</p>'+
+      '<p><b>Noah Nelson</b><br>Athlete. Black Fraternity Member. College Student. The renaissance man takes a new direction.</p>'+
+      '<p class="m">The man behind the model.<br>New ventures and bold introductions.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Creative Director</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content Director</dt><dd>Tyshaun Cunningham</dd>'+
+      '<dt>Assist. Content Director</dt><dd>Camiron Smith</dd></dl>'},
+    {flip:2, title:'Table of Contents', tag:'page 3', html:
+      '<dl><dt>2 · Credits.</dt><dd>Meet our Team.</dd>'+
+      '<dt>4 · The Come Up.</dt><dd>Noah dives into his upbringing, monumental figures in life, and much more.</dd>'+
+      '<dt>5 · Modeling.</dt><dd>His aspirations for the modeling world, and where he’s got his target set for.</dd>'+
+      '<dt>6 · Brotherhood.</dt><dd>Giving readers a closer look into the Kappa Alpha Psi Fraternity world.</dd>'+
+      '<dt>7 · Reflect.</dt><dd>Being a young black man, embodying Black excellence to the fullest.</dd>'+
+      '<dt>8 · Full-Page.</dt><dd></dd></dl>'},
+    {flip:2, title:'The Come Up.', tag:'page 4', html:
+      '<p class="q">“I was born in Jacksonville Florida, but I was raised in Pittsburgh and Tampa Florida. But I would say my upbringing in Pittsburgh definitely shaped me. When I was younger I lacked a big thing that I have now, confidence. I would get bullied for my dark skin and crooked teeth I had at the time, and that really deflated my confidence. But one day I read a book called Chocolate Me. This book taught me to love my dark skin and myself in general, I live by that book to this day.”</p>'+
+      '<p class="q">“I would have to say the biggest influence in my life would be my Pops. Everything he does, the way he moves, handles situations, the knowledge and wisdom he gives me has really changed the way I viewed my life and my future.”</p>'},
+    {flip:3, title:'Modeling.', tag:'page 5', html:
+      '<p class="q">“When I was senior in high school people would tell me that I should get into modeling but I never necessarily took it serious. But when I got to college I would do fit pic photoshoots with my friends and I realized modeling is something I might be able to pursue.”</p>'+
+      '<p class="q">“My personal styles would be a healthy blend of professional, sophisticated and streetwear. I want my image to represent what true confidence is. A lot of people can say they have confidence, but when they see my look I shouldn’t have to say anything and they can still see the confidence.”</p>'},
+    {flip:3, title:'Brotherhood.', tag:'page 6', html:
+      '<p class="q">“We truly do service for our community and that we don’t just stroll to show off or be pretty boys but to express ourselves as Black men.”</p>'+
+      '<p class="q">“Being a member of Kappa Alpha Psi Fraternity Incorporated has taught me the true meaning of brotherhood. Finding that brotherhood is a big reason as to why I joined. Before I crossed, I was able to see from the outside, and what I saw was smooth, well put together Black men who were extremely close and wanted to succeed just as much as I did and this definitely drew me towards them. Being apart of this fraternity means achieving in everything I do whether it’s work, school, or even fitness. Go 110% in everything you do in this life.”</p>'},
+    {flip:4, title:'Reflect.', tag:'page 7', html:
+      '<p class="q">“Being surrounded Black men who want to be educated, successful, and make connections just as much as I do has only bettered me and made me more confident as a man.”</p>'+
+      '<p class="q">“If younger me saw myself featured on Clippy Magazine, little me wouldn’t believe that would be him in the future. He’d say “There’s no way that’s me.” But the message I want to leave is that you were put on this earth for a reason so be confident in everything you do and doors will open.”</p>'},
+    {flip:4, title:'Full-Page', tag:'page 8', html:
+      '<p class="m">Full-page portrait closes out the inside pages. The outside back cover carries its own “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  may2025: { sub:'Transcript · Nadège Aika Lamarre · May 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · May 2025 · The Groundbreakers Issue</p>'+
+      '<p><b>Nadège Aika Lamarre</b><br>A Woman Who Builds &amp; Sets The Standard</p>'+
+      '<p class="m">Founder. Unifier. Renaissance Woman.</p>'},
+    {flip:1, title:'Credits & Our Writers', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Photography Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p class="q">“This month’s issue features an inspiring cover story interview with Nadege Lamarre, founder of Together We Unite. In this exclusive conversation, we dive into the heart of her foundation — what it stands for, what it’s accomplished so far, and the vision she holds for its future. From grassroots efforts to long-term goals, Nadege shares the passion and purpose driving her mission to uplift and unify her community. Readers will gain insight into the mindset that fuels her work, her dedication to progress, and the powerful impact of staying grounded while aiming high.” — Jeffrey Daniels</p>'},
+    {flip:2, title:'Heart 4 Change', tag:'page 3', html:
+      '<p class="q">“Together We Unite is more than a name—it’s a guiding principle. Our central mission is to foster unity, amplify youth voices, and create lasting resources for communities that are too often overlooked.”</p>'+
+      '<p>Nadege Lamarre enters the spotlight this month not just as our cover star, but as a force for real change. Passionate about the communities she calls home, Nadege is on a mission to uplift and inspire — not just through words, but through action. Her foundation, Together We Unite, reflects her belief that true progress comes from changing both hearts and habits, especially in younger generations.</p>'},
+    {flip:2, title:'And Then It Hit Me', tag:'page 4', html:
+      '<p class="q">“We are building a unified support system for youth in neglected, predominantly Black communities. My foundation also focuses on uplifting youth impacted by incarceration within their households.”</p>'+
+      '<p><b>What are some tangible actions or milestones your organization has already accomplished since its launch?</b><br>“Our first goal was making our social media page, in any business promotion is key so being able to develop our page and give a first glimpse of who we are and our mission was a great first step.”</p>'+
+      '<p><b>How has the community responded to your work so far? Are there specific partnerships or local initiatives you’ve helped bring together?</b><br>“So as far as community we’ve reached a positive outreach we are planning to collaborate with other organizations around the country, it definitely a work in progress!”</p>'},
+    {flip:3, title:'Founder & CEO: Nadege Lamarre', tag:'page 5', html:
+      '<p class="m">Interview by Jeffrey Daniels<br>Photography by Jada Rose</p>'},
+    {flip:3, title:'Leadership & Strategy', tag:'page 6', html:
+      '<p class="q">“As a founder, I balance grassroots passion with administrative duties by staying rooted in my mission while building strong systems. I delegate tasks, stay organized, and ensure the heart of the work—serving the community—always guides every decision.”</p>'+
+      '<p class="q">“I stay motivated by reminding myself why I started. Even when things feel slow or hard, I focus on the bigger picture and the impact I want to make. I also take small breaks, celebrate little wins, and lean on my support system when I need encouragement. Progress may be slow, but every step still moves me forward.”</p>'+
+      '<p class="q">“We are committed to making a change, regardless of power or authority. Many people may oppose what we’re doing simply because of who it’s for or who’s involved—but I embrace that. My goal is to change the narrative.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  jul2025b: { sub:'Transcript · Isa Rodriguez · July 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · July 2025 · The Sweet Power Issue</p>'+
+      '<p><b>Isa Rodriguez</b><br>Vegan Baking Connoisseur</p>'+
+      '<p class="m">Paving the way for healthy baked sweets.<br>Vegan queen dives into her cultural influence as a baker.</p>'},
+    {flip:1, title:'Our Writers', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Photography Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p><b>Jeffrey Daniels</b><br>“For our Sweet Power Issue, CLIPPY Magazine sits down with rising culinary star Isa Rodriguez for a flavorful July cover story that’s as bold as her dishes. Isa opens up about the cultural roots that shaped her cooking style—from the spices of her childhood kitchen to the soulful traditions passed down through generations. We explore how her heritage became the backbone of her creativity, and how she’s reimagining comfort food with a fresh, health-conscious twist.”</p>'},
+    {flip:2, title:'Wellness Served Sweet.', tag:'page 3', html:
+      '<p class="m">Isa Rodriguez, photographed at the table with her tulip-wrapped pastries.</p>'},
+    {flip:2, title:'Bakery Q&A', tag:'page 4', html:
+      '<p><b>Your bakery is known for being focused on healthy alternatives—what inspired you to take that route instead of traditional baking?</b><br>“Living with IBS and multiple dietary restrictions has made it hard to enjoy the foods I love, until my aunt, Nordy, introduced me to new recipes and ingredients that not only worked with my stomach but actually helped me feel better. Coming from a Hispanic household where food is a big part of life, it was frustrating to constantly miss out. But with Nordy’s desserts and recipes, food became enjoyable again.”</p>'+
+      '<p><b>Was there a moment in your personal health journey that made you rethink the way we traditionally view sweets and desserts?</b><br>“During my first year of college, I began to realize how much not eating the right diet for my body was affecting me. I had stomach aches almost every day, and some were so severe that I ended up in the emergency room. It wasn’t that I was eating anything particularly unhealthy, it just wasn’t right for me. That summer, I decided to really tune into my body... As I became more intentional about everything I was consuming, I noticed a frustrating pattern: there was no ‘sweet treat’ I could safely enjoy.”</p>'+
+      '<p><b>How has your cultural background influenced the types of recipes you develop and the flavors you love to highlight in your baking?</b><br>“I love being Cuban, and growing up in a Cuban household has deeply influenced the goals I set for many of my desserts. Cuban sweets are known for being rich and indulgent — flan, tres leches, and anything made with condensed milk, which are often full of sugar and dairy. This cultural background directly inspires Nordaline’s. I want customers to experience that same level of sweetness and satisfaction in my treats, while also making sure the texture is just right, moist, never dry.”</p>'},
+    {flip:3, title:"Nordaline's Founder & CEO: Isa Rodriquez", tag:'page 5', html:
+      '<p class="q">“What sets Nordalines apart is the path we take to get there: using natural sugars and dairy-free ingredients. It’s about honoring those traditional flavors and textures, but in a way that’s inclusive, accessible, and nourishing.”</p>'+
+      '<p class="m">Photography by Tyshaun Cunningham</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  apr2025: { sub:'Transcript · Zavian McLean · April 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · April 2025 · The Rising Athlete Issue</p>'+
+      '<p><b>Zavian McLean</b><br>Not just a baller. An amplified voice on and off the court.</p>'+
+      '<p class="q">“Jealousy stops you from getting what’s for you.”</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey Daniels</dd>'+
+      '<dt>Content/Creative Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p class="q">“In this special interview, Clippy Magazine founder Jeffrey Daniels sits down with creative force Zavian for a real, unfiltered conversation on growth — not just as artists, but as men. Together, they explore what it means to perfect your craft, stay disciplined in your lane, and embrace the hustle mentality that drives greatness. From sports to music to mindset, this dialogue dives deep into purpose, pressure, and the process of becoming. This is more than an interview — it’s a moment.” — Jeffrey Daniels</p>'},
+    {flip:2, title:'Larger Than Hoops', tag:'page 3', html:
+      '<p>A relentless creative, athlete, and visionary, Zavian represents the new wave of multi-talented young Black men who refuse to be boxed in. Whether he’s on the field or behind the mic, Zavian brings intensity, discipline, and authenticity to everything he does. His story isn’t just about talent — it’s about the mindset that fuels it, the pain that shaped it, and the purpose that keeps him moving forward.</p>'+
+      '<p>What sets Zavian apart isn’t just his skill, but his commitment to the craft. He doesn’t chase trends — he sharpens his tools, pushes his limits, and treats every day like it’s a step toward something greater.</p>'+
+      '<p class="q">“You have to stay positive and not allow negative emotions and energy to change your outlook on everything. If you were willing to put in the work then, then there should be even more incentive to put in the work now. Saying this to myself is how I stay positive.”</p>'},
+    {flip:2, title:'Clippy Collage', tag:'page 4', html:
+      '<p class="m">A full-page photo collage of Zavian on and off the court, framed by the Clippy Magazine wordmark.</p>'},
+    {flip:3, title:'Rising Athlete.', tag:'page 5', html:
+      '<p><b>What was the exact moment or experience that made you fall in love with basketball?</b><br>“I think I was like 10 years old, I played in my first rec league after just watching and wanted to play for so long — I was all over the place frfr, but that’s when I started &amp; from day one, I had high aspirations for the game. Maybe unrealistic at that time, but it was then when I knew that I wanted to do something with the game, and the experience in the journey, the love came and grew quick.”</p>'+
+      '<p><b>A lot of people talk about “work ethic” — what does that really mean to you on a mental and emotional level?</b><br>“For me, work ethic is so much more than just two words nor does it mean anything simply for yourself. Your work ethic can’t be motivated by others and external entities; however, part of your work ethic must be inspired by someone or something close to you but then made consistent by you. You must marry work ethic if you want to be great at something and always respect the work over any outcome.”</p>'+
+      '<p><b>You’re not just an athlete — you’re also a podcast host. How do those two worlds collide or complement each other?</b><br>“The pod is honestly such a space where I can break off and just vent and rant not only about things going on in my life, but also about the topics that I’m passionate about. Go tune in to Truey Talks, on Spotify and Apple Podcasts.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  mar2025: { sub:'Transcript · Tyshaun Cunningham · March 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · March 2025 · The Bigger Picture Issue</p>'+
+      '<p><b>Tyshaun Cunningham</b><br>Took By Ty — The Man Behind the Lens</p>'+
+      '<p class="m">Turning Dreams Into Timeless Frames.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Creative Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p class="q">“Writer and creative voice Jeffrey Daniels sits down with photographer Tyshaun for a real conversation about chasing dreams, staying consistent, and capturing life through the lens. From late-night edits to breakthrough moments, they dive into the mindset behind the grind, the beauty in freezing time, and what it truly takes to build a lasting brand in today’s world.” — Jeffrey Daniels</p>'},
+    {flip:2, title:'Beyond the Lens', tag:'page 3', html:
+      '<p>Tyshaun is the definition of ambition in motion. With a relentless drive and a camera in hand, he’s turned his passion for photography into a purpose that fuels him daily. Every shoot, every edit, and every moment he captures is a reflection of the hard work he pours into his craft. He’s not just building a brand — he’s building a legacy, one frame at a time. Focused, disciplined, and hungry for growth, Tyshaun is on a mission to turn vision into reality and inspire others to do the same.</p>'+
+      '<p class="q">“You can’t compare yourself to the next man.”</p>'},
+    {flip:2, title:'Portrait', tag:'page 4', html:
+      '<p class="m">A full-page portrait of Tyshaun, camera in hand, closes out the feature’s opening spread.</p>'},
+    {flip:3, title:'Q&A', tag:'page 5', html:
+      '<p><b>What first sparked your love for photography?</b><br>“I just enjoy capturing the moment. I barely have any photos from my childhood so now picking up a camera and not only capturing moments of my life but also being that for others is why I do it.”</p>'+
+      '<p><b>Do you remember the first photo you took that made you say, “This is what I want to do”?</b><br>“When I was in Vegas I took a picture of the tower they have and I played with some edits and I really enjoyed it. From there I made that investment back into myself and my hobby.”</p>'+
+      '<p><b>How has your understanding of photography changed since you first picked up a camera?</b><br>“How much actually goes into figuring out your camera, and the attention to detail you must have because photography is also an art.”</p>'+
+      '<p><b>What goes through your mind when you’re behind the lens capturing a moment?</b><br>“When I’m behind the lens, I just get super focused on the details. I think about the lighting, the composition, and how I want to tell a story through that shot.”</p>'+
+      '<p><b>Do you have a specific style or theme you try to express through your photos?</b><br>“I like my pictures to have a warm cinematic look.”</p>'+
+      '<p><b>How do you stay inspired creatively when things get tough or repetitive?</b><br>“I have a lot of passion for photography so that alone keeps me motivated and seeing other creators just motivates me to improve my work.”</p>'+
+      '<p class="q">“Just make the jump and invest in yourself, it’s all about trial and error just learn as you go”.</p>'+
+      '<p><b>Where do you see your photography brand in the next 5 years?</b><br>“I see myself finding my niche. And capitalizing off of that. I really love portrait and studio photography so I hope to be successful in that area.”</p>'+
+      '<p><b>What’s one goal you’ve accomplished that you’re really proud of — and one you’re still chasing?</b><br>“I’m proud to say that I’ve started to shoot at events, I’m still chasing becoming a bigger creator but it will come with time.”</p>'+
+      '<p><b>Are there any dream collaborations or locations you’d love to shoot at?</b><br>“I would love to work with any celebrities on a lifestyle shoot.”</p>'+
+      '<p><b>What do you hope people feel or take away when they see your work?</b><br>“I hope people feel a connection or an emotion when they see my work. Whether it’s joy or nostalgia, I want them to experience something that resonates with them. It’s all about sharing a moment.”</p>'+
+      '<p><b>What advice would you give to someone who wants to pursue photography but doesn’t know where to start?</b><br>“Just make the jump and invest into yourself. You will learn a lot during the process and YouTube will be your best friend. It’s all about trial and error just learn as you go.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  feb2025: { sub:'Transcript · Neo Lamisere · February 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · February 2025 · The Black Startup Issue</p>'+
+      '<p><b>Neo Lamisere</b><br>Speer-heading Faith to Fashion with Streetwear</p>'+
+      '<p class="m">Finding your purpose &amp; creating your art.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Managing Editor</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Creative Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p class="q">“This month’s story our founder took charge of the interview for this month, supplying a more personal writing style for all of you to read. We hope you enjoy everything we have for you!” — Message from the Clippy Magazine family</p>'},
+    {flip:2, title:'Fashion. Faith. Style.', tag:'page 3', html:
+      '<p class="m">A conversation with Neo Lamisere · Interviewed by Jeffrey Daniels · Photography by Tyshaun Cunningham</p>'},
+    {flip:2, title:'Intro', tag:'page 4', html:
+      '<p>In an era where fashion is a powerful form of self-expression, emerging designer Neo is on a mission to merge Christian values with streetwear culture, proving that faith-based fashion doesn’t have to be bland, it can be bold, stylish, and culturally relevant. With his first collection set to drop soon, Neo opens up about his journey into fashion, how faith fuels his creativity, and the impact he hopes to make in the industry.</p>'},
+    {flip:3, title:'Bigger Than Clothing.', tag:'page 5', html:
+      '<p class="q">“Don’t be scared of what others think. God loves you and that’s all that matters.”</p>'},
+    {flip:3, title:'Faith, Hustle & Style', tag:'page 6', html:
+      '<p><b>Faith as a Creative Force</b><br>Faith isn’t just a theme in Neo’s clothing, it’s the foundation of his creative process. While he initially outsourced designs, he quickly realized that to truly bring his vision to life, he had to take full control of the creative process.</p>'+
+      '<p class="q">“When I started designing my own pieces, everything changed. I could take my time, find messages within the Bible, and make adjustments that felt right”, he explains. “In just a month, I’ve grown more creatively than I did in the past. Now, I’m creating pieces that I’m truly proud of, and I know people are going to rock with them.”</p>'+
+      '<p><b>From Heartbreak to Hustle: The Birth of a Brand</b><br>Neo’s journey into fashion started at an unexpected crossroads in his life. “Going into my junior year, I had just gotten out of an unfaithful relationship. To move forward, I needed to rediscover myself — who I was and what I loved. That’s when I found fashion”, he shares. “It became a way of expressing myself. One of the first things people notice about you is what you wear, so how you present yourself matters.”</p>'+
+      '<p><b>Breaking the Stereotype: Christian Streetwear with Style</b><br>Neo’s goal is to shift the perception of Christian apparel. “When people wear my pieces, I want them to realize that Christian clothing isn’t corny. If done right, it can be fashion-forward and impactful”, he says. “You have to think outside the box. Creativity and design are what sell your product. You can have a great message, but if the clothing isn’t visually appealing, it won’t move. I pay close attention to fashion trends, take inspiration from what I love, and then add my own spin, incorporating faith in a way that feels authentic.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  jan2025: { sub:'Transcript · Jet Just Landed · January 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · January 2025 · The Takeoff Issue</p>'+
+      '<p><b>Jet Just Landed</b><br>The Revival Child of Hip-Hop — wiping out mumbles, replacing with bars.</p>'+
+      '<p class="m">Lyrical prince preparing for his reign.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content/Creative Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p class="m" style="margin-top:14px">Our Writers</p>'+
+      '<p class="q">Jasmine Daniels is a passionate storyteller and creative visionary who has played a pivotal role in crafting the narrative behind her brother, Jeffrey Daniels’ remarkable journey to gracing the cover of his own debut magazine. As a contributor to the exclusive interview featured in the magazine, Jasmine’s thoughtful questions and keen understanding of Jeffrey’s story brought his inspiring path to life. Her collaborative spirit and unique perspective added depth and authenticity to the feature, making it a standout piece. Beyond her writing, Jasmine is known for her unwavering support for her family and her talent for turning moments into meaningful stories.</p>'},
+    {flip:2, title:'That\'s a Match', tag:'page 3', html:
+      '<p class="m">By Jasmine Daniels · Photography by Rod Harris</p>'+
+      '<p>An exclusive conversation with Jet Just Landed.</p>'+
+      '<p>In an exclusive sit-down, Jasmine Daniels dives deep into a heartfelt conversation with her brother, Jeffrey Daniels, professionally known as Jet Just Landed, uncovering the passion and purpose behind his love for music. The pair reflect on his journey so far and tease exciting plans for 2025, offering glimpses of an ambitious future without revealing too much. Their shared enthusiasm is palpable, as they hint at surprises that promise to challenge expectations and redefine creative boundaries. This candid interview is a rare look at the drive and vision that fuel Jeffrey’s artistry and the sibling bond that brings this story to life.</p>'},
+    {flip:2, title:'2025 & the Game Plan', tag:'page 4', html:
+      '<p class="q"><b>Jasmine:</b> “Alright, let’s start with the obvious. 2025 is right around the corner — what’s the game plan? Musically, business-wise, college — you’ve got your hands in everything right now.”</p>'+
+      '<p class="q"><b>Jeffrey:</b> “2025 is all about leveling up, but, you know, without losing my mind in the process. Musically, I’m diving deeper into storytelling — bringing more of myself into the music. Business-wise, BLCK.ROSE is evolving, but don’t ask for specifics because I know you’ll blab before the issue hits stands.” [laughs] “And college? Second semester, baby! Entrepreneurship is giving me tools to not just think outside the box, but to redesign the box entirely.”</p>'+
+      '<p class="q"><b>Jasmine:</b> “Oh, look at you, Mr. Philosopher. Speaking of tools, when are you going to return my AirPods? Or does leveling up mean stealing from your sister now?”</p>'+
+      '<p class="q"><b>Jeffrey:</b> “First of all, you left them in my room. Finders keepers is in the sibling rulebook, page one. Second, I made you that fire playlist as compensation. Don’t act like you didn’t vibe to it.”</p>'+
+      '<p class="q"><b>Jasmine:</b> “Okay, fair, the playlist was solid. But honestly, music is kind of our thing, right? Like, we’re always sharing songs and hyping each other up. Why do you think music connects us so much?”</p>'+
+      '<p class="q"><b>Jeffrey:</b> “Because it’s in our DNA. Mom and Dad set the bar crazy high. Dad’s work ethic? Unmatched. Mom’s creativity and ability to balance everything? Legendary. I think we both took pieces of that and applied it to how we see music and life. Plus, you know, it’s just fun roasting your trash music taste.”</p>'+
+      '<p class="q"><b>Jasmine:</b> “Trash? You literally had Maxwell on your playlist last week. Don’t even start.”</p>'+
+      '<p class="q"><b>Jeffrey:</b> “It was one song! And it slapped, admit it.”</p>'},
+    {flip:3, title:'Street Photography', tag:'page 5', html:
+      '<p class="m">A black-and-white street portrait spread of Jeffrey around town.</p>'},
+    {flip:3, title:'What He Brings to the Table', tag:'page 6', html:
+      '<p class="q"><b>Jasmine:</b> “Moving on, because I refuse to debate this. Here’s a deep one — what do you think you bring to the table in hip-hop and the music industry as a whole? Why should people listen to you when there’s so much noise out there?”</p>'+
+      '<p class="q"><b>Jeffrey:</b> “That’s a big question, but here’s my answer. What I bring is authenticity. I’m not here to chase trends or gimmicks — I want to make music that feels real, music that speaks to people’s experiences. Honesty and integrity are huge for me. I’ll never compromise my values or my message for a quick come-up. At the end of the day, I’m a god-fearing artist who knows that my talent is a blessing, and I want to honor that. If people resonate with what I have to say, then I’m doing my job. If not, at least I stayed true to myself — and that’s more important than anything else.”</p>'+
+      '<p class="q"><b>Jasmine:</b> “Wow, that was actually… pretty profound. Who knew my big brother had it in him? But don’t get too cocky — I’m still smarter, cooler, and have better playlists.”</p>'+
+      '<p class="q"><b>Jeffrey:</b> “Keep dreaming. But seriously, I’ll make you a new playlist later. Maxwell included.” [laughs]</p>'+
+      '<p class="q"><b>Jasmine:</b> “You’re an idiot.”</p>'},
+    {flip:4, title:'Letter from the Founder', tag:'page 7', html:
+      '<p class="letter">Dear First-Time Readers,</p>'+
+      '<p class="letter">Welcome to the very first chapter of an exciting journey with Clippy Magazine! As the Founder and Editor-in-Chief, it’s an honor to share this creative space with you. This magazine was born out of a vision to celebrate the voices, styles, and stories that often go unheard, and together, we’ll uncover the extraordinary in the overlooked.</p>'+
+      '<p class="letter">But this is just the beginning. In the coming months, I’ll be expanding our platform, bringing you collaborations with new and independent music artists, showcasing innovative fashion designers, and exploring the intersections of culture, art, and creativity like never before. Each issue will be a celebration of ambition, authenticity, and the people shaping our world in ways big and small.</p>'+
+      '<p class="letter">This magazine isn’t just about telling stories—it’s about building a community. I invite you to walk this path with me, to connect, to engage, and to grow with this publication. Together, we’ll redefine what it means to amplify creativity and support the trailblazers of tomorrow.</p>'+
+      '<p class="letter">Thank you for being here at the start of something special. I can’t wait to share what’s next.</p>'+
+      '<p class="letter sign">With excitement and gratitude,<br><b>Jet Just Landed</b><br><span class="m">Founder &amp; Editor-in-Chief</span></p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  aug2025: { sub:'Transcript · Ryan Heron · August 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · August 2025 · The Ground Up Issue</p>'+
+      '<p><b>Ryan Heron</b><br>Explains the game beyond the field.</p>'+
+      '<p class="m">Where passion meets purpose.<br>Chasing dreams, finding peace.</p>'},
+    {flip:1, title:'Credits & Our Writers', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Senior Editor</dt><dd>Jeffrey Daniels</dd>'+
+      '<dt>Photography Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p class="q">“Before stepping onto the pitch, Ryan Heron carries with him more than just the weight of the game — he carries the lessons of his upbringing, the fuel of his ambition, and the quiet strength of his beliefs. In this exclusive Clippy Magazine cover story, we dive beyond the goals and victories to uncover what truly drives Ryan.” — Jet Just Landed, Editor-in-Chief</p>'},
+    {flip:2, title:'Table of Contents', tag:'page 3', html:
+      '<dl><dt>1 · Precursor.</dt><dd>Get a peak at our convo w/ the FGCU soccer star.</dd>'+
+      '<dt>2 · Full Shot I.</dt><dd>View an exclusive capture of Ryan shot by photographer Tyshaun Cunningham.</dd>'+
+      '<dt>3 · Faith &amp; Drive of Ryan.</dt><dd>Read the deep dive interview of the month.</dd>'+
+      '<dt>4 · Quotables.</dt><dd>Comments defining Heron’s hustle, drive, and discipline.</dd>'+
+      '<dt>5 · Full Shot II.</dt><dd>Experience a look at the Editor’s Choice 2nd cover for Ryan Heron’s ‘Ground Up’ issue.</dd>'+
+      '<dt>6 · Trademark Page.</dt><dd></dd></dl>'},
+    {flip:2, title:'Him. Discipline. Patience.', tag:'page 4', html:
+      '<p class="m">From the roots of his childhood to the mindset that shapes his play, from finding solace in soccer to balancing faith, family, and college life, Ryan opens up about the deeper layers behind his passion. Readers can expect a rare glimpse into not just the athlete, but the man, whose journey reveals that soccer is more than a sport — it’s a reflection of resilience, balance, and purpose.</p>'},
+    {flip:3, title:'Full Shot I', tag:'page 5', html:
+      '<p class="m">Exclusive portrait of Ryan, ball balanced overhead, shot by Tyshaun Cunningham.</p>'},
+    {flip:3, title:'The Interview', tag:'page 6', html:
+      '<p><b>Let’s start at the beginning.</b><br>“I am from Orlando. Growing up, I was always playing outside any sport I could and always wanted to be the best. So naturally as a person I am pretty competitive but once I get on the field I’m even more competitive.”</p>'+
+      '<p><b>Soccer over everything.</b><br>“My dad is the one that got me into soccer. He played growing up so I wanted to be just like him growing up. But around middle school I realized this is something I want to do and take serious.”</p>'+
+      '<p><b>Beyond the game itself.</b><br>“I would say soccer is definitely a form of therapy for me. But it is definitely a lot about the entertainment and adrenaline I get from it.”</p>'+
+      '<p><b>Drive and ambition.</b><br>“My work ethic has always come from within, always pushing myself to be the best that I can. Also a lot of my environment influenced me always trying to be better than my friends and competition.”</p>'+
+      '<p><b>Mental vs. physical.</b><br>“Mental resilience is everything in sports not just soccer, it’s the most important step of being the best at what you do. I don’t think my mindset evolved as quickly as my athletic abilities when I was younger — even though I was very good at soccer I just kind of saw it as something for fun.”</p>'+
+      '<p><b>Faith &amp; grounding.</b><br>“I’m a Christian and it is a big part of guiding me through life and sports to help me keep pushing. It shows up day-to-day in soccer by praying before every time I play and even sometimes during.”</p>'+
+      '<p><b>Identity through soccer.</b><br>“I definitely keep my personal life separate from athletics, but with it taking so much of my time and so many of my friends playing it is slightly a part of my identity.”</p>'+
+      '<p><b>Looking forward.</b><br>“For now I am focused on becoming the best player and person I can be and hopefully that will lead to me playing professionally and if not the lessons I learned will set me up for other success in the future.”</p>'+
+      '<p><b>Legacy question.</b><br>“I hope they say it brought out the winning mentality and discipline it takes to be successful. And as a human being, I hope they say it brought out someone they can call a brother, and someone that will give his all for someone else.”</p>'},
+    {flip:4, title:'Quotables', tag:'page 7', html:
+      '<p class="q">“At times I do definitely feel the pressure to make my loved ones proud but I am grateful to make it to a level to even feel that pressure. How I deal with it is just remembering why I started and always focus on having fun while trying to get better.”</p>'+
+      '<p class="q">“I am pretty competitive… but once I get on the field, I’m even more competitive.”</p>'},
+    {flip:4, title:'Full Shot II', tag:'page 8', html:
+      '<p class="m">A second exclusive portrait — the Editor’s Choice cover for the Ground Up issue.</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark over a blurred shot of Ryan and the ball.</p>'}
+  ]}
+};
+function stubSection(flip, title, tag){
+  return {flip, title, tag, html:'<p class="m">Transcript text for this page has not been supplied yet — open the page to view it.</p>'};
+}
+const TRANSCRIPT_STUBS = {
+  sep2026: { sub:'Transcript · Camiron Smith · September 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · September 2026 · Outside the Lens Issue</p>'+
+      '<p><b>Camiron Smith</b><br>Creative leader and lens assassin tells his story.</p>'+
+      '<p class="m">Who is Cam off camera. Black fraternity life. Inspirations. Culture.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey ‘Jet Just Landed’ Daniels</dd>'+
+      '<dt>Content/Photography Director</dt><dd>Tyshaun ‘TookByTy’ Cunningham</dd>'+
+      '<dt>Creative/Photography Asst. Director</dt><dd>Camiron ‘ThroughCamsLens’ Smith</dd></dl>'},
+    {flip:1, title:'Table of Contents', tag:'page 3', html:
+      '<dl><dt>3 · Credits.</dt><dd>Introduce our team of old and new staff, expanding the creative environment.</dd>'+
+      '<dt>4 · Who Is Cam?</dt><dd>Putting Camiron Smith in the lens, embarking on finding out who he is in front of the camera.</dd>'+
+      '<dt>5 · Brotherhood.</dt><dd>How black fraternity life on campus and relationships influence his impact on culture.</dd>'+
+      '<dt>6 · Growth – Next Steps.</dt><dd></dd>'+
+      '<dt>7 · Full Page.</dt><dd>An exclusive editorial shot, taken by Jeffrey S. Daniels on Apple’s iPhone.</dd></dl>'},
+    {flip:2, title:'Who Is Cam?', tag:'page 4', html:
+      '<p class="q">“Whether I’m taking a personality trait, a skill, a lesson they taught me, anything, I am made up of thousands of different people. I am but a mixture of all of those who have had a significant imprint in my life.”</p>'+
+      '<p>Cam describes himself as a multitude of different personalities. In short, he’s a man of many elements, being able to connect with anyone. Capturing others with a camera is more than looking through the lens. It is a skill of seeing who someone is internally, furthermore connecting that with a camera.</p>'},
+    {flip:2, title:'Brotherhood.', tag:'page 5', html:
+      '<p class="q">“Being a member of Alpha Phi Alpha Fraternity Incorporated has taught me that relationships and networking are way more significant than I could have ever imagined.”</p>'+
+      '<p class="q">“It’s not about what you know but rather who you know and that goes a long way in any field. Creatively being in the fraternity has surrounded me with brothers who are in the film industry, graphic designers, and photographers.”</p>'},
+    {flip:3, title:'Growth + Next Steps', tag:'page 6', html:
+      '<p class="q">“I would say the hardest periods of my journey so far in this creative passion have been burnout. I’ll shoot for 3 months straight on end and enjoy every second of it but then I’ll just randomly stop and not pick my camera up for months.”</p>'+
+      '<p class="q">“The growth I’m most proud of is getting out of my comfort zone and being able to network with other creative artists whether that is online or in person.”</p>'+
+      '<p class="q">“I would love to one day travel the U.S. for sports photography and videography while also doing YouTube showcasing whatever I’d like.”</p>'+
+      '<p class="q">“I hope they understand that I do this for the love of the game. I want my name to bring smiles to others and my photography to represent a piece of who I am and what I loved to capture.”</p>'},
+    {flip:3, title:'Full Page', tag:'page 7', html:
+      '<p class="m">An exclusive editorial shot of Cam, taken by Jeffrey S. Daniels on Apple’s iPhone.</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">By Jeffrey S. Daniels. The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  mar2026: { sub:'Transcript · Gaby Cumins · March 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · March 2026 · The Mental Health Issue</p>'+
+      '<p><b>Gaby Cumins</b><br>Curing the mind and body one page at a time. The manifestation queen herself.</p>'+
+      '<p class="m">Mind over muscle.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey ‘Jet Just Landed’ Daniels</dd>'+
+      '<dt>Content/Photography Director</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p>This March, Clippy Magazine taps into the mind behind the movement. Gaby Cumins isn’t just creating journals — she’s building a lifestyle centered around self-awareness, discipline, and mental strength. As the founder of Mental &gt; Muscle, her mission goes deeper than aesthetics or surface-level motivation. It’s about rewiring how people think, reflect, and grow.</p>'+
+      '<p>In this exclusive cover story, Gaby breaks down the real reason most people feel stuck — and how intentional journaling can unlock clarity, confidence, and control. This issue isn’t just a read — it’s a reset.</p>'},
+    {flip:2, title:'Table of Contents', tag:'page 3', html:
+      '<dl><dt>4 · Resilience.</dt><dd></dd>'+
+      '<dt>5 · Full Page.</dt><dd></dd>'+
+      '<dt>6 · Routine.</dt><dd></dd>'+
+      '<dt>7 · Looking Ahead.</dt><dd></dd>'+
+      '<dt>8 · The Journal.</dt><dd></dd>'+
+      '<dt>9 · Brand Page.</dt><dd></dd></dl>'},
+    {flip:2, title:'Resilience.', tag:'page 4', html:
+      '<p class="q">“One big lesson is that you have to trust yourself even when things feel uncertain. Building something from scratch comes with a lot of trial and error and facing some doubt. Another lesson I learned is to practice what I preach; I needed to practice healthier mental habits and grow myself before trying to help others do the same.”</p>'+
+      '<p class="q">“This mentality taught me to stay disciplined and consistent with this brand even on the hardest days, by reminding myself why I started in the first place.”</p>'+
+      '<p class="q">“I hope people start becoming more aware of their thoughts and patterns. A lot of negative mindsets happen unintentionally with our brain on autopilot.”</p>'},
+    {flip:3, title:'Full Page', tag:'page 5', html:
+      '<p class="m">Gaby, face hidden behind a Mental &gt; Muscle journal, surrounded by scattered brand cards.</p>'},
+    {flip:3, title:'Routine.', tag:'page 6', html:
+      '<p><b>What was the moment or experience that inspired you to create Mental &gt; Muscle, and why did journaling become the foundation of your brand?</b><br>“I’ve always loved working out, but over time, I realized the physical training wasn’t even the hardest part; it was the whole mental side. Our generation grew up with social media, subconsciously comparing ourselves to an unrealistic beauty standard. Journaling was something that helped me organize my thoughts and check in with myself, so I started thinking about how powerful it could be if people approached fitness and body image with a healthier mindset.”</p>'+
+      '<p><b>The name “Mental &gt; Muscle” is powerful. What does that phrase mean to you personally?</b><br>“To me, it means that your mindset will always matter more than how you look physically. Our slogan is ‘Strength Starts in the Mind’, because it really does! I remember two years ago, I kept hitting all my physical goals, and still never felt like it was enough. Then I realized that my body wasn’t the problem; it was my mindset.”</p>'},
+    {flip:4, title:'Looking Ahead.', tag:'page 7', html:
+      '<p class="q">“Long-term, I’d love for Mental &gt; Muscle to become more than just a journal. I see it growing into a community and a brand that encourages healthier mindsets around fitness and body image in general. The goal is to remind people that building a strong mind is just as important as building a strong body.”</p>'},
+    {flip:4, title:'The Journal.', tag:'page 8', html:
+      '<p class="m">BY JEFFREY S. DANIELS · PHOTOGRAPHY BY TYSHAUN CUNNINGHAM</p>'+
+      '<p class="q">“Originally, I thought about women in the online fitness space who use social media, because this is where my passion started. But honestly, it’s for anyone working on becoming a better version of themselves. Athletes, students, entrepreneurs, or anyone who wants to focus on the mental aspect of fitness that isn’t really talked about.”</p>'+
+      '<p class="q">“Some of the prompts focus on things people don’t usually talk about in fitness, like body image, toxic mindsets, or negative beliefs, and where that comes from. There are also motivational facts/quotes, a goal-setting exercise with goal check-ins and rewards, coloring pages to ‘reset’, a fitness bingo, etc., to make it fun for people to connect their mental growth with their physical goals.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  apr2026: { sub:'Transcript · Paige Fernandez · April 2026', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · April 2026 · The Trailblazer Issue</p>'+
+      '<p><b>Paige Fernandez</b><br>The entrepreneur connoisseur herself tells her story.</p>'+
+      '<p class="m">The voice of CEO Club. On and off campus lifestyle.</p>'},
+    {flip:1, title:'Credits', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief</dt><dd>Jeffrey “Jet Just Landed” Daniels</dd>'+
+      '<dt>Content Director/Photographer</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p>This April, Clippy Magazine shines a spotlight on Paige Fernandez, president of FGCU’s CEO Club, whose entrepreneurial drive is as inspiring as it is authentic. In an exclusive interview, she opens up about the pivotal moments that shaped her journey — from early ambitions to leading one of campus’s most dynamic business organizations.</p>'},
+    {flip:1, title:'Mrs. Trendsetter', tag:'page 3', html:
+      '<p class="q">“Gender doesn’t determine leadership capability — desire and commitment do.”</p>'+
+      '<p>Paige’s leadership stands out in the way she champions women to carve their own paths in entrepreneurship rather than conforming to traditional molds. She actively encourages aspiring founders to trust their instincts, embrace originality, and define success on their own terms.</p>'},
+    {flip:2, title:'Her Roots.', tag:'page 4', html:
+      '<p class="q">“Entrepreneurship was never a foreign concept to me — it was simply the world I grew up in. My father has been an entrepreneur my entire life. Within five years, he scaled from one law firm to five. My mother found her path a little later in life, but has built something truly beautiful — she runs a fire and belly dance performance business in the Florida Keys.”</p>'+
+      '<p class="q">“What’s fascinating is how different their journeys are, yet both are deeply successful on their own terms. My dad is a scale-driven visionary; my mom has intentionally built a life and business that centers her wellness, her passions, and her freedom.”</p>'+
+      '<p class="q">“The moment I knew this path was for me was watching how free they both were. I’m somewhere in the middle of their two philosophies, and I think that’s exactly where I’m meant to be.”</p>'},
+    {flip:2, title:'CEO', tag:'page 5', html:
+      '<p>“My journey to the CEO Club began with a hard truth I had to face at twenty. I realized I’d wasted two years of my education by not taking full advantage of every opportunity in front of me. I switched my major to Integrated Studies and deliberately constructed a course load spanning legal studies, entrepreneurship, business administration, psychology, and wellness. I wanted flexibility, not constraints.”</p>'+
+      '<p>“That intentional rebuild led me to take a startup lab class where I launched Lowkief — my flagship venture in cannabis wellness. Through a pitch competition hosted by the Collegiate Entrepreneurs’ Organization in Tampa, I connected with Dylan Rosenthal, who was instrumental in my leadership journey. I was eventually asked to take on the CEO Club president role, and I said yes.”</p>'},
+    {flip:3, title:'Faith & Foundation', tag:'page 6', html:
+      '<p class="q">“For me, success isn’t just about building something; it’s about fulfilling the purpose I believe God has laid out for me. That’s what grounds me when things get overwhelming.”</p>'},
+    {flip:3, title:'FGCU & The Hard Truth', tag:'page 7', html:
+      '<p>“FGCU has taught me that success is achievable, but it requires relentless time and effort. I had incredible support in my leadership roles — from student government to the Runway Program — and the faculty in the entrepreneurship building became my mentors.”</p>'+
+      '<p><b>But here’s the hard truth — leadership isn’t for everyone, and that’s okay.</b></p>'+
+      '<p>“I’m most passionate about revenue generation and time management. Money is real. It validates your ideas and proves that your business is actually viable. But here’s the reality: I’m stretched thin between school, work life, and the CEO Club. So I’m being strategic about what I commit to right now. That’s not giving up — that’s being realistic about capacity, which is ironically one of the biggest lessons I teach.”</p>'},
+    {flip:4, title:'Legacy.', tag:'page 8', html:
+      '<p class="q">“I don’t believe in leaving behind monuments or accolades. My legacy is the people and what I’ve done for them. That’s it. That’s everything. What I hope to leave behind is an atmosphere — one where student entrepreneurs feel safe to be vulnerable, to grow, and to genuinely connect with one another.”</p>'+
+      '<p class="q">“My hope is that long after I leave, the CEO Club continues to facilitate that. Not just career growth or business success — though those matter — but personal growth, mental growth, and genuine human connection. That’s the only legacy worth leaving.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]},
+
+  nov2025: { sub:'Transcript · Nakai Antoine · November 2025', sections:[
+    {flip:0, title:'Cover', tag:'click to view', html:
+      '<p class="m">Clippy Magazine · November 2025 · The Footyboys Issue</p>'+
+      '<p><b>Nakai Antoine</b><br>An NYC native, aiming for his goals on and off the field.</p>'+
+      '<p class="m">Kai’s New York heritage. Birth of the Footyboys.</p>'},
+    {flip:1, title:'Masthead', tag:'page 2', html:
+      '<dl><dt>Editor-in-Chief / Managing Editor</dt><dd>Jeffrey ‘Jet Just Landed’ Daniels</dd>'+
+      '<dt>Content/Photography Director(s)</dt><dd>Tyshaun Cunningham</dd></dl>'+
+      '<p>In this month’s Clippy Magazine, we sit down with Nakai — a driven creative whose story bridges the grit of New York streets with the discipline of sport and sound. From early days chasing soccer dreams across the city to discovering the rhythm that defines his music, Nakai embodies a relentless pursuit of purpose.</p>'},
+    {flip:2, title:'Bigger Than Me.', tag:'page 3', html:
+      '<p class="q">“Your dreams are flashes of the outcome of your potential. Your confidence is the true outfit you put on each and everyday. Be sure to wear it with all your pride and respect.”</p>'+
+      '<p>Beyond his personal grind, Nakai helped form Footyboys — a creative collective born from brotherhood, rhythm, and the beautiful game. Blending high-quality, hip-hop-infused visuals with the heartbeat of soccer culture, the group channels the same energy found on the pitch into every beat and frame. Their work mirrors Nakai’s duality: the athlete’s precision meeting the artist’s vision.</p>'},
+    {flip:2, title:'Q&A Spread', tag:'page 4', html:
+      '<p><b>Who in your life has been the most influential in keeping you grounded through your athletic rise?</b><br>“Without a doubt I would have to say it’s my friends and my cousins. No matter how great I think I am, they know all my triggers and find a way to pull me back in and show me humility and most times it’s exactly what I need.”</p>'+
+      '<p><b>You’re not just representing your school; you’re representing your city, your story. How do you carry that legacy every time you step on the field?</b><br>“I carry this legacy with the strength my core family has instilled in me. No matter the circumstance, every game I’ve played has a family member of mine in attendance — whether it’s virtually or physically there is always someone who’s felt in my heart back home. I perceive this and know it’s my role to put on a show every time.”</p>'},
+    {flip:3, title:'An NYC Upbringing', tag:'page 5', html:
+      '<p class="q">“Growing up in New York wasn’t so much about having the greatest city in the world in my backyard, or the big buildings. It was more so about being raised by such a large and truly caring community where I always had my family of course, but family, friends and distant relatives that would come into the city excited to come to the house and meet Ricky and Nats soccer stars… and go out to the hottest Haitian spot in the city. This gave me a certain confidence and hunger to perform both on and off the field that was healthy.”</p>'},
+    {flip:6, title:'Back Cover', tag:'outside back cover', html:
+      '<p class="m">The outside back cover carries a full-page “Clippy Magazine” wordmark.</p>'}
+  ]}
+};
+Object.assign(TRANSCRIPTS, TRANSCRIPT_STUBS);
+
+// every person featured across every issue, by issue key — rendered as a "Follow" line at the
+// end of that issue's transcript rather than hand-edited into each section's own html
+const FEATURED_LINKS = {
+  oct2026: [{name:'Noah Nelson', links:[['Instagram','https://www.instagram.com/n0aaa1/'],['LinkedIn','https://www.linkedin.com/in/noah-nelson-6a2598383/']]}],
+  sep2026: [{name:'Camiron Smith', links:[['Instagram','https://www.instagram.com/thecamarc/'],['Photography IG','https://www.instagram.com/throughcamslens_/']]}],
+  apr2026: [{name:'Paige Fernandez', links:[['Instagram','https://www.instagram.com/_paigefernandez_/'],['LinkedIn','https://www.linkedin.com/in/paigefernandez06/']]}],
+  mar2026: [{name:'Gaby Cumins', links:[['Instagram','https://www.instagram.com/mentalovermuscle'],['LinkedIn','https://www.linkedin.com/in/gabriella-cumins-b0424b298/']]}],
+  feb2026: [{name:'Niko', links:[['Instagram','https://www.instagram.com/grammyboyniko']]}],
+  jan2026: [{name:'Jet Just Landed', links:[['Instagram','https://www.instagram.com/jetjustlanded'],['LinkedIn','https://www.linkedin.com/in/jeffrey-daniels-87a62426b/'],['YouTube','https://youtube.com/@jetjustlanded'],['Spotify','https://open.spotify.com/artist/359hSCFsAw4d16MrGUARBu'],['Apple Music','https://music.apple.com/us/artist/jet-just-landed/1681101232']]}],
+  aug2026: [{name:'Jet Just Landed', links:[['Instagram','https://www.instagram.com/jetjustlanded'],['LinkedIn','https://www.linkedin.com/in/jeffrey-daniels-87a62426b/'],['YouTube','https://youtube.com/@jetjustlanded'],['Spotify','https://open.spotify.com/artist/359hSCFsAw4d16MrGUARBu'],['Apple Music','https://music.apple.com/us/artist/jet-just-landed/1681101232']]}, {name:'Voyage Mia', links:[['Read the full article','https://voyagemia.com/interview/life-work-with-jeffrey-daniels-of-miami-south-florida/']]}],
+  jan2025: [{name:'Jet Just Landed', links:[['Instagram','https://www.instagram.com/jetjustlanded'],['LinkedIn','https://www.linkedin.com/in/jeffrey-daniels-87a62426b/'],['YouTube','https://youtube.com/@jetjustlanded'],['Spotify','https://open.spotify.com/artist/359hSCFsAw4d16MrGUARBu'],['Apple Music','https://music.apple.com/us/artist/jet-just-landed/1681101232']]}],
+  nov2025: [{name:'Nakai Antoine', links:[['Instagram','https://www.instagram.com/nakai.ii/'],['Instagram (Footyboys)','https://www.instagram.com/footyboysny/'],['LinkedIn','https://www.linkedin.com/in/nakai-antoine-7684b2447/']]}],
+  aug2025: [{name:'Ryan Heron', links:[['Instagram','https://www.instagram.com/ryandihno23/']]}],
+  jul2025b: [{name:'Isa Rodriguez', links:[['Instagram','https://www.instagram.com/isabellaa.rodriguezz_/'],['Instagram (Nordalines)','https://www.instagram.com/nordalines'],['LinkedIn','https://www.linkedin.com/in/isabella-rodriguez-475274296/']]}],
+  may2025: [{name:'Nadège Aika Lamarre', links:[['Instagram','https://www.instagram.com/nadegeaika/']]}],
+  apr2025: [{name:'Zavian McLean', links:[['Instagram','https://www.instagram.com/3truey'],['LinkedIn','https://www.linkedin.com/in/zavian-mclean-mba-2a987723a/']]}],
+  mar2025: [{name:'Tyshaun Cunningham', links:[['Instagram','https://www.instagram.com/tysh6un/'],['Photography IG','https://www.instagram.com/tookby_ty/'],['LinkedIn','https://www.linkedin.com/in/tyshaun-cunningham-307a07346/']]}],
+  feb2025: [{name:'Neo Lamisere', links:[['Instagram','https://www.instagram.com/neo.govv'],['Clothing Brand','https://www.instagram.com/heaven1y_father']]}]
+};
+const socialSvg = '<svg viewBox="0 0 24 24" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+function featuredLinksHtml(key){
+  const people = FEATURED_LINKS[key];
+  if(!people || !people.length) return '';
+  return '<section><h3 class="nohover">Follow</h3>' + people.map(p=>
+    `<p class="m" style="margin-bottom:10px"><b style="color:#e6dcd4;font:400 14.5px Georgia,'Times New Roman',serif;display:block;margin-bottom:4px">${p.name}</b>` +
+    p.links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener" style="color:var(--accent);margin-right:14px;display:inline-flex;align-items:center;gap:4px">${socialSvg}${label}</a>`).join('')
+    + '</p>'
+  ).join('') + '</section>';
+}
+function renderTranscript(issue){
+  const t = TRANSCRIPTS[issue.key];
+  document.getElementById('tHead').textContent = 'Transcript';
+  document.getElementById('tSub').textContent = (issue.cover+' · '+issue.date).toUpperCase();
+  const body = document.getElementById('tBody');
+  if(!t){ body.innerHTML = '<p class="m">Transcript not yet available for this issue.</p>'; return; }
+  body.innerHTML = t.sections.map(sec =>
+    `<section data-flip="${sec.flip}"><h3>${sec.title}<span>${sec.tag}</span></h3>${sec.html}</section>`
+  ).join('') + featuredLinksHtml(issue.key);
+  body.querySelectorAll('section[data-flip]').forEach(sec=>sec.querySelector('h3').addEventListener('click',()=>setFlipped(+sec.dataset.flip)));
+}
+
+
+const loader = new THREE.TextureLoader();
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const texCache = {}; // folder/name -> THREE.Texture
+function getTex(folder, name, onReady){
+  const key = folder+'/'+name;
+  if(texCache[key]) return texCache[key];
+  const t = loader.load(folder+'/'+name+'.jpg', onReady, undefined, ()=>{console.warn('texture failed',key); if(onReady) onReady();});
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso;
+  texCache[key] = t;
+  return t;
+}
+function issueTexNames(issue){
+  const n = issue.names || {};
+  return {
+    cover: n.cover || null,
+    p2: null, // always a blank/skipped page
+    p3: n.p2 || null, p4: n.p3 || null, p5: n.p4 || null, p6: n.p5 || null,
+    p7: n.p6 || null, p8: n.p7 || null, p9: n.p8 || null, p10: null,
+    back: n.back || null
+  };
+}
+// The highest printed page number P (2..8) supplied for an issue determines how far it can be turned:
+// P lands on book-page P+1, which is visible once ceil(P/2) leaves have been turned.
+function contentMaxFor(issue){
+  const n = issue.names || {};
+  let pmax = 0;
+  for(let p=2; p<=8; p++){ if(n['p'+p]) pmax = p; }
+  return pmax ? Math.ceil(pmax/2) : 0;
+}
+let loaded = 0, totalForLoader = Object.values(issueTexNames(ISSUES[0])).filter(Boolean).length;
+function done(){ if(++loaded >= totalForLoader){ const l=document.getElementById('loader'); if(l){ l.style.opacity=0; setTimeout(()=>l.remove(),700); } } }
+function preloadIssue(issue, cb){
+  Object.values(issueTexNames(issue)).filter(Boolean).forEach(n=> getTex(issue.folder, n, cb));
+}
+preloadIssue(ISSUES[0], done);
+
+const BLANK = 0xeeebe4;
+function paintMat(m, issue, role){
+  const fname = issueTexNames(issue)[role];
+  if(fname){ m.map = getTex(issue.folder, fname); m.color.set(0xffffff); }
+  else { m.map = null; m.color.set(BLANK); }
+  m.needsUpdate = true;
+}
+const roleMats = []; // {mat, role} — every material whose texture must swap when the issue changes
+function pageMat(role, side){
+  const m = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.78, metalness:0, side});
+  if(role){ paintMat(m, ISSUES[0], role); roleMats.push({mat:m, role}); }
+  else m.color.set(BLANK);
+  m.shadowSide = THREE.DoubleSide;
+  return m;
+}
+function setIssueTextures(issueIndex){
+  const issue = ISSUES[issueIndex];
+  preloadIssue(issue);
+  roleMats.forEach(({mat, role})=> paintMat(mat, issue, role));
+  currentIssue = issueIndex;
+  contentMax = contentMaxFor(issue);
+}
+const edgeCanvas = (()=>{ // fine paper-edge striations
+  const c=document.createElement('canvas'); c.width=4; c.height=64; const g=c.getContext('2d');
+  for(let y=0;y<64;y++){ const v=222+Math.random()*26|0; g.fillStyle=`rgb(${v},${v-4},${v-14})`; g.fillRect(0,y,4,1); }
+  return c;})();
+const edgeTex = new THREE.CanvasTexture(edgeCanvas); edgeTex.encoding = THREE.sRGBEncoding; edgeTex.wrapS = edgeTex.wrapT = THREE.RepeatWrapping;
+function edgeMat(color){
+  const m = new THREE.MeshStandardMaterial({color, roughness:.9, side:THREE.DoubleSide, map:edgeTex});
+  m.shadowSide = THREE.DoubleSide; return m;
+}
+const paperEdge = edgeMat(0xffffff), coverEdge = edgeMat(0x3a3432);
+
+// ----- deformable pieces (planes + edge strips share one bend function) -----
+function part(geo, s, zo, mat, cast=true){
+  const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m;
+}
+function planeGeo(flipU, zoff){
+  const g = new THREE.PlaneGeometry(W, H, SEG, 1);
+  g.translate(W/2, 0, 0);
+  if(flipU){ const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setX(i, 1-uv.getX(i)); }
+  const n=g.attributes.position.count, s=new Float32Array(n), zo=new Float32Array(n);
+  for(let i=0;i<n;i++){ s[i]=g.attributes.position.getX(i); zo[i]=zoff; }
+  g.userData.s=s; g.userData.zo=zo; return g;
+}
+function stripGeo(y, along){ // along: strip running along x at fixed y ; else the outer edge at x=W
+  const pos=[], s=[], zo=[], idx=[], uv=[];
+  if(along){
+    for(let k=0;k<=SEG;k++){ const sx=W*k/SEG;
+      pos.push(sx,y,0, sx,y,0); s.push(sx,sx); zo.push(T,-T); uv.push(k/SEG*6,0,k/SEG*6,1); }
+    for(let k=0;k<SEG;k++){ const a=k*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); }
+  } else {
+    for(const yy of [-H/2,H/2]) { pos.push(W,yy,0, W,yy,0); s.push(W,W); zo.push(T,-T); uv.push(yy<0?0:8, 0, yy<0?0:8, 1); }
+    idx.push(0,1,2, 1,3,2);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx); g.userData.s=Float32Array.from(s); g.userData.zo=Float32Array.from(zo); return g;
+}
+
+// leaves: [front tex, back tex]. The 6th leaf is the true back cover: blank on the inside face,
+// and the issue's closing "Clippy Magazine" wordmark (role 'back') on the outside face — it only
+// shows once every content leaf ahead of it has also been turned, exactly like closing the book shut.
+const leafDefs = [['cover','p2'],['p3','p4'],['p5','p6'],['p7','p8'],['p9','p10'],[null,'back']];
+const CONTENT_LEAVES = 5; // leafDefs.length - 1 (content leaves only; the last one is the back cover)
+const leaves = leafDefs.map((d,i)=>{
+  const g = new THREE.Group();
+  const eMat = (i===0 || i===leafDefs.length-1) ? coverEdge : paperEdge;
+  const parts = [
+    part(planeGeo(false, T),  null, null, pageMat(d[0], THREE.FrontSide)),
+    part(planeGeo(true, -T),  null, null, pageMat(d[1], THREE.BackSide)),
+    part(stripGeo( H/2, true),  null, null, eMat),
+    part(stripGeo(-H/2, true),  null, null, eMat),
+    part(stripGeo(0, false),    null, null, eMat),
+  ];
+  parts.forEach(m=>g.add(m));
+  mag.add(g);
+  return {i, g, parts, p:0, dir:1};
+});
+
+// rigid backing board: thin structural slab under the back-cover leaf. Its faces are never meant to be
+// seen (the leaf above always covers them) but while the leaf is mid-flip the board's edge peeks past
+// it briefly — so instead of the pale page-blank tone (which read as an extra white page sliding under
+// the whole book), its faces are coated in the same dark cover material as its edges, so any sliver that
+// shows stays camouflaged against the book's covers rather than flashing white.
+const boardFaceMat = coverEdge.clone();
+const boardMats = [coverEdge,coverEdge,coverEdge,coverEdge, boardFaceMat, boardFaceMat];
+const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, BOARD), boardMats);
+board.geometry.translate(W/2, 0, BOARD/2);
+board.castShadow = board.receiveShadow = true; mag.add(board);
+
+const pickables = [...leaves.map(L=>L.g), board];
+
+// state
+let flipped = 0; // number of leaves turned to the left (0..CONTENT_LEAVES for content, N for back cover closed)
+let contentMax = CONTENT_LEAVES; // recomputed per issue: how far normal page-turning goes before closing to the back cover
+const pageLabels = ['Cover','Pages 2 – 3','Pages 4 – 5','Pages 6 – 7','Pages 8 – 9'];
+const labelEl = document.getElementById('page');
+const pageMobileEl = document.getElementById('pageMobile');
+// which book page number sits on each side of the spread currently showing, for flipped = 1..N-1
+function spreadPages(n){ return [n*2, n*2+1]; }
+function updateMobilePageLabel(){
+  if(!pageMobileEl) return;
+  if(flipped === 0){ pageMobileEl.textContent = 'Cover'; return; }
+  if(flipped === N){ pageMobileEl.textContent = 'Back Cover'; return; }
+  const [l, r] = spreadPages(flipped);
+  const centered = Math.abs(mobileRead.panX - 0.5) < 0.2; // near-centered pan still reads as "both pages"
+  pageMobileEl.textContent = centered ? ('Pages ' + l + '–' + r) : ('Page ' + (mobileRead.panX < 0.5 ? l : r));
+}
+
+function bendLeaf(L, c){
+  L.parts.forEach(m=>{
+    const geo = m.geometry, pos = geo.attributes.position, S = geo.userData.s, ZO = geo.userData.zo;
+    for(let k=0;k<pos.count;k++){
+      const sx = S[k]; let x, z;
+      if(Math.abs(c) < 1e-4){ x=sx; z=0; }
+      else { const u=sx/W; x = (W/c)*Math.sin(c*u); z = -(W/c)*(1-Math.cos(c*u)); }
+      pos.setX(k, x); pos.setZ(k, z+ZO[k]);
+    }
+    pos.needsUpdate = true; geo.computeVertexNormals();
+    geo.computeBoundingSphere(); geo.computeBoundingBox();
+  });
+}
+const ease = t => t*t*(3-2*t);
+let dirty = leaves.map(()=>true);
+const zBase = BOARD + T + 0.001;
+// hinge-height blend: flat at both ends so the leaf never slides through its neighbours at the spine
+const sstep = t => t<0.5 ? 2*t*t : 1-2*(1-t)*(1-t);
+function updateLeaves(dt){
+  leaves.forEach((L,i)=>{
+    const target = i < flipped ? 1 : 0;
+    if(L.p !== target){
+      L.dir = target > L.p ? 1 : -1;
+      const step = dt/0.78;
+      L.p = target > L.p ? Math.min(target, L.p+step) : Math.max(target, L.p-step);
+      dirty[i] = true;
+    }
+    if(dirty[i]){
+      const p = L.p, e = ease(p);
+      // stays hinged on the spine at all times: pure rotation about it, never lifts off the book
+      L.g.rotation.y = -Math.PI * e;
+      const zR = zBase + (N-1-i)*GAP, zL = T + 0.001 + i*GAP;
+      L.g.position.z = zR + (zL - zR)*sstep(e);
+      // gentle curl only — kept small enough that the bowed free edge never reaches past
+      // the neighbouring leaf's slot, so it can't dip into the pages it is turning over
+      bendLeaf(L, L.dir * Math.sin(Math.PI*p) * 0.22);
+      dirty[i] = (L.p !== target);
+    }
+  });
+  // centre the magazine under the fixed camera target. A leaf at rest (p=0) occupies local x
+  // [0,W]; a flipped leaf (p=1) occupies [-W,0]. So: closed on the front cover, the whole stack
+  // sits in [0,W] (centre W/2, needs -W/2 to land on 0); a two-page spread spans [-W,W] already
+  // centred on 0 (needs 0); closed on the back cover the stack sits in [-W,0] (centre -W/2, needs
+  // +W/2). "Open" is the front leaf turned but the back leaf not yet followed it shut.
+  const openness = ease(leaves[0].p) * (1 - ease(leaves[N-1].p));
+  const closedSide = ease(leaves[N-1].p); // 0 = closed on front, 1 = closed on back
+  mag.position.x = -W/2 * (1 - openness) * (1 - 2*closedSide);
+  // the rigid backing board sits structurally behind the last (back-cover) leaf. It never bends like a
+  // leaf, so while that leaf is mid-flip the board would otherwise stay flat and fully visible, reading
+  // as an extra blank page sliding out from under the whole book. Instead, hide the board completely
+  // during that leaf's flip and only reveal it once the leaf has settled at one of its two rest states,
+  // snapped to whichever side (open or closed) the leaf is now resting on.
+  const backLeafP = leaves[N-1].p;
+  const atRest = backLeafP === 0 || backLeafP === 1;
+  board.visible = atRest;
+  if(atRest) board.position.x = -W * backLeafP;
+}
+
+function setFlipped(n){
+  n = Math.max(0, Math.min(N, n));
+  if(n === flipped) return;
+  flipped = n;
+  labelEl.textContent = n === N ? 'Back Cover' : (pageLabels[n] || '');
+  resetMobilePan();
+  updateMobilePageLabel();
+  if(isMobileLayout()) tDist = baseDist()*zoomMul; // a spread needs a different reading distance than a single page
+}
+// One logical "turn" at a time: normal pages step by one, but once the last page this issue actually
+// has is reached, the next turn closes the whole book shut onto its back cover (and back open again).
+function stepFlip(dir){
+  if(ISSUES[currentIssue].singlePage) return;
+  if(dir > 0){
+    if(flipped >= N) return;
+    setFlipped(flipped === contentMax ? N : Math.min(flipped+1, contentMax));
+  } else {
+    if(flipped <= 0) return;
+    setFlipped(flipped === N ? contentMax : Math.max(flipped-1, 0));
+  }
+}
+
+// ---------- interaction ----------
+const MOBILE_POL = 0.42; // fixed birds-eye reading angle on mobile (no free orbit)
+const MOBILE_READ_ZOOM = 1.9; // how much closer the camera sits on mobile vs. the normal full-book framing
+let az = 0.0, pol = isMobileLayout() ? MOBILE_POL : 0.85, dist = 8.0, tAz = az, tPol = pol, tDist = dist;
+const MIN_D = 3.2, MAX_D = 16, MAX_POL = Math.PI/2 - 0.045;
+// mobile pinch/zoom runs noticeably stronger than desktop scroll-zoom: a wider min/max range,
+// and each gesture is amplified so the same pinch travels much further
+const MOBILE_MIN_D = 1.5, MOBILE_MAX_D = 26, MOBILE_ZOOM_GAIN = 2.4;
+function baseDist(){
+  const a = innerWidth/innerHeight;
+  const d = a < 1 ? 8.0/Math.max(a,0.45)*0.85 : 8.0;
+  if(!isMobileLayout()) return d;
+  // a spread is twice as wide as a single page, so it needs more room to read both halves at once
+  return d / (mobileSpreadOpen() ? MOBILE_READ_ZOOM*0.62 : MOBILE_READ_ZOOM);
+}
+let zoomMul = 1;
+function setZoom(m){
+  if(isMobileLayout()){
+    // amplify the gesture itself (stronger per-pinch zoom) and allow a wider overall range
+    m = Math.pow(m, MOBILE_ZOOM_GAIN);
+    zoomMul = Math.min(Math.max(zoomMul*m, MOBILE_MIN_D/baseDist()), MOBILE_MAX_D/baseDist());
+  } else {
+    zoomMul = Math.min(Math.max(zoomMul*m, MIN_D/baseDist()), MAX_D/baseDist());
+  }
+  tDist = baseDist()*zoomMul;
+}
+tDist = dist = baseDist();
+
+const cursorEl = document.getElementById('cursor');
+let cursorShown = false;
+addEventListener('pointermove', e=>{
+  if(!cursorShown){ cursorEl.style.display='block'; cursorShown=true; }
+  cursorEl.style.left = e.clientX+'px'; cursorEl.style.top = e.clientY+'px';
+});
+addEventListener('pointerdown', e=>{ cursorEl.style.left = e.clientX+'px'; cursorEl.style.top = e.clientY+'px'; });
+addEventListener('pointerleave', ()=>{ cursorEl.style.display='none'; cursorShown=false; });
+
+const pointers = new Map();
+let downPt = null, pinchStart = 0, velAz = 0, velPol = 0;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let magToggle=false, magK=2.8, kCur=1, mx=innerWidth/2, my=innerHeight/2, cx=mx, cy=my, hasMouse=false;
+let spaceHeldUntil = 0; // timestamp; spaceDown is derived from this, so a missed keyup can't wedge it forever
+function spaceDown(){ return performance.now() < spaceHeldUntil; }
+function pingSpace(){ spaceHeldUntil = performance.now() + 350; } // refreshed by every keydown repeat; expires on its own
+function releaseSpace(){ spaceHeldUntil = 0; }
+addEventListener('keydown',e=>{ if(e.code==='Space'){ pingSpace(); e.preventDefault(); } }, {capture:true});
+addEventListener('keyup',e=>{ if(e.code==='Space') releaseSpace(); }, {capture:true});
+// extra backstops so the view never gets stuck zoomed in even if a keyup/keydown is missed
+addEventListener('blur', releaseSpace);
+addEventListener('visibilitychange', ()=>{ if(document.hidden) releaseSpace(); });
+addEventListener('pointerdown', e=>{ if(e.target !== canvas) releaseSpace(); });
+addEventListener('contextmenu', releaseSpace);
+const mobileYShift = ()=> isMobileLayout() ? -18 : 0; // nudges the magazine up a touch on small screens
+// ---------- mobile reading mode: camera stays fixed/straight-on and dollies in close; the user
+// pans by sliding the look-at target across the current page (or spread) to read different areas,
+// instead of orbiting the book in 3D ----------
+const mobileRead = { panX:0.5, panY:0, tPanX:0.5, tPanY:0 }; // panX: 0=left page,1=right page (spreads only); panY: 0=top,1=bottom
+function mobileSpreadOpen(){ return !ISSUES[currentIssue].singlePage && flipped > 0 && flipped < N; }
+function resetMobilePan(){ mobileRead.panX = mobileRead.tPanX = 0.5; mobileRead.panY = mobileRead.tPanY = 0; }
+// panX/panY normally run 0..1 across the readable page area, but on mobile we let the drag push
+// past that into this much overshoot in each direction — far enough to bring the magazine's outer
+// edge/corner right up to the screen edge, never so far it pans off into empty space
+const MOBILE_PAN_OVERSHOOT = 0.4;
+function panDrag(dx, dy){
+  // drag is movement only on mobile — it pans within the current page or spread and never
+  // turns the page itself; reaching chevrons (or a tap on the cover/back cover) is the only way to flip
+  const lo = -MOBILE_PAN_OVERSHOOT, hi = 1 + MOBILE_PAN_OVERSHOOT;
+  mobileRead.tPanY = Math.min(hi, Math.max(lo, mobileRead.tPanY - dy*0.0045));
+  if(!mobileSpreadOpen()){ mobileRead.tPanX = 0.5; return; }
+  const x = mobileRead.tPanX - dx*0.004;
+  mobileRead.tPanX = Math.min(hi, Math.max(lo, x));
+}
+// how far the look-at target may slide, in the magazine's own local units, to cover the
+// readable area of what's on screen (half a page wide/tall when centred on a single page;
+// a spread is twice as wide, so panX=0/1 sides scroll a full page-width across)
+function mobilePanTarget(){
+  const spread = mobileSpreadOpen();
+  const x = spread ? (mobileRead.panX-0.5) * (W*0.92) : 0;
+  const y = 0.05 + (0.5 - mobileRead.panY) * (H*0.5);
+  return {x, y};
+}
+function applyView(){
+  const w=innerWidth,h=innerHeight;
+  const yShift = mobileYShift();
+  if(isMobileLayout()){
+    if(camera.view && camera.view.enabled) camera.clearViewOffset(); // mobile reading uses dolly+pan, not a view-offset crop
+  } else if(kCur<1.003){
+    if(yShift){ camera.setViewOffset(w,h,0,yShift,w,h); }
+    else if(camera.view&&camera.view.enabled){ camera.clearViewOffset(); }
+  }
+  else camera.setViewOffset(w,h,cx*(1-1/kCur),cy*(1-1/kCur)+yShift,w/kCur,h/kCur);
+}
+
+canvas.addEventListener('pointerdown', e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pointers.size === 1){ downPt = {x:e.clientX, y:e.clientY, t:performance.now(), moved:0}; velAz = velPol = 0; }
+  else { downPt = null; const [a,b]=[...pointers.values()]; pinchStart = Math.hypot(a.x-b.x,a.y-b.y); }
+});
+canvas.addEventListener('pointermove', e=>{
+  mx=e.clientX; my=e.clientY; hasMouse=true;
+  const p = pointers.get(e.pointerId);
+  if(!p){ hover(e); return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if(pointers.size === 1){
+    if(downPt){ downPt.moved += Math.abs(dx)+Math.abs(dy); }
+    if(downPt && downPt.moved > 5){ canvas.classList.add('drag'); cursorEl.classList.add('drag'); }
+    if(isMobileLayout()){
+      panDrag(dx, dy);
+    } else {
+      velAz = -dx*0.0065; velPol = -dy*0.0055;
+      tAz += velAz; tPol = Math.min(Math.max(tPol + velPol, 0.1), MAX_POL);
+      az = tAz; pol = tPol;
+    }
+  } else if(pointers.size === 2){
+    const [a,b]=[...pointers.values()]; const d = Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchStart>0) setZoom(pinchStart/d); pinchStart = d;
+  }
+});
+function endPtr(e){
+  const had = pointers.has(e.pointerId);
+  pointers.delete(e.pointerId); canvas.classList.remove('drag'); cursorEl.classList.remove('drag');
+  if(!had) return;
+  if(downPt && e.type==='pointerup' && downPt.moved <= 6 && performance.now()-downPt.t < 600) handleClick(e);
+  else if(pointers.size===0 && !isMobileLayout()){ inertia = true; }
+  if(pointers.size===0){ downPt = null; }
+}
+let inertia = false;
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e=>{
+  e.preventDefault(); const d = e.deltaY || e.deltaX;
+  if(spaceDown() || magToggle){ magK = Math.min(6, Math.max(1.5, magK*Math.exp(-d*0.0015))); }
+  else setZoom(Math.exp(d*0.0012));
+}, {passive:false});
+document.getElementById('zin').onclick = ()=>setZoom(0.8);
+document.getElementById('zout').onclick = ()=>setZoom(1.25);
+document.getElementById('pagePrev').onclick = ()=> stepFlip(-1);
+document.getElementById('pageNext').onclick = ()=> stepFlip(1);
+addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight') stepFlip(1);
+  if(e.key==='ArrowLeft') stepFlip(-1);
+  if(e.key==='+'||e.key==='=') setZoom(0.85);
+  if(e.key==='-') setZoom(1.18);
+});
+
+function pick(e){
+  const r = canvas.getBoundingClientRect();
+  let px = e.clientX-r.left, py = e.clientY-r.top;
+  const v = camera.view, zoomed = v && v.enabled;
+  if(zoomed){ px = v.offsetX + px*(v.width/v.fullWidth); py = v.offsetY + py*(v.height/v.fullHeight); camera.view=null; camera.updateProjectionMatrix(); }
+  ndc.set((px/r.width)*2-1, -(py/r.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(pickables, true);
+  if(zoomed){ camera.view=v; camera.updateProjectionMatrix(); }
+  return hits[0] || null;
+}
+function hover(e){ const h = pick(e); canvas.classList.toggle('click', !!h); cursorEl.classList.toggle('click', !!h); }
+function handleClick(e){
+  if(ISSUES[currentIssue].singlePage){ // a single-page issue (e.g. an outside article's cover) never flips —
+    const h = pick(e); if(h) toggleOnly(panel); // instead, interacting with it opens its transcript
+    return;
+  }
+  if(flipped === N){ stepFlip(-1); return; } // closed on the back cover: any click reopens it
+  if(isMobileLayout() && flipped > 0){ return; } // a spread is chevron/drag-only on mobile — a tap can't misfire a turn mid-read
+  const h = pick(e); if(!h) return;
+  mag.updateMatrixWorld();
+  const lx = mag.worldToLocal(h.point.clone()).x;
+  if(lx >= -0.02){ stepFlip(1); }
+  else { stepFlip(-1); }
+}
+
+const titleEl = document.getElementById('title');
+function syncTitleText(){ titleEl.textContent = innerWidth <= 640 ? 'Clippy' : 'Clippy Magazine'; }
+let resizeIssueInfo = null; // set once applyIssueChrome exists further down; resize() may fire before then
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix();
+  tDist = baseDist()*zoomMul;
+  syncTitleText();
+  if(resizeIssueInfo) resizeIssueInfo();
+}
+addEventListener('resize', resize); resize();
+
+let last = performance.now();
+const target = new THREE.Vector3(0, 0.05, 0);
+function frame(now){
+  const dt = Math.min((now-last)/1000, 0.05); last = now;
+  if(isMobileLayout()){
+    az = tAz = 0; pol = tPol = MOBILE_POL; // camera stays fixed/straight-on — reading position comes from panX/panY instead
+    mobileRead.panX += (mobileRead.tPanX - mobileRead.panX) * Math.min(1, dt*10);
+    mobileRead.panY += (mobileRead.tPanY - mobileRead.panY) * Math.min(1, dt*10);
+    const pt = mobilePanTarget();
+    target.x += (pt.x - target.x) * Math.min(1, dt*10);
+    target.y += (pt.y - target.y) * Math.min(1, dt*10);
+    updateMobilePageLabel();
+  } else {
+    target.x += (0 - target.x) * Math.min(1, dt*10);
+    target.y += (0.05 - target.y) * Math.min(1, dt*10);
+    if(inertia && pointers.size===0){
+      velAz *= 0.93; velPol *= 0.93;
+      tAz += velAz; tPol = Math.min(Math.max(tPol+velPol, 0.1), MAX_POL);
+      az = tAz; pol = tPol;
+      if(Math.abs(velAz)+Math.abs(velPol) < 1e-4) inertia = false;
+    }
+  }
+  dist += (tDist - dist) * Math.min(1, dt*9);
+  camera.position.set(
+    target.x + dist*Math.sin(pol)*Math.sin(az),
+    target.y + dist*Math.cos(pol),
+    target.z + dist*Math.sin(pol)*Math.cos(az));
+  camera.lookAt(target);
+  updateLeaves(dt);
+  const active = (spaceDown()||magToggle) && hasMouse;
+  kCur += ((active?magK:1) - kCur) * Math.min(1, dt*8);
+  if(active){ cx += (mx-cx)*Math.min(1,dt*16); cy += (my-cy)*Math.min(1,dt*16); }
+  applyView();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const panel=document.getElementById('panel');
+const aboutPanel=document.getElementById('aboutPanel');
+const issuesPanel=document.getElementById('issuesPanel');
+const allPanels=[panel,aboutPanel,issuesPanel];
+function syncChrome(){
+  const anyOpen = allPanels.some(x=>x.classList.contains('open'));
+  labelEl.classList.toggle('hide', panel.classList.contains('open'));
+  document.body.classList.toggle('panel-open', anyOpen);
+}
+function openOnly(p){
+  allPanels.forEach(x=>x.classList.toggle('open', x===p));
+  const sc = p.querySelector('.panelScroll');
+  if(sc){ sc.scrollTop = 0; }
+  syncChrome();
+}
+function closeAll(){ allPanels.forEach(x=>x.classList.remove('open')); syncChrome(); }
+function toggleOnly(p){ p.classList.contains('open') ? p.classList.remove('open') : openOnly(p); syncChrome(); }
+document.getElementById('readBtn').onclick=()=>toggleOnly(panel);
+document.getElementById('close').onclick=()=>{ panel.classList.remove('open'); syncChrome(); };
+document.getElementById('aboutBtn').onclick=()=>{ toggleOnly(aboutPanel); };
+document.getElementById('aboutClose').onclick=()=>{ aboutPanel.classList.remove('open'); syncChrome(); };
+document.getElementById('issuesBtn').onclick=()=>{ toggleOnly(issuesPanel); };
+document.getElementById('issuesClose').onclick=()=>{ issuesPanel.classList.remove('open'); syncChrome(); };
+document.getElementById('issueInfo').onclick=()=>{ toggleOnly(issuesPanel); };
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeAll(); } });
+const magBtn=document.getElementById('magBtn');
+magBtn.onclick=()=>{ magToggle=!magToggle; magBtn.classList.toggle('on',magToggle); };
+
+// ---- issue accent + title, and the archive cards ----
+const issueInfoEl = document.getElementById('issueInfo');
+const hintEl = document.getElementById('hint');
+function hexToRgb(hex){
+  const h = hex.replace('#','');
+  return [0,2,4].map(i=>parseInt(h.substr(i,2),16));
+}
+function lerp(a,b,t){ return a+(b-a)*t; }
+let accentAnim = null;
+// smoothly crossfades every --accent-tinted UI element from the previous issue's color to the new
+// one, instead of an instant snap, so switching issues feels like one continuous transition
+function animateAccent(fromHex, toHex, ms){
+  if(accentAnim) cancelAnimationFrame(accentAnim);
+  const a = hexToRgb(fromHex), b = hexToRgb(toHex);
+  const t0 = performance.now();
+  function step(now){
+    const t = Math.min(1, (now - t0) / ms);
+    const e = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; // easeInOutQuad
+    const rgb = [0,1,2].map(i=> Math.round(lerp(a[i], b[i], e)));
+    document.documentElement.style.setProperty('--accent', `rgb(${rgb.join(',')})`);
+    document.documentElement.style.setProperty('--accent-rgb', rgb.join(','));
+    if(t < 1) accentAnim = requestAnimationFrame(step);
+    else accentAnim = null;
+  }
+  accentAnim = requestAnimationFrame(step);
+}
+let currentAccentHex = ISSUES[0].accent;
+const MONTH_ABBR = {January:'JAN',February:'FEB',March:'MAR',April:'APR',May:'MAY',June:'JUN',July:'JUL',August:'AUG',September:'SEP',October:'OCT',November:'NOV',December:'DEC'};
+function abbrevDate(date){ const [m,y] = date.split(' '); return (MONTH_ABBR[m]||m) + ' ' + y; }
+function isMobileLayout(){ return innerWidth <= 640; }
+function issueInfoHTML(issue){ return isMobileLayout() ? abbrevDate(issue.date) : (issue.label + '<br>' + issue.date); }
+let currentIssueForInfo = ISSUES[0];
+function applyIssueChrome(issue, animate){
+  if(animate){ animateAccent(currentAccentHex, issue.accent, 700); }
+  else{
+    document.documentElement.style.setProperty('--accent', issue.accent);
+    document.documentElement.style.setProperty('--accent-rgb', issue.accentRgb);
+  }
+  currentAccentHex = issue.accent;
+  currentIssueForInfo = issue;
+  issueInfoEl.innerHTML = issueInfoHTML(issue);
+  if(animate){
+    issueInfoEl.classList.remove('navAnim');
+    void issueInfoEl.offsetWidth; // restart animation
+    issueInfoEl.classList.add('navAnim');
+  }
+  hintEl.innerHTML = touchHint(issue);
+}
+function touchHint(issue){
+  if(isMobileLayout()){
+    return issue.singlePage
+      ? 'Drag to move &nbsp;·&nbsp; Pinch to zoom'
+      : 'Drag to move &nbsp;·&nbsp; Click to open &amp; flip &nbsp;·&nbsp; Pinch to zoom';
+  }
+  return issue.singlePage
+    ? 'Drag to rotate &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Hold Space to magnify'
+    : 'Drag to rotate &nbsp;·&nbsp; Click to open &amp; flip &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Hold Space to magnify';
+}
+function switchIssue(i){
+  if(i < 0 || i >= ISSUES.length) return;
+  if(i === currentIssue){ closeAll(); setFlipped(0); return; }
+  setFlipped(0); // fold the old issue closed before swapping its pages
+  setTimeout(()=>{
+    setIssueTextures(i);
+    applyIssueChrome(ISSUES[i], true);
+    renderIssueCards();
+    renderTranscript(ISSUES[i]);
+    updateIssueNav();
+    closeAll();
+  }, flipped === 0 ? 0 : 535);
+}
+const issuePrevBtn = document.getElementById('issuePrev');
+const issueNextBtn = document.getElementById('issueNext');
+// ISSUES is ordered newest-first, so "next" (forward in time) moves to a lower index and
+// "prev" (further back) moves to a higher index — greyed out at whichever end is reached
+function updateIssueNav(){
+  issueNextBtn.disabled = currentIssue <= 0;
+  issuePrevBtn.disabled = currentIssue >= ISSUES.length - 1;
+}
+issuePrevBtn.onclick = ()=> switchIssue(currentIssue + 1);
+issueNextBtn.onclick = ()=> switchIssue(currentIssue - 1);
+const issueCardsEl = document.getElementById('issueCards');
+let archiveView = 'list';
+function renderIssueCards(){
+  issueCardsEl.classList.toggle('grid', archiveView === 'grid');
+  issueCardsEl.innerHTML = ISSUES.map((issue, i)=>{
+    const names = issueTexNames(issue);
+    const coverFile = names.cover || ROLES.map(r=>names[r]).find(Boolean); // fall back to first available page if no cover yet
+    const current = i === currentIssue;
+    if(archiveView === 'grid'){
+      return `<div class="issueCard issueCardGrid${current?' current':''}" data-i="${i}" title="${issue.label} — ${issue.date}">
+        <div class="issueCover"><img src="${issue.folder}/${coverFile}.jpg" alt="${issue.label} cover"></div>
+      </div>`;
+    }
+    return `<div class="issueCard${current?' current':''}" data-i="${i}">
+      <div class="issueCover"><img src="${issue.folder}/${coverFile}.jpg" alt="${issue.label} cover"></div>
+      <div class="issueMeta"><div class="issueTitle">${issue.label}</div><div class="issueDate">${issue.date} · ${issue.cover}</div>
+      <div class="issueTag" style="color:${issue.accent}">${current?'Currently reading':'Read this issue'}</div></div>
+    </div>`;
+  }).join('');
+  issueCardsEl.querySelectorAll('.issueCard').forEach(card=>{
+    card.addEventListener('click', ()=> switchIssue(+card.dataset.i));
+  });
+}
+const viewListBtn = document.getElementById('viewListBtn');
+const viewGridBtn = document.getElementById('viewGridBtn');
+function setArchiveView(v){
+  archiveView = v;
+  viewListBtn.classList.toggle('on', v==='list');
+  viewGridBtn.classList.toggle('on', v==='grid');
+  renderIssueCards();
+}
+viewListBtn.onclick = ()=> setArchiveView('list');
+viewGridBtn.onclick = ()=> setArchiveView('grid');
+contentMax = contentMaxFor(ISSUES[currentIssue]);
+renderIssueCards();
+applyIssueChrome(ISSUES[currentIssue]);
+resizeIssueInfo = ()=>{ issueInfoEl.innerHTML = issueInfoHTML(currentIssueForInfo); hintEl.innerHTML = touchHint(currentIssueForInfo); };
+updateMobilePageLabel();
+renderTranscript(ISSUES[currentIssue]);
+updateIssueNav();
+
+window.__mag = {setFlipped, get flipped(){return flipped}, setView:(a,p,d)=>{az=tAz=a;pol=tPol=p;dist=tDist=d}, switchIssue};
+})();
+</script>
+</body>
+</html>

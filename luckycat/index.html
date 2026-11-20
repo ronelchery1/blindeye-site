@@ -370,6 +370,49 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     border:none; display:block; background:#000;
   }
 
+#teamScene{
+    position:fixed; inset:0; z-index:50;
+    display:none; background:#fff;
+  }
+  #teamScene.active{ display:block; }
+  #teamIframe{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    border:none; display:block; background:#fff;
+  }
+  #teamCloseBtn{
+    position:absolute; top:14px; right:18px; z-index:5;
+    background:none; border:none; color:rgba(0,0,0,.45);
+    font-size:34px; line-height:1; padding:6px 10px; cursor:var(--cur-hand);
+    opacity:0; pointer-events:none; transition:opacity .25s ease, color .15s ease;
+  }
+  #teamCloseBtn.show{ opacity:1; pointer-events:auto; }
+  #teamCloseBtn:hover{ color:#000; }
+  body.is-mobile #teamCloseBtn{ top:10px; right:10px; font-size:30px; }
+
+  /* "our work": the curated portfolio archive (assets/work.html), a white
+     section of its own. Same iframe + srcdoc approach as the team section,
+     with the exit drawn here in the parent rather than inside the file. */
+  #workScene{
+    position:fixed; inset:0; z-index:50;
+    display:none; background:#fff;
+  }
+  #workScene.active{ display:block; }
+  #workIframe{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    border:none; display:block; background:#fff;
+  }
+  #workCloseBtn{
+    position:absolute; top:14px; right:18px; z-index:5;
+    background:none; border:none; color:rgba(0,0,0,.45);
+    font-size:34px; line-height:1; padding:6px 10px; cursor:var(--cur-hand);
+    opacity:0; pointer-events:none; transition:opacity .25s ease, color .15s ease;
+  }
+  #workCloseBtn.show{ opacity:1; pointer-events:auto; }
+  #workCloseBtn:hover{ color:#000; }
+  body.is-mobile #workCloseBtn{ top:10px; right:10px; font-size:30px; }
+
   #blackout{
     position:fixed; inset:0; z-index:98;
     background:#000; opacity:0; pointer-events:none;
@@ -2601,6 +2644,13 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     <button id="teamCloseBtn" aria-label="back to main menu">&times;</button>
   </div>
 
+  <!-- "our work": the curated portfolio archive, with its close button drawn
+       here in the parent (same pattern as the team section). -->
+  <div id="workScene">
+    <iframe id="workIframe" title="Blind Eye: Our Work"></iframe>
+    <button id="workCloseBtn" aria-label="back to main menu">&times;</button>
+  </div>
+
   <div id="franksScene">
     <iframe id="franksIframe" title="Frank's: America's #1 Hotdog Simulator" allow="autoplay; fullscreen"></iframe>
   </div>
@@ -2755,6 +2805,9 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var teamScene     = $("teamScene");
   var teamIframe    = $("teamIframe");
   var teamCloseBtn  = $("teamCloseBtn");
+  var workScene     = $("workScene");
+  var workIframe    = $("workIframe");
+  var workCloseBtn  = $("workCloseBtn");
   var mobileStoreNav = $("mobileStoreNav");
   var arrowLeft     = $("arrowLeft");
   var arrowRight    = $("arrowRight");
@@ -3336,7 +3389,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   var webMusicOn = true;
   btnWeb.addEventListener("mouseenter", hoverSound);
   btnWeb.addEventListener("click", function(){
-    if(webActive || shopActive) return;
+    if(webActive || shopActive || workActive) return;
     webActive = true;
     play(audSelect);
     enterWebSection().catch(function(err){
@@ -3468,7 +3521,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   }
   btnArtists.addEventListener("mouseenter", hoverSound);
   btnArtists.addEventListener("click", function(){
-    if(teamActive || webActive || shopActive) return;
+    if(teamActive || webActive || shopActive || workActive) return;
     teamActive = true;
     play(audSelect);
     enterTeamSection().catch(function(err){
@@ -3580,13 +3633,104 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     });
   });
 
+  // ---- "our work" ----
+  // the curated portfolio archive (assets/work.html). Same shape as the team
+  // section: the file is fetched into the iframe's srcdoc behind the curtain,
+  // and the exit is drawn here in the parent.
+  var btnWork = $("btnWork");
+  var WORK_LABEL_DEFAULT = "our work";
+  var WORK_LABEL_LOADING = "loading…";
+  var workActive = false;
+  var workOpen = false;
+
+  async function enterWorkSection(instant){
+    promoPage("work");
+    var clickedAt = performance.now();
+    if(!instant){
+      await fade(btnWork, 1, 0, 220, "ease");
+      btnWork.textContent = WORK_LABEL_LOADING;
+      btnWork.style.color = "#f3c012";
+      await fade(btnWork, 0, 1, 220, "ease");
+    }
+
+    menuButtons.style.pointerEvents = "none";
+    socialIcons.style.pointerEvents = "none";
+    audioToggles.style.pointerEvents = "none";
+    closeMoreMenu();
+
+    // fetched and injected via srcdoc (assets/*.html are served as text)
+    if(!workIframe.srcdoc){
+      try{
+        var workResp = await fetch("/assets/work.html");
+        workIframe.srcdoc = await workResp.text();
+      }catch(e){
+        if(window.console) console.error("failed to load work section:", e);
+      }
+    }
+    if(!instant){
+      var elapsed = performance.now() - clickedAt;
+      if(elapsed < 1000){ await sleep(1000 - elapsed); }
+      await fade(blackout, 0, 1, 600, "ease");
+    } else {
+      cancelAnim(blackout);
+      blackout.style.opacity = 1;
+    }
+
+    // earlier fades ran with fill:forwards and would otherwise keep these
+    // visible over the white page (the music toggle showed through)
+    [menuButtons, socialIcons, audioToggles].forEach(cancelAnim);
+    logo.style.display = "none";
+    menuButtons.style.opacity = 0;
+    socialIcons.style.opacity = 0;
+    audioToggles.style.opacity = 0;
+    stopAndReset(audWind);
+    pauseSiteMusic(); // a quiet archive: no ambience or site track while it is open
+
+    workScene.classList.add("active");
+    workOpen = true;
+    routeTo("/our-work", { work: true });
+
+    await fade(blackout, 1, 0, instant ? 500 : 600, "ease");
+    workCloseBtn.classList.add("show");
+    workActive = false;
+    try{ workIframe.contentWindow.focus(); }catch(e){}   // so the page's own keyboard shortcuts work straight away
+  }
+
+  async function exitWorkSection(){
+    if(!workOpen) return;
+    workOpen = false;
+    workCloseBtn.classList.remove("show");
+    await fade(blackout, 0, 1, 600, "ease");
+
+    workScene.classList.remove("active");
+    workIframe.srcdoc = "";        // start fresh next time
+    workIframe.removeAttribute("srcdoc");
+
+    showMainMenu();
+    routeTo("/", { work: false });
+    promoPage("menu", 900);
+
+    await fade(blackout, 1, 0, 700, "ease");
+    menuButtons.style.pointerEvents = "auto";
+    socialIcons.style.pointerEvents = "auto";
+    audioToggles.style.pointerEvents = "auto";
+  }
+
+  workCloseBtn.addEventListener("mouseenter", hoverSound);
+  workCloseBtn.addEventListener("click", function(){
+    play(audSelect);
+    exitWorkSection().catch(function(err){
+      if(window.console) console.error("work exit error", err);
+    });
+  });
+
   // restores the main menu to its resting state: logo in the menu position,
   // buttons/icons visible, menu music playing. Used when coming back from
   // the web section, the team section, and the boulevard.
   function showMainMenu(){
     // the fades that hid these ran with fill:forwards, so their final
     // keyframe keeps winning over any inline opacity until it is cancelled
-    [logo, menuButtons, socialIcons, audioToggles, btnShop, btnWeb, btnArtists].forEach(cancelAnim);
+    [logo, menuButtons, socialIcons, audioToggles, btnShop, btnWeb, btnArtists, btnWork].forEach(cancelAnim);
     logo.style.display = "";
     logo.style.opacity = 1;
     logo.style.top = isMobile ? "15%" : "8%";
@@ -3607,9 +3751,13 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     btnArtists.style.opacity = 1;
     btnArtists.textContent = TEAM_LABEL_DEFAULT;
     btnArtists.style.color = "";
+    btnWork.style.opacity = 1;
+    btnWork.textContent = WORK_LABEL_DEFAULT;
+    btnWork.style.color = "";
     shopActive = false;
     webActive = false;
     teamActive = false;
+    workActive = false;
     audWind.muted = audioMuted;
     play(audWind);
     swapAmbienceTrack(audWind);
@@ -3648,7 +3796,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   });
 
   btnShop.addEventListener("click", function(){
-    if(shopActive) return;
+    if(shopActive || workActive) return;
     shopActive = true;
     play(audSelect);
     startShopSequence().catch(function(err){
@@ -8724,6 +8872,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     var id = null;
     if(webActive) id = "web";
     else if(teamOpen || teamActive) id = "team";
+    else if(workOpen || workActive) id = "work";
     else if(franksOpen) id = "franks";
     else if(hdShopScene.classList.contains("active")) id = "hidden-dragon-shop";
     else if(inStore) id = currentStoreKey === "hiddenDragon" ? "hidden-dragon" : "store-" + currentStoreKey;
@@ -8754,6 +8903,29 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     });
   }
 
+  // arrived straight at blindeye.cc/our-work: skip the intro screen and the
+  // main menu and land in the archive, exactly as clicking "our work" would
+  function openWorkDirect(){
+    entered = true;
+    introScreen.style.opacity = 0;        // same as openTeamDirect: the intro can't flash back later
+    introScreen.style.display = "none";
+    introScreen.style.pointerEvents = "none";
+    logo.style.display = "none";
+    landingVideoWanted = false;
+    try{ landingVideo.pause(); }catch(e){}
+    landingLayer.style.opacity = 0;
+    fallingLayer.style.opacity = 0;
+    menuButtons.style.opacity = 0;
+    menuButtons.style.pointerEvents = "none";
+    document.documentElement.classList.remove("direct-store");
+
+    workActive = true;
+    enterWorkSection(true).catch(function(err){
+      workActive = false;
+      if(window.console) console.error("direct work entry failed", err);
+    });
+  }
+
   if(/^\/franks\/?$/.test(location.pathname)){ openFranksDirect(); }
   // ...and on blindeye.cc/store they go straight into the store (no intro, no menu)
   else if(/^\/store\/?$/.test(location.pathname)){ openStoreDirect(); }
@@ -8763,6 +8935,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   else if(/^\/fortune\/?$/.test(location.pathname)){ openFortuneDirect(); }
   // ...and on blindeye.cc/team they go straight into Meet the Team
   else if(/^\/team\/?$/.test(location.pathname)){ openTeamDirect(); }
+  // ...and on blindeye.cc/our-work they go straight into the Our Work archive
+  else if(/^\/our-work\/?$/.test(location.pathname)){ openWorkDirect(); }
 
 })();
 </script>
