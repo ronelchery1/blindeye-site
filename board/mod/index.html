@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Wall — Moderation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Special+Elite&family=Shrikhand&family=Playfair+Display:ital,wght@1,700&family=Permanent+Marker&family=VT323&family=Caveat:wght@700&family=Chewy&family=Righteous&family=Pacifico&family=UnifrakturCook:wght@700&family=Bangers&family=Rock+Salt&family=Creepster&family=Press+Start+2P&family=Cinzel+Decorative:wght@700&family=Sniglet:wght@800&family=Rye&family=Gochi+Hand&family=Bungee+Shade&family=Abril+Fatface&family=Reenie+Beanie&family=Black+Ops+One&family=Monoton&family=Fascinate+Inline&family=Faster+One&display=swap">
+<link rel="stylesheet" href="../board.css">
+<script>try{var t=localStorage.getItem("wall-theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="mod.css">
+</head>
+<body class="modpage">
+<header class="bar top">
+  <a class="back" href="/board/">← The Wall</a>
+  <h1 class="title">MOD DESK</h1>
+  <div class="actions"><span id="who" class="small"></span><button id="logout" class="btn" hidden>Sign out</button></div>
+</header>
+<main id="modmain">
+  <section id="login" class="panel narrow" hidden>
+    <h2>Moderator sign-in</h2>
+    <form id="login-form" class="stack">
+      <label>Access code<input id="code" type="password" autocomplete="off" required></label>
+      <button class="btn primary" type="submit">Enter</button>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section id="desk" hidden>
+    <div id="stats" class="stats"></div>
+    <div class="tabs" role="tablist" aria-label="Moderation sections" id="modtabs">
+      <button role="tab" aria-selected="true" data-tab="queue">Queue</button>
+      <button role="tab" aria-selected="false" data-tab="reports" tabindex="-1">Reports <span id="rep-count"></span></button>
+      <button role="tab" aria-selected="false" data-tab="settings" tabindex="-1">Settings</button>
+      <button role="tab" aria-selected="false" data-tab="logs" tabindex="-1">Logs</button>
+    </div>
+
+    <div id="tab-queue">
+      <form id="filters" class="filters">
+        <label>Status<select id="f-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="deleted">Deleted</option><option value="all">All</option></select></label>
+        <label>Type<select id="f-type"><option value="">Any</option><option value="text">Text</option><option value="drawing">Drawings</option></select></label>
+        <label>Search<input id="f-q" type="search" placeholder="text, username or note id"></label>
+        <label class="check"><input type="checkbox" id="f-flagged"> Flagged only</label>
+        <label class="check"><input type="checkbox" id="f-mature"> 18+ only</label>
+        <button class="btn" type="submit">Filter</button>
+      </form>
+      <div id="queue" class="cards" aria-live="polite"></div>
+      <div class="pager"><button id="prev" class="btn">← Prev</button><span id="pageno"></span><button id="next" class="btn">Next →</button></div>
+    </div>
+
+    <div id="tab-reports" hidden>
+      <form id="rep-filter" class="filters"><label>Show<select id="rep-status"><option value="open">Open reports</option><option value="dismissed">Dismissed</option><option value="actioned">Removed</option></select></label></form>
+      <div id="reports" class="cards" aria-live="polite"></div>
+    </div>
+
+    <div id="tab-settings" hidden>
+      <div class="panel">
+        <h2>Closing date</h2>
+        <p class="small" id="closing-now"></p>
+        <label>New closing time (Eastern Time)<input id="closing-input" type="datetime-local"></label>
+        <label class="check"><input type="checkbox" id="auto-approve"> Auto-approve clean text notes (drawings and flagged notes always wait for review)</label>
+        <button class="btn primary" id="save-settings">Save settings</button>
+        <p id="settings-msg" class="small" role="status"></p>
+        <p class="small">At the closing time the wall becomes a read-only archive automatically — nothing is deleted. Moving the date later re-opens it. Settings changes require an admin code.</p>
+      </div>
+    </div>
+
+    <div id="tab-logs" hidden>
+      <div class="panel"><table id="logtable"><thead><tr><th>When</th><th>Moderator</th><th>Action</th><th>Note</th><th>Detail</th></tr></thead><tbody></tbody></table>
+        <div class="pager"><button id="lprev" class="btn">← Newer</button><span id="lpage"></span><button id="lnext" class="btn">Older →</button></div></div>
+    </div>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<script src="../config.js"></script>
+<script src="mod.js" defer></script>
+</body>
+</html>

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# moderator desk - not for indexing
+Disallow: /board/mod/
 
 Sitemap: https://blindeye.cc/sitemap.xml

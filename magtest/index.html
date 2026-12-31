@@ -15,18 +15,16 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Clippy the paperclip asking \"Bend Ova? Yes / No\"">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Clippy Magazine – 3D Issue">
 <meta name="twitter:description" content="Clippy Magazine: the 3D Issue. A page-flip archive of every issue.">
 <meta name="twitter:image" content="https://blindeye.cc/assets/preview-magtest.jpg">
-<meta name="twitter:image:alt" content="Clippy the paperclip asking \"Bend Ova? Yes / No\"">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
   :root{--accent:#a8301a;--accent-rgb:168,48,26;--titlefont:"Archivo Black","Arial Black","Helvetica Neue",Helvetica,Arial,sans-serif;--namefont:Arial,"Helvetica Neue",Helvetica,sans-serif}
-  html,body{margin:0;height:100%;background:#070606;overflow:hidden;font-family:var(--namefont);color:#d9cfc8;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;background:#070606;overflow:hidden;font-family:var(--namefont);color:#d9cfc8;-webkit-user-select:none;user-select:none;cursor:none}
   canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none}
   #cursor{position:fixed;top:0;left:0;width:22px;height:22px;pointer-events:none;z-index:50;mix-blend-mode:difference;transform:translate(-3px,-2px) rotate(-12deg);transition:transform .12s ease;will-change:transform;display:none}
   #cursor svg{display:block;width:100%;height:100%}
@@ -63,6 +61,7 @@
   .panel h2{font-family:var(--titlefont);font-size:20px;letter-spacing:.04em;color:var(--accent);margin:0 0 4px;text-transform:uppercase}
   .panel .sub{font-family:var(--namefont);font-size:10px;letter-spacing:.3em;color:#8a7a72;text-transform:uppercase;margin:0}
   .panel section{border-top:1px solid #2e211c;padding:18px 0 6px}
+  #panel section{border-top:none}
   .panel h3{font:400 11px var(--titlefont);letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;cursor:pointer}
   .panel h3:hover{color:#fff}
   .panel h3.noHover:hover{color:var(--accent)}
@@ -116,6 +115,7 @@
 
   /* ---------- mobile layout ---------- */
   @media (max-width:640px){
+    #cursor{display:none!important}
     #title{position:fixed;left:50%;right:auto;top:10px;transform:translateX(-50%);font-size:clamp(18px,7vw,26px)}
     #issueInfoRow{top:16px;left:0;width:33vw;justify-content:center;text-align:center;gap:2px}
     #issueInfo{font-size:7.5px;letter-spacing:.08em;line-height:1.35;white-space:normal;text-align:center}
@@ -151,6 +151,14 @@
   #lockSubmit:hover{background:#a93226}
   #lockError{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#c0392b;opacity:0;text-align:center}
   #lockError.show{opacity:1}
+  /* keep the real OS cursor hidden everywhere on desktop, including over buttons/tabs/hover
+     states that set their own cursor:pointer - only the password field keeps a normal caret */
+  *{cursor:none!important}
+  #lockInput{cursor:text!important}
+  @media (max-width:640px){
+    *{cursor:auto!important}
+    #lockInput{cursor:text!important}
+  }
 </style>
 </head>
 <body>
@@ -244,6 +252,10 @@
     FOLLOW US ON INSTAGRAM · <span class="igHandle">@CLIPPYMAGAZINE</span>
   </a>
 </p>
+</section>
+<section>
+<h3 style="cursor:default" class="noHover">Contact</h3>
+<p class="m" style="font-size:11px;letter-spacing:.08em"><a href="mailto:clippymagazine@gmail.com" style="color:var(--accent)">clippymagazine@gmail.com</a></p>
 </section>
 <section>
 <p class="m" style="font-size:11px;letter-spacing:.08em">Website designed by <a href="https://ronelcherydesign.com" target="_blank" rel="noopener" style="color:var(--accent)">Ronel Chery</a></p>
@@ -1206,10 +1218,11 @@ tDist = dist = baseDist();
 const cursorEl = document.getElementById('cursor');
 let cursorShown = false;
 addEventListener('pointermove', e=>{
+  if(isMobileLayout()) return;
   if(!cursorShown){ cursorEl.style.display='block'; cursorShown=true; }
   cursorEl.style.left = e.clientX+'px'; cursorEl.style.top = e.clientY+'px';
 });
-addEventListener('pointerdown', e=>{ cursorEl.style.left = e.clientX+'px'; cursorEl.style.top = e.clientY+'px'; });
+addEventListener('pointerdown', e=>{ if(isMobileLayout()) return; cursorEl.style.left = e.clientX+'px'; cursorEl.style.top = e.clientY+'px'; });
 addEventListener('pointerleave', ()=>{ cursorEl.style.display='none'; cursorShown=false; });
 
 const pointers = new Map();

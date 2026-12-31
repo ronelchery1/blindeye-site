@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Wall — Blind Eye</title>
+<meta name="description" content="A shared wall of sticky notes. Leave a thought, a message or a drawing — a limited-time Blind Eye community experience.">
+<meta name="theme-color" content="#000000">
+<script>try{var t=localStorage.getItem("wall-theme");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Note fonts (one per unlock tier). Self-host these later if you'd rather not use Google Fonts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Special+Elite&family=Shrikhand&family=Playfair+Display:ital,wght@1,700&family=Permanent+Marker&family=VT323&family=Caveat:wght@700&family=Chewy&family=Righteous&family=Pacifico&family=UnifrakturCook:wght@700&family=Bangers&family=Rock+Salt&family=Creepster&family=Press+Start+2P&family=Cinzel+Decorative:wght@700&family=Sniglet:wght@800&family=Rye&family=Gochi+Hand&family=Bungee+Shade&family=Abril+Fatface&family=Reenie+Beanie&family=Black+Ops+One&family=Monoton&family=Fascinate+Inline&family=Faster+One&display=swap">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the wall</a>
+
+<div id="app">
+  <header class="bar top">
+    <a class="back" href="/" aria-label="Back to the main Blind Eye site">←<span class="lbl"> Blind Eye</span></a>
+    <h1 class="title">THE WALL</h1>
+    <nav class="actions" aria-label="Board menu">
+      <button id="btn-about" class="btn icon" aria-label="How The Wall works" title="How it works">?</button>
+      <button id="btn-leaderboard" class="btn" aria-label="Open leaderboard"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="lbl">Leaderboard</span></button>
+      <button id="btn-saved" class="btn" aria-label="Saved notes"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span class="lbl">Saved</span></button>
+      <button id="btn-account" class="btn" aria-label="Account"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="lbl" id="account-label">Sign in</span></button>
+      <button id="btn-mature" class="btn toggle" role="switch" aria-checked="false" aria-label="Show 18+ notes with swearing" title="Show notes marked 18+ (swears). A display setting, not age verification."><span class="lbl">18+</span></button>
+      <button id="btn-theme" class="btn icon" aria-pressed="false" aria-label="Dark mode" title="Toggle light / dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" fill="currentColor"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div id="banner" role="status" hidden></div>
+
+  <main class="mainwrap">
+  <div id="stage" tabindex="0" role="application"
+        aria-label="Sticky note wall. Drag to move around, scroll or pinch to zoom. Arrow keys move, plus and minus zoom, zero recenters.">
+    <div id="world"></div>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+    <div id="hint" aria-hidden="true">drag to explore · scroll or pinch to zoom</div>
+    <div id="loading" role="status">warming up the wall…</div>
+  </div>
+  </main>
+
+  <div id="placebar" hidden>
+    <span id="place-msg">Tap where your note should stick.</span>
+    <span id="turnstile-place" class="turnstile"></span>
+    <button id="place-cancel" class="btn">Cancel</button>
+    <button id="place-ok" class="btn primary" disabled>Stick it here</button>
+  </div>
+
+  <footer class="bar bottom">
+    <div class="zoom" role="group" aria-label="Zoom controls">
+      <button id="zoom-out" class="btn icon" aria-label="Zoom out">−</button>
+      <button id="zoom-in" class="btn icon" aria-label="Zoom in">+</button>
+      <button id="recenter" class="btn" aria-label="Recenter the wall"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span class="lbl">Recenter</span></button>
+    </div>
+    <div class="newgroup">
+      <button id="btn-new" class="btn primary big"><span id="new-label">+ Leave a note</span></button>
+      <button id="progress-chip" class="btn fontbox" aria-label="Your fonts"><span class="aa" aria-hidden="true">Aa</span></button>
+    </div>
+  </footer>
+</div>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ============ Compose ============ -->
+<dialog id="dlg-compose" aria-labelledby="compose-title">
+  <form method="dialog" class="dlg-head"><h2 id="compose-title">Leave a note</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body">
+    <fieldset class="colors"><legend>Color</legend><div id="color-row" role="radiogroup" aria-label="Note color"></div></fieldset>
+
+    <div class="tabs" role="tablist" aria-label="Note type">
+      <button role="tab" id="tab-write" aria-selected="true" aria-controls="pane-write">Write</button>
+      <button role="tab" id="tab-draw" aria-selected="false" aria-controls="pane-draw" tabindex="-1">Draw</button>
+    </div>
+
+    <section id="pane-write" role="tabpanel" aria-labelledby="tab-write">
+      <div class="write-grid">
+        <div class="write-col">
+          <label for="note-text" class="sr">Your message</label>
+          <textarea id="note-text" rows="4" placeholder="say something to the wall…" aria-describedby="char-count"></textarea>
+          <div class="count-row"><span id="char-count" aria-live="polite">0 / 75</span></div>
+          <div class="fonts-label" id="fonts-label">Font</div>
+          <div id="font-row" role="radiogroup" aria-labelledby="fonts-label"></div>
+          <p id="font-next" class="small"></p>
+          <div id="lab" class="lab"></div>
+        </div>
+        <div class="preview-col" aria-hidden="true">
+          <div class="note preview c-yellow f-default"><span class="note-text">say something to the wall…</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+      <div class="draw-wrap">
+        <canvas id="draw-canvas" width="360" height="360" aria-label="Drawing surface. Use mouse, finger or stylus."></canvas>
+        <div class="draw-tools" role="toolbar" aria-label="Drawing tools">
+          <div class="grp" role="group" aria-label="Tool">
+            <button class="btn tool" data-tool="pen" aria-pressed="true">✎ Pen</button>
+            <button class="btn tool" data-tool="eraser" aria-pressed="false">⌫ Eraser</button>
+          </div>
+          <div class="grp" role="group" aria-label="Stroke size">
+            <button class="btn size" data-size="3" aria-pressed="false" aria-label="Thin stroke"><i style="--s:3px"></i></button>
+            <button class="btn size" data-size="7" aria-pressed="true" aria-label="Medium stroke"><i style="--s:7px"></i></button>
+            <button class="btn size" data-size="14" aria-pressed="false" aria-label="Thick stroke"><i style="--s:14px"></i></button>
+          </div>
+          <div class="grp" role="group" aria-label="Ink color" id="ink-row"></div>
+          <button class="btn" id="draw-clear">Clear</button>
+        </div>
+      </div>
+      <p class="small">Drawings are checked by a human before they show up on the wall.</p>
+    </section>
+
+    <label class="check"><input type="checkbox" id="note-mature"> This note is 18+ (it'll be hidden from people who haven't turned on 18+)</label>
+    <p id="compose-error" class="error" role="alert" hidden></p>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" id="compose-cancel" type="button">Cancel</button>
+    <button class="btn primary" id="compose-next" type="button">Next: pick a spot →</button>
+  </div>
+</dialog>
+
+<!-- ============ Auth ============ -->
+<dialog id="dlg-auth" aria-labelledby="auth-title">
+  <form method="dialog" class="dlg-head"><h2 id="auth-title">Your account</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body">
+    <div class="tabs" role="tablist" aria-label="Account actions" id="auth-tabs">
+      <button role="tab" data-mode="login" aria-selected="true">Sign in</button>
+      <button role="tab" data-mode="register" aria-selected="false" tabindex="-1">Create account</button>
+    </div>
+    <p class="small" id="auth-lede">Accounts are optional. They keep your fonts and progress on every device and put you on the leaderboard.</p>
+
+    <form id="form-login" class="stack" autocomplete="on">
+      <label>Username or email<input name="identifier" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <button class="link" type="button" data-mode="forgot">Forgot your password?</button>
+    </form>
+
+    <form id="form-register" class="stack" autocomplete="on" hidden>
+      <label>Username <small>(public — 3–20 letters, numbers, _)</small><input name="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"></label>
+      <label>Display name<input name="display_name" maxlength="30" required></label>
+      <label>Email <small>(never shown publicly)</small><input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <small>(10+ characters)</small><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+      <div id="turnstile-register" class="turnstile"></div>
+      <button class="btn primary" type="submit">Create account</button>
+    </form>
+
+    <form id="form-forgot" class="stack" hidden>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <div id="turnstile-forgot" class="turnstile"></div>
+      <button class="btn primary" type="submit">Email me a reset link</button>
+      <button class="link" type="button" data-mode="login">Back to sign in</button>
+    </form>
+
+    <form id="form-reset" class="stack" hidden>
+      <label>New password <small>(10+ characters)</small><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+      <button class="btn primary" type="submit">Set new password</button>
+    </form>
+    <p id="auth-msg" class="small" role="status" hidden></p>
+    <p id="auth-error" class="error" role="alert" hidden></p>
+  </div>
+</dialog>
+
+<!-- ============ Profile / progress ============ -->
+<dialog id="dlg-profile" aria-labelledby="profile-title">
+  <form method="dialog" class="dlg-head"><h2 id="profile-title">Your progress</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body" id="profile-body"></div>
+</dialog>
+
+<!-- ============ Leaderboard ============ -->
+<dialog id="dlg-saved" aria-labelledby="saved-title">
+  <form method="dialog" class="dlg-head"><h2 id="saved-title">saved notes</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body"><p class="small">Notes you've bookmarked. Only you can see this list.</p><div id="saved-list" aria-live="polite"></div></div>
+</dialog>
+
+<dialog id="dlg-user" aria-labelledby="user-title">
+  <form method="dialog" class="dlg-head"><h2 id="user-title">profile</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body" id="user-body"></div>
+</dialog>
+
+<dialog id="dlg-leaderboard" aria-labelledby="lb-title">
+  <form method="dialog" class="dlg-head"><h2 id="lb-title">★ Leaderboard</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body" id="lb-body"></div>
+</dialog>
+
+<!-- ============ About ============ -->
+<dialog id="dlg-note" aria-labelledby="note-title">
+  <form method="dialog" class="dlg-head"><h2 id="note-title">a note on the wall</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body">
+    <div id="note-view"></div>
+    <div id="report-form" hidden>
+      <fieldset class="reasons" aria-label="Why are you reporting this note?">
+        <legend class="fonts-label">why are you reporting it?</legend>
+        <label><input type="radio" name="reason" value="hateful"> hateful or threatening</label>
+        <label><input type="radio" name="reason" value="harassment"> bullying or harassment</label>
+        <label><input type="radio" name="reason" value="sexual"> sexual or graphic</label>
+        <label><input type="radio" name="reason" value="personal_info"> shares someone's personal info</label>
+        <label><input type="radio" name="reason" value="spam"> spam or ads</label>
+        <label><input type="radio" name="reason" value="other"> something else</label>
+      </fieldset>
+      <label for="report-detail">anything a moderator should know? <small>(optional)</small></label>
+      <input id="report-detail" maxlength="200" autocomplete="off">
+      <p id="report-error" class="error" role="alert" hidden></p>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="userlink" id="note-author" hidden></button>
+    <button type="button" class="btn" id="note-like" aria-pressed="false" aria-label="Like this note"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span id="like-count">0</span></button>
+    <button type="button" class="btn" id="note-save" aria-pressed="false" aria-label="Save this note"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span class="lbl">save</span></button>
+    <button type="button" class="btn" id="report-open">⚑ report this note</button>
+    <button type="button" class="btn" id="report-back" hidden>back</button>
+    <button type="button" class="btn primary" id="report-send" hidden>send report</button>
+    <button type="button" class="btn" id="note-close">close</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-about" aria-labelledby="about-title">
+  <form method="dialog" class="dlg-head"><h2 id="about-title">How The Wall works</h2><button class="x" aria-label="Close">×</button></form>
+  <div class="dlg-body prose">
+    <p>The Wall is a shared canvas of sticky notes left by Blind Eye visitors. Drag to explore, scroll or pinch to zoom, then leave a note of your own, typed (75 characters) or drawn.</p>
+    <ul>
+      <li><b>One note per hour.</b> Make it count.</li>
+      <li><b>Stick it near the others.</b> New notes have to land within reach of an existing one, so the wall grows outward from the middle.</li>
+      <li><b>Unlock fonts</b> as your notes get approved: 1, 3, 5, 10 and 15 notes unlock new typefaces.</li>
+      <li><b>Drawings and anything unusual are reviewed</b> by a human before they appear. Hateful, threatening or abusive notes aren't allowed.</li>
+      <li><b>18+ toggle.</b> Notes marked 18+ (swearing) stay hidden (the server doesn't even send them) until you turn on the 18+ button. It's a display preference, not age verification.</li>
+      <li><b>See something wrong?</b> Tap any note to look closer. You can like it, save it to your saved list, or report it. A moderator will review it, and a note that several people report is pulled down until it's checked.</li>
+      <li><b>Accounts are optional.</b> Make one to keep progress across devices and join the leaderboard.</li>
+    </ul>
+    <p id="about-closing" class="small"></p>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="board.js" defer></script>
+</body>
+</html>
