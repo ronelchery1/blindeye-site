@@ -3,6 +3,9 @@
 # Roll out in this order: 1) deploy with the Content-Security-Policy-Report-Only line below, 2) browse the whole site with the browser
 # console open and fix anything it reports, 3) only then rename that line to Content-Security-Policy.
 # If you later move the Worker to your own domain (recommended), replace the workers.dev address in BOTH places it appears.
+# The Wall (/board/) needs these, which is why they are listed above: board-api.blindeye.cc (its API and note images),
+# fonts.googleapis.com + fonts.gstatic.com (the 26 unlockable note fonts), challenges.cloudflare.com (Turnstile).
+# Without them, switching this to enforcing mode silently breaks the board.
 
 /*
   X-Content-Type-Options: nosniff
@@ -11,7 +14,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Resource-Policy: same-site
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.shopify.com https://blindeyecc.myshopify.com https://media.blindeye.cc https://api.blindeye.cc https://drive.google.com https://*.googleusercontent.com https://i.ytimg.com https://i.vimeocdn.com; media-src 'self' data: blob: https://media.blindeye.cc https://api.blindeye.cc; font-src 'self' data:; connect-src 'self' https://blindeyecc.myshopify.com https://blind-eye-submissions-api.ronelcheryjr.workers.dev https://media.blindeye.cc; frame-src 'self' blob: about: https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://blindeyecc.myshopify.com
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://board-api.blindeye.cc https://cdn.shopify.com https://blindeyecc.myshopify.com https://media.blindeye.cc https://api.blindeye.cc https://drive.google.com https://*.googleusercontent.com https://i.ytimg.com https://i.vimeocdn.com; media-src 'self' data: blob: https://media.blindeye.cc https://api.blindeye.cc; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://board-api.blindeye.cc https://blindeyecc.myshopify.com https://blind-eye-submissions-api.ronelcheryjr.workers.dev https://media.blindeye.cc; frame-src 'self' blob: about: https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://blindeyecc.myshopify.com
 
 # The media files are long-lived and never change name, so they can be cached hard (this is speed, not security).
 /assets/*
