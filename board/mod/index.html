@@ -32,6 +32,7 @@
     <div class="tabs" role="tablist" aria-label="Moderation sections" id="modtabs">
       <button role="tab" aria-selected="true" data-tab="queue">Queue</button>
       <button role="tab" aria-selected="false" data-tab="reports" tabindex="-1">Reports <span id="rep-count"></span></button>
+      <button role="tab" aria-selected="false" data-tab="users" tabindex="-1">Users</button>
       <button role="tab" aria-selected="false" data-tab="settings" tabindex="-1">Settings</button>
       <button role="tab" aria-selected="false" data-tab="logs" tabindex="-1">Logs</button>
     </div>
@@ -47,6 +48,15 @@
       </form>
       <div id="queue" class="cards" aria-live="polite"></div>
       <div class="pager"><button id="prev" class="btn">← Prev</button><span id="pageno"></span><button id="next" class="btn">Next →</button></div>
+    </div>
+
+    <div id="tab-users" hidden>
+      <form id="usr-filter" class="filters" onsubmit="return false">
+        <label>Find account <input id="usr-q" type="search" placeholder="username or display name" maxlength="40" autocomplete="off"></label>
+        <button class="btn" id="usr-search" type="submit">Search</button>
+      </form>
+      <p class="meta">Both flags show the Blind Eye mark beside the name and unlock every font, colour and feature. Neither grants access to this desk &mdash; that stays with the moderator access code.</p>
+      <div id="users" class="cards" aria-live="polite"></div>
     </div>
 
     <div id="tab-reports" hidden>

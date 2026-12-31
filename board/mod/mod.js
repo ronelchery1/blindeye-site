@@ -57,7 +57,8 @@ $('#logout').onclick = async () => { await api('/mod/logout', { method: 'POST', 
 
 for (const b of $$('#modtabs [role=tab]')) b.onclick = () => {
   $$('#modtabs [role=tab]').forEach((x) => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
-  for (const t of ['queue', 'reports', 'settings', 'logs']) $('#tab-' + t).hidden = t !== b.dataset.tab;
+  for (const t of ['queue', 'reports', 'users', 'settings', 'logs']) $('#tab-' + t).hidden = t !== b.dataset.tab;
+  if (b.dataset.tab === 'users') loadUsers();
   if (b.dataset.tab === 'logs') loadLogs();
   if (b.dataset.tab === 'reports') loadReports();
 };
@@ -118,6 +119,58 @@ async function resolve(id, action) {
   try { await api(`/mod/reports/${id}/resolve`, { method: 'POST', body: { action } }); toast(action === 'dismiss' ? 'Dismissed — note stays up.' : 'Note removed.', 'good'); loadReports(); loadStats(); }
   catch (e) { toast(e.message, 'bad'); }
 }
+/**
+ * Users tab: grant or remove the two account flags.
+ *   moderator  - moderator designation
+ *   badge      - recognised member
+ * Both show the mark and unlock everything; neither opens this desk.
+ */
+async function loadUsers() {
+  const box = $('#users'); box.textContent = 'Loading…';
+  const term = $('#usr-q').value.trim();
+  try {
+    const r = await api(`/mod/users?q=${encodeURIComponent(term)}`);
+    box.textContent = '';
+    if (!r.users.length) {
+      box.append(el('p', { text: term ? 'No account matches that.' : 'Nobody carries a flag yet. Search for an account to grant one.' }));
+      return;
+    }
+    for (const u of r.users) box.append(userCard(u));
+  } catch (e) {
+    box.textContent = '';
+    if (e.status === 401) location.reload(); else box.append(el('p', { class: 'error', text: e.message }));
+  }
+}
+
+function userCard(u) {
+  const row = (label, key, on, note) => {
+    const btn = el('button', {
+      class: `btn ${on ? 'danger' : 'good'}`,
+      text: on ? `Remove ${label}` : `Grant ${label}`,
+      onclick: async () => {
+        btn.disabled = true;
+        try {
+          const r = await api('/mod/users/flags', { method: 'POST', body: { username: u.username, [key]: !on } });
+          toast(`${r.user.username}: ${label} ${r.user[key] ? 'granted' : 'removed'}`, 'good');
+          loadUsers();
+        } catch (e) { toast(e.message, 'error'); btn.disabled = false; }
+      },
+    });
+    return el('div', { class: 'acts' },
+      el('span', { class: on ? 'flag' : 'flag soft', text: `${label}: ${on ? 'yes' : 'no'}` }),
+      btn,
+      el('span', { class: 'meta', text: note }));
+  };
+  return el('article', { class: 'card' },
+    el('div', {}, el('b', { text: u.username }), ' ',
+      el('span', { class: 'meta', text: u.display_name !== u.username ? u.display_name : '' })),
+    el('div', { class: 'meta', text: `${u.approved} approved note${u.approved === 1 ? '' : 's'}` }),
+    row('moderator', 'is_mod', u.is_mod, 'account flag only'),
+    row('badge', 'is_badged', u.is_badged, 'recognised member'));
+}
+
+$('#usr-filter').addEventListener('submit', (e) => { e.preventDefault(); loadUsers(); });
+
 async function loadReports() {
   const box = $('#reports'); box.textContent = 'Loading…';
   try {
