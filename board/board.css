@@ -424,3 +424,27 @@ input::placeholder, textarea::placeholder { text-transform: lowercase; }
   .zoom .btn { min-width: 40px; }
 }
 @media (hover: none) { .btn:hover, .fontbtn:hover { filter: none; } }
+
+/* ---------- site cursors ----------
+   The same pixel cursors the rest of blindeye.cc uses, copied verbatim from
+   index.html. All three are white-filled with a black outline, so they stay
+   visible on the light (#faf6ea / #fff) and dark (#0c0c0c) wall alike. */
+:root{--cur-arrow:image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAAjklEQVR42s3USwrAIAwE0Ezx/leebhSklBqtEyO48/cyqpkZa5e0y8St30AiiROQNJLbJaEZSCTxgt2Sc4JdkvOCv5I8glVJPsGsJK/AK8kvGEnkgrI6EcAQlUPQTlrr+zrk6EtGq9XzhF2N0dfUMS5WUD5uB1I9tGEG3lsxm0VoBlBsEJLB8gfqWUsuuAGjal4I6m5tzgAAAABJRU5ErkJggg==") 1x,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABICAYAAACwc3YrAAAAxElEQVR42u2byw6AMAjAwPj/v4xnHwfnBgNX7h6atGGLqiJich6VQrNJ8QFg9uhDA1KpCRQCYHQDZuckVDV1EygEgHcDtweSNYFCAEQ3kK0JFAJgdgOzm0AhALI1EN0ECgGQvQHvJlAIgGoNjG4ChQCo3kBvEygEwN8aaG0ChQDonD2B061jKARApgauTn/YI9yJASh1FnpxXg9974xCAHjvAb4XAmC1PTD6rOK9F1AIAIc9wP8DAKy2B6Jn6N5BIQA65wAKkDiTLy7PDAAAAABJRU5ErkJggg==") 2x) 0 0,auto;--cur-hand:image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAlUlEQVR42u1YQQ7AIAizZv//Mjvs5KYylQkscNPEAKUWFIk3uq2RBC0nZQOXOVEJAABRJNQRiAAigGPhrIg++EWgog80oTW+OTCLDMz2glak3Z4wum8SAa7rVTMadmQVgdxj82rW7iYikqi1aw7gChSPGxDzwBe1N60DW7nwXw68fUGZHsu3cCEeJqb/B1qzoqgPdQROpZErZxr45MoAAAAASUVORK5CYII=") 1x,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABICAYAAABGOvOzAAAA4UlEQVR42u3bQQ6EIBAFUXoy978y7mchYRBswuutRkOF+jYQo4xXbVyPkrg+5fAC4HQAMep8rfcREBGpM4ECAAAAAAAAAAAAAAAcWt8X3plq/4ACAMiAxQHQ3j+onY8MMwAAALbqA1ZnRpgBAADQ5UevU0PnBLPvlwEUAKDp8+hZX5ej0wckAygAwNS1wK/jrUwwAwAAYO+1wNvfdX0ABQBYngFbZ4IMoAAAc9cCuztvBgAAwP++ZOwLZAAFADirD3j6HyQKAKAPGK6lfYEMoAAAAAAAAAB5+4DdxkABAA6vC9ITNJwRIRqUAAAAAElFTkSuQmCC") 2x) 8 0,pointer;--cur-text:image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAgCAYAAAAi7kmXAAAATUlEQVR42mNkYGD4z0AGYGIgE7DAGP//E2cxIyMjZTYy4vIjzAUwG6jqR3Qj/+NxHeU2jmoc1TiqcSRrZCGhJP9PFRvh5erAl+Q0C1UAqnIQPojXJvIAAAAASUVORK5CYII=") 1x,url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAABACAYAAAAJQRcYAAAAaklEQVR42u3YMQ6AMAxDURv1/lc2exhQUQkq+h67PClullhS1JhDzfk/OOpDsrZS23T4bjy7h7Xj2hEj/WQP70rIg39Bh4CAgICAgICAgICAgICAgIBzGVp/8w4dtuZyL+XmvX+HjHQ78ATROxB+JWMpDQAAAABJRU5ErkJggg==") 2x) 6 16,text}
+@supports not (cursor:image-set(url("data:image/gif;base64,R0lGODlhAQABAAAAACw=") 1x) 0 0,auto){:root{--cur-arrow:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAAjklEQVR42s3USwrAIAwE0Ezx/leebhSklBqtEyO48/cyqpkZa5e0y8St30AiiROQNJLbJaEZSCTxgt2Sc4JdkvOCv5I8glVJPsGsJK/AK8kvGEnkgrI6EcAQlUPQTlrr+zrk6EtGq9XzhF2N0dfUMS5WUD5uB1I9tGEG3lsxm0VoBlBsEJLB8gfqWUsuuAGjal4I6m5tzgAAAABJRU5ErkJggg==") 0 0,auto;--cur-hand:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAlUlEQVR42u1YQQ7AIAizZv//Mjvs5KYylQkscNPEAKUWFIk3uq2RBC0nZQOXOVEJAABRJNQRiAAigGPhrIg++EWgog80oTW+OTCLDMz2glak3Z4wum8SAa7rVTMadmQVgdxj82rW7iYikqi1aw7gChSPGxDzwBe1N60DW7nwXw68fUGZHsu3cCEeJqb/B1qzoqgPdQROpZErZxr45MoAAAAASUVORK5CYII=") 8 0,pointer;--cur-text:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAgCAYAAAAi7kmXAAAATUlEQVR42mNkYGD4z0AGYGIgE7DAGP//E2cxIyMjZTYy4vIjzAUwG6jqR3Qj/+NxHeU2jmoc1TiqcSRrZCGhJP9PFRvh5erAl+Q0C1UAqnIQPojXJvIAAAAASUVORK5CYII=") 6 16,text}}
+html { cursor: var(--cur-arrow); }
+button, select, summary, label,
+input[type=checkbox], input[type=radio], input[type=range], input[type=button],
+input[type=submit], input[type=reset], input[type=file] { cursor: var(--cur-arrow); }
+a:any-link, [role=link] { cursor: var(--cur-hand); }
+input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type=number],[type=tel],:not([type])),
+textarea, [contenteditable=true] { cursor: var(--cur-text); }
+
+/* board controls that asked for the generic pointer now get the site hand */
+.btn, .swatch, .fontbtn, .ink, .note, .issueCard, .userlink,
+#stage, .lbrow, [data-note-id] { cursor: var(--cur-hand); }
+
+/* the two states where a plain pointer would lose real information:
+   actively dragging the wall, and placing a note. */
+#stage.dragging { cursor: grabbing; }
+#stage.placing  { cursor: crosshair; }
+#draw-canvas    { cursor: crosshair; }
