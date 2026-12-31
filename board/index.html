@@ -3,11 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Wall — Blind Eye</title>
-<meta name="description" content="A shared wall of sticky notes. Leave a thought, a message or a drawing — a limited-time Blind Eye community experience.">
-<meta name="theme-color" content="#000000">
-<script>try{var t=localStorage.getItem("wall-theme");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
-<link rel="icon" href="data:,">
+<title>The Wall | Blind Eye</title>
+<meta name="description" content="Start the New Year by leaving your mark. Share a wish, resolution, message, or random thought on The Wall, Blind Eye's interactive community sticky-note board.">
+<link rel="canonical" href="https://blindeye.cc/board/">
+<meta name="theme-color" content="#faf6ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blind Eye Creative Collective">
+<meta property="og:title" content="The Wall | Leave Something Behind.">
+<meta property="og:description" content="A new year, a blank wall, and something worth saying. Leave a note, share a thought, and see what everyone else has to say.">
+<meta property="og:url" content="https://blindeye.cc/board/">
+<meta property="og:image" content="https://blindeye.cc/assets/preview-board.jpg">
+<meta property="og:image:secure_url" content="https://blindeye.cc/assets/preview-board.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Wall — Blind Eye's community sticky-note board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Wall | Leave Something Behind.">
+<meta name="twitter:description" content="A new year, a blank wall, and something worth saying. Leave a note, share a thought, and see what everyone else has to say.">
+<meta name="twitter:image" content="https://blindeye.cc/assets/preview-board.jpg">
+
+<!-- Light mode is the default. Dark only when the visitor has chosen it here. -->
+<script>try{if(localStorage.getItem("wall-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Note fonts (one per unlock tier). Self-host these later if you'd rather not use Google Fonts. -->
@@ -15,11 +38,13 @@
 <link rel="stylesheet" href="board.css">
 </head>
 <body>
+<!-- receives the white wipe from the main menu and clears it -->
+<div id="wall-enter" aria-hidden="true"></div>
 <a class="skip" href="#stage">Skip to the wall</a>
 
 <div id="app">
   <header class="bar top">
-    <a class="back" href="/" aria-label="Back to the main Blind Eye site">←<span class="lbl"> Blind Eye</span></a>
+    <a class="back" href="/" aria-label="Back to the main Blind Eye site">←<span class="lbl"><img class="brandmark bm-light" src="logo-light.png" alt="Blind Eye" width="730" height="220"><img class="brandmark bm-dark" src="logo-dark.png" alt="" aria-hidden="true" width="730" height="220"></span></a>
     <h1 class="title">THE WALL</h1>
     <nav class="actions" aria-label="Board menu">
       <button id="btn-about" class="btn icon" aria-label="How The Wall works" title="How it works">?</button>
