@@ -333,6 +333,7 @@ function detectLab() {
 function renderChrome() {
   const st = S.state, v = st.viewer;
   $('#account-label').textContent = v.user ? v.user.username : 'sign in'; $('#account-label').classList.toggle('keepcase', !!v.user);
+  if (v.user?.is_mod) $('#account-label').append(modMark());
   $('#btn-account').setAttribute('aria-label', v.user ? `Account: ${v.user.username}` : 'Sign in or create an account');
   const m = $('#btn-mature'); m.setAttribute('aria-checked', String(st.mature));
   const b = $('#banner');
@@ -375,7 +376,9 @@ function openNote(id) {
   $('#report-open').hidden = mine;
   setReact({ likes: null, liked: false, saved: false });
   api(`/notes/${id}/stats`).then((r) => { if (viewing === id) setReact(r); }).catch(() => {});
-  const au = $('#note-author'); au.hidden = !n.author; au.textContent = n.author || ''; au.setAttribute('aria-label', n.author ? `View ${n.author}'s profile` : '');
+  const au = $('#note-author'); au.hidden = !n.author; au.textContent = n.author || '';
+  if (n.author && n.author_mod) au.append(modMark());
+  au.setAttribute('aria-label', n.author ? `View ${n.author}'s profile` : '');
   dlgNote.showModal();
 }
 function openNearest() {
@@ -447,7 +450,7 @@ async function openUser(name) {
     const u = await api(`/users/${encodeURIComponent(name)}`);
     const label = (id) => S.state?.badges.find((b) => b.id === id)?.label || id;
     body.replaceChildren(
-      el('h3', { class: 'uname', text: u.username }),
+      el('h3', { class: 'uname' }, u.username, u.is_mod ? modMark() : null),
       u.display_name && u.display_name !== u.username ? el('p', { class: 'small', text: u.display_name }) : null,
       el('p', {}, `${u.count} approved note${u.count === 1 ? '' : 's'}`, ` · ${u.likes || 0} like${u.likes === 1 ? '' : 's'}`, u.rank ? ` · ranked #${u.rank}` : ''),
       u.badges.length ? el('div', {}, u.badges.map((id) => el('span', { class: 'badge', text: label(id) }))) : el('p', { class: 'small', text: 'No badges yet.' }));
@@ -909,12 +912,12 @@ $('#form-reset').onsubmit = (e) => { e.preventDefault(); submitAuth(e.target, '/
 
 // ================= profile / progress =================
 const dlgProfile = $('#dlg-profile');
-function openProfile() { renderProfile(); if (!dlgProfile.open) dlgProfile.showModal(); loadMyNotes(true); }
+function openProfile() { renderProfile(); if (!dlgProfile.open) dlgProfile.showModal(); loadMyNotes(true); loadAccount(); }
 $('#progress-chip').onclick = openProfile;
 function renderProfile() {
   const st = S.state, v = st.viewer, body = $('#profile-body'); body.textContent = '';
   $('#profile-title').textContent = v.user ? 'Your profile' : 'Your progress';
-  if (v.user) body.append(el('p', {}, el('b', { text: v.user.display_name }), el('span', { class: 'small keepcase', text: `  @${v.user.username}` })));
+  if (v.user) body.append(el('p', {}, el('b', { text: v.user.display_name }), el('span', { class: 'small keepcase', text: `  @${v.user.username}` }), v.user.is_mod ? modMark() : null));
   else body.append(el('p', { class: 'small', text: 'You’re posting anonymously. Your progress is tied to this browser.' }),
     el('button', { class: 'btn primary', onclick: () => { dlgProfile.close(); openAuth('register'); }, text: 'Create an account to keep it everywhere' }));
 
@@ -945,6 +948,8 @@ function renderProfile() {
       catch (e) { msg.textContent = e.message; }
     } }), msg));
 
+  accountSection(body);
+
   if (v.claimable) {
     const pw = el('input', { type: 'password', id: 'pf-claim-pw', autocomplete: 'current-password' });
     const cm = el('p', { class: 'small', role: 'status' });
@@ -963,6 +968,76 @@ function renderProfile() {
     dlgProfile.close(); await refreshState(); await loadView(true); toast('Signed out.');
   } })));
 }
+/**
+ * Username / email / password changes. Each posts its own endpoint and each
+ * re-asks for the current password, which is what the API requires: a borrowed
+ * session shouldn't be able to rename the account or move its recovery address.
+ */
+function accountSection(body) {
+  const wrap = el('div', { class: 'sect' }, el('h3', { text: 'Account' }));
+  wrap.append(el('p', { class: 'small', id: 'acct-current', text: 'Loading\u2026' }));
+
+  const row = (title, fields, path, bodyFn, okMsg, after) => {
+    const pw = el('input', { type: 'password', autocomplete: 'current-password' });
+    const msg = el('p', { class: 'small', role: 'status' });
+    const btn = el('button', { class: 'btn', type: 'button', text: 'Save' });
+    btn.onclick = async () => {
+      msg.className = 'small'; msg.textContent = ''; btn.disabled = true;
+      try {
+        await api(path, { method: 'POST', body: { ...bodyFn(), current_password: pw.value } });
+        pw.value = ''; if (after) after();
+        // a successful save re-renders the profile (renderChrome), which would wipe an
+        // inline message - so success goes to the toast, and only errors stay inline.
+        toast(okMsg, 'good');
+        await refreshState(true);
+        await loadAccount();
+      } catch (e) {
+        msg.className = 'error'; msg.textContent = e.message;
+      } finally { btn.disabled = false; }
+    };
+    return el('details', { class: 'acct-row' },
+      el('summary', { text: title }),
+      ...fields,
+      el('label', {}, 'Current password', pw),
+      btn, msg);
+  };
+
+  const uIn = el('input', { maxlength: 20, autocomplete: 'off', spellcheck: 'false' });
+  const eIn = el('input', { type: 'email', autocomplete: 'off' });
+  const pIn = el('input', { type: 'password', autocomplete: 'new-password' });
+
+  wrap.append(
+    row('Change username', [el('label', {}, 'New username', uIn,
+        el('span', { class: 'small', text: '3\u201320 letters, numbers or underscores. Your notes and leaderboard spot follow the new name; old profile links stop working.' }))],
+      '/auth/change-username', () => ({ username: uIn.value }),
+      'Username updated.', () => { uIn.value = ''; }),
+
+    row('Change email', [el('label', {}, 'New email', eIn,
+        el('span', { class: 'small', text: 'Only used for password resets. We\u2019ll tell the old address it changed.' }))],
+      '/auth/change-email', () => ({ email: eIn.value }),
+      'Email updated.', () => { eIn.value = ''; }),
+
+    row('Change password', [el('label', {}, 'New password', pIn,
+        el('span', { class: 'small', text: 'At least 10 characters. Your other devices get signed out.' }))],
+      '/auth/change-password', () => ({ password: pIn.value }),
+      'Password updated \u2014 other devices signed out.', () => { pIn.value = ''; }),
+  );
+  body.append(wrap);
+}
+
+/** Current username + email, fetched only when the profile is open (never in /state). */
+async function loadAccount() {
+  const n = $('#acct-current');
+  if (!n || !S.state?.viewer.user) return;
+  try {
+    const r = await api('/me/account');
+    n.textContent = '';
+    n.append(el('span', { class: 'keepcase', text: '@' + r.username }), ' \u00b7 ', r.email);
+  } catch {
+    n.textContent = '';
+  }
+}
+
 let myBefore = null;
 async function loadMyNotes(reset) {
   const list = $('#mynotes'); if (!list || !S.state?.viewer.user) return;
@@ -982,6 +1057,15 @@ async function loadMyNotes(reset) {
   } catch (e) { list.append(el('p', { class: 'error', text: e.message })); }
 }
 
+/** The Blind Eye mark that follows a moderator's name. Two files, swapped by
+ *  theme, so it reads on the cream wall and the near-black one alike. */
+function modMark() {
+  return el('img', {
+    class: 'modmark', src: 'mod-light.png', width: 62, height: 64,
+    alt: 'Blind Eye moderator', title: 'Blind Eye moderator',
+  });
+}
+
 // ================= leaderboard =================
 const dlgLb = $('#dlg-leaderboard');
 $('#btn-leaderboard').onclick = () => { dlgLb.showModal(); loadLeaderboard(1); };
@@ -999,8 +1083,8 @@ async function loadLeaderboard(page) {
       const mine = S.state?.viewer.user && e.username === S.state.viewer.user.username;
       list.append(el('div', { class: `lbrow${e.rank <= 3 ? ` r${e.rank}` : ''}${mine ? ' me' : ''}`, role: 'listitem' },
         el('div', { class: 'rank', text: `#${e.rank}` }),
-        el('div', { class: 'u' }, e.username, el('small', { text: e.display_name !== e.username ? `  ${e.display_name}` : '' }), el('div', {}, rowBadges(e))),
-        el('div', { class: 'c', text: String(e.count) })));
+        el('div', { class: 'u' }, e.username, e.is_mod ? modMark() : null, el('small', { text: e.display_name !== e.username ? `  ${e.display_name}` : '' }), el('div', {}, rowBadges(e))),
+        el('div', { class: 'c' }, el('b', { text: String(e.count) }), el('span', { class: 'cl', text: e.count === 1 ? 'post' : 'posts' }))));
     }
     body.append(list);
     if (me.me) body.append(el('p', { class: 'small', text: `You’re ranked #${me.me.rank} with ${me.me.count} approved notes.` }));

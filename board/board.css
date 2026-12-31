@@ -185,7 +185,13 @@ legend, .fonts-label { font: 13px var(--ui-font); padding: 0; margin-bottom: 4px
 /* leaderboard */
 .lbrow { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid #d8d3c2; }
 .lbrow .rank { font: 15px var(--ui-font); text-align: center; } .lbrow .u { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lbrow .u small { font-weight: 400; color: var(--navy-soft); }
-.lbrow .c { font: 15px var(--ui-font); } .lbrow.me { background: var(--surface-2); }
+.lbrow .c { font: 15px var(--ui-font); text-align: center; line-height: 1.1; }
+.lbrow .c b { display: block; font-size: 17px; }
+.lbrow .c .cl { display: block; font-size: 10px; letter-spacing: .06em; opacity: .75; }
+/* the "me" highlight must not cover a top-three bar: those rows set their own
+   bright background and black text, and overriding only the background left
+   black-on-charcoal in dark mode. */
+.lbrow.me:not(.r1):not(.r2):not(.r3) { background: var(--surface-2); }
 .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font: 13px var(--ui-font); }
 
 /* toasts */
@@ -270,7 +276,7 @@ html[data-theme='dark'] {
 html[data-theme='dark'] .skip, html[data-theme='dark'] .btn.primary { color: #000; }
 html[data-theme='dark'] .ink { border-color: #000; }
 html[data-theme='dark'] .link { color: #7fb0ff; }
-html[data-theme='dark'] .lbrow.me { background: var(--surface-2); }
+html[data-theme='dark'] .lbrow.me:not(.r1):not(.r2):not(.r3) { background: var(--surface-2); }
 html[data-theme='dark'] .mynote { border-bottom-color: #333; }
 html[data-theme='dark'] .note { box-shadow: 0 1px 1px rgba(0,0,0,.5), 3px 6px 12px rgba(0,0,0,.6); }
 
@@ -448,3 +454,31 @@ textarea, [contenteditable=true] { cursor: var(--cur-text); }
 #stage.dragging { cursor: grabbing; }
 #stage.placing  { cursor: crosshair; }
 #draw-canvas    { cursor: crosshair; }
+
+/* ---------- account settings rows ---------- */
+.acct-row { border: 2px solid var(--navy); border-radius: 3px; margin: 8px 0; background: var(--surface); }
+.acct-row > summary { padding: 9px 11px; font-weight: 700; font-size: 14px; list-style: none; }
+.acct-row > summary::-webkit-details-marker { display: none; }
+.acct-row > summary::after { content: '+'; float: right; font-weight: 700; }
+.acct-row[open] > summary::after { content: '\2212'; }
+.acct-row > summary:hover { background: var(--surface-2); }
+.acct-row > :not(summary) { margin: 0 11px; }
+.acct-row > label { display: block; margin-top: 8px; }
+.acct-row > label .small { display: block; font-weight: 400; margin-top: 3px; }
+.acct-row > .btn { margin: 10px 11px; }
+.acct-row > p { margin: 0 11px 10px; }
+.acct-ok { color: #1d6b3a; font-weight: 600; }
+html[data-theme='dark'] .acct-ok { color: #6fd392; }
+
+/* ---------- moderator mark ---------- */
+.modmark {
+  height: 1em; width: auto; vertical-align: -0.15em;
+  margin-left: .35em; flex: none; display: inline-block;
+}
+html[data-theme='dark'] .modmark { content: url('mod-dark.png'); }
+/* top-three leaderboard bars are light even in dark mode, so the mark there
+   stays the dark artwork. */
+html[data-theme='dark'] .lbrow.r1 .modmark,
+html[data-theme='dark'] .lbrow.r2 .modmark,
+html[data-theme='dark'] .lbrow.r3 .modmark { content: url('mod-light.png'); }
+.uname .modmark { height: .9em; }
