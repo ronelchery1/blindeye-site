@@ -79,7 +79,7 @@ function contentBox() {
 function limits() {
   const b = contentBox(), pad = 500;
   const w = b.maxX - b.minX + 2 * pad, h = b.maxY - b.minY + 2 * pad;
-  return { b, minScale: clamp(Math.min(S.vw / w, S.vh / h), 0.12, 0.7), maxScale: 2.5 };
+  return { b, minScale: clamp(Math.min(S.vw / w, S.vh / h) * 0.5, 0.05, 0.35), maxScale: 5 };
 }
 function clampView() {
   const v = S.view, L = limits();
