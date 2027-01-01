@@ -38,3 +38,18 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { text
   #logtable { display: block; overflow-x: auto; white-space: nowrap; }
   #code, #closing-input { font-size: 16px; min-height: 44px; }
 }
+
+/* ---------- Activity tab: posts-per-day chart ---------- */
+#act-chart { width: 100%; overflow-x: auto; }
+.actsvg { width: 100%; min-width: 520px; height: auto; display: block; font: 11px system-ui, sans-serif; }
+.actsvg .grid { stroke: currentColor; opacity: .12; }
+.actsvg .ax { fill: currentColor; opacity: .65; }
+.actsvg .val { fill: currentColor; font-weight: 700; font-size: 10px; }
+.actsvg .bar.ok, .act-key .k-ok { fill: #2e8b57; background: #2e8b57; }
+.actsvg .bar.pend, .act-key .k-pend { fill: #e0a400; background: #e0a400; }
+.actsvg .bar.no, .act-key .k-no { fill: #b3261e; background: #b3261e; }
+.actsvg .today { fill: currentColor; opacity: .06; pointer-events: none; }
+.actsvg .hit { fill: transparent; cursor: pointer; outline: none; }
+.actsvg .hit:hover, .actsvg .hit:focus { fill: currentColor; fill-opacity: .07; }
+.act-key .k { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.act-key .k:first-child { margin-left: 0; }
