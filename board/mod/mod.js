@@ -57,8 +57,9 @@ $('#logout').onclick = async () => { await api('/mod/logout', { method: 'POST', 
 
 for (const b of $$('#modtabs [role=tab]')) b.onclick = () => {
   $$('#modtabs [role=tab]').forEach((x) => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
-  for (const t of ['queue', 'reports', 'users', 'settings', 'logs']) $('#tab-' + t).hidden = t !== b.dataset.tab;
+  for (const t of ['queue', 'reports', 'users', 'activity', 'settings', 'logs']) $('#tab-' + t).hidden = t !== b.dataset.tab;
   if (b.dataset.tab === 'users') loadUsers();
+  if (b.dataset.tab === 'activity') loadActivity();
   if (b.dataset.tab === 'logs') loadLogs();
   if (b.dataset.tab === 'reports') loadReports();
 };
@@ -218,4 +219,51 @@ async function loadLogs() {
 $('#lprev').onclick = () => { logPage--; loadLogs(); }; $('#lnext').onclick = () => { logPage++; loadLogs(); };
 boot();
 window.__mod = { etInputToUtc, utcToEtInput };
+/**
+ * Activity tab: posts per day, Dec 31 to Feb 1 (Eastern), as a stacked bar chart
+ * drawn in plain SVG. Hover or tap a bar for that day's numbers.
+ */
+async function loadActivity() {
+  const box = $('#act-chart'); box.textContent = 'Loading…';
+  let r;
+  try { r = await api('/mod/stats/daily'); } catch (e) { box.textContent = e.message; return; }
+  const days = r.days, NS = 'http://www.w3.org/2000/svg';
+  const W = 760, H = 260, L = 34, B = 30, T = 14, R = 8, pw = W - L - R, ph = H - T - B;
+  const max = Math.max(1, ...days.map((d) => d.total));
+  const step = max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : Math.ceil(max / 50) * 10;
+  const top = Math.ceil(max / step) * step, bw = pw / days.length;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'actsvg');
+  const add = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  for (let v = 0; v <= top; v += step) {
+    const y = T + ph - (v / top) * ph;
+    add('line', { x1: L, x2: W - R, y1: y, y2: y, class: 'grid' });
+    add('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', class: 'ax' }, String(v));
+  }
+  const today = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const label = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${mon[m - 1]} ${d}`; };
+  const tip = $('#act-sum'), base = tip.textContent;
+  days.forEach((d, i) => {
+    const x = L + i * bw + bw * 0.15, w = bw * 0.7;
+    let y = T + ph;
+    const no = (d.rejected || 0) + (d.deleted || 0);
+    for (const [n, cls] of [[d.approved || 0, 'ok'], [d.pending || 0, 'pend'], [no, 'no']]) {
+      if (!n) continue;
+      const h = (n / top) * ph; y -= h;
+      add('rect', { x, y, width: w, height: h, class: `bar ${cls}` });
+    }
+    if (d.total) add('text', { x: x + w / 2, y: y - 3, 'text-anchor': 'middle', class: 'val' }, String(d.total));
+    if (i % 4 === 0 || i === days.length - 1) add('text', { x: x + w / 2, y: H - 10, 'text-anchor': 'middle', class: 'ax' }, label(d.date));
+    if (d.date === today) add('rect', { x: L + i * bw, y: T, width: bw, height: ph, class: 'today' });
+    const hit = add('rect', { x: L + i * bw, y: T, width: bw, height: ph + B, class: 'hit', tabindex: 0 });
+    const say = `${label(d.date)}: ${d.total} post${d.total === 1 ? '' : 's'} (${d.approved || 0} approved, ${d.pending || 0} waiting, ${no} rejected/removed${d.drawings ? `, ${d.drawings} drawing${d.drawings === 1 ? '' : 's'}` : ''})`;
+    add('title', {}, say); hit.append(svg.lastChild);
+    const show = () => { tip.textContent = say; }, hide = () => { tip.textContent = base; };
+    hit.addEventListener('pointerenter', show); hit.addEventListener('focus', show);
+    hit.addEventListener('pointerleave', hide); hit.addEventListener('blur', hide);
+  });
+  const total = days.reduce((a, d) => a + d.total, 0);
+  box.replaceChildren(svg, el('p', { class: 'small', text: `${total} post${total === 1 ? '' : 's'} so far.` }));
+}
 })();

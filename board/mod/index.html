@@ -33,6 +33,7 @@
       <button role="tab" aria-selected="true" data-tab="queue">Queue</button>
       <button role="tab" aria-selected="false" data-tab="reports" tabindex="-1">Reports <span id="rep-count"></span></button>
       <button role="tab" aria-selected="false" data-tab="users" tabindex="-1">Users</button>
+      <button role="tab" aria-selected="false" data-tab="activity" tabindex="-1">Activity</button>
       <button role="tab" aria-selected="false" data-tab="settings" tabindex="-1">Settings</button>
       <button role="tab" aria-selected="false" data-tab="logs" tabindex="-1">Logs</button>
     </div>
@@ -62,6 +63,15 @@
     <div id="tab-reports" hidden>
       <form id="rep-filter" class="filters"><label>Show<select id="rep-status"><option value="open">Open reports</option><option value="dismissed">Dismissed</option><option value="actioned">Removed</option></select></label></form>
       <div id="reports" class="cards" aria-live="polite"></div>
+    </div>
+
+    <div id="tab-activity" hidden>
+      <div class="panel">
+        <h2>Posts per day</h2>
+        <p class="small" id="act-sum">Dec 31 – Feb 1, Eastern Time. Every note posted, whatever happened to it after.</p>
+        <div id="act-chart" role="img" aria-label="Bar chart of notes posted per day"></div>
+        <p class="small act-key"><span class="k k-ok"></span>approved <span class="k k-pend"></span>waiting for review <span class="k k-no"></span>rejected or removed</p>
+      </div>
     </div>
 
     <div id="tab-settings" hidden>
