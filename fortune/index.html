@@ -3431,8 +3431,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     });
   });
   // coming back from the wall (including bfcache) must not leave the wipe up
+  // (except while /?blvd is fading the street in out of that same white)
+  var blvdRevealing = false;
   window.addEventListener("pageshow", function(e){
-    if(wallFade){ cancelAnim(wallFade); wallFade.style.opacity = 0; }
+    if(wallFade && !blvdRevealing){ cancelAnim(wallFade); wallFade.style.opacity = 0; }
     if(e.persisted){
       wallActive = false;
       menuButtons.style.pointerEvents = "auto";
@@ -7649,6 +7651,10 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     exitStore().catch(function(err){ if(window.console) console.error("exit store error", err); });
   });
 
+  // blindeye.cc/?blvd opens straight onto the street (read before the line
+  // below drops the query string from the address bar)
+  var directBlvd = location.pathname === "/" && /(^|&)blvd([=&]|$)/.test(location.search.slice(1));
+
   // establish a known baseline so the first back-button press out of a
   // store has a real state object to land on
   try{ history.replaceState({ store: null }, "", location.pathname); }catch(e){}
@@ -8590,6 +8596,50 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
     document.documentElement.classList.remove("direct-store");   // the page's own pre-load hiding is no longer needed
   }
 
+  // arrived at blindeye.cc/?blvd (the "explore the blvd" button on The Wall):
+  // no intro screen, no main menu, straight onto the street. It fades in out of
+  // white, carrying on The Wall's own white crossover. Every storefront and the
+  // "return to main menu" link work exactly as after the normal fall-in.
+  function openBlvdDirect(){
+    blvdRevealing = true;
+    wallFade.style.opacity = 1;
+    document.documentElement.classList.remove("direct-blvd");
+    prepareBoulevardInstantly();
+    shopActive = true;                    // the street's "return to main menu" link only answers while this is set
+    try{ history.replaceState({ store: null }, "", "/"); }catch(e){}
+    setCartVisible(true);
+    updateJustShop();
+    promoPage("blvd", 900);
+
+    // no click has happened on this page yet, so the browser will not play
+    // sound: the first touch, click or key press starts the music and the street
+    var startSound = function(){
+      ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.removeEventListener(ev, startSound, true); });
+      try{
+        initAudioGraph();
+        if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+      }catch(e){}
+      startSiteMusic(0);
+      if(audBlvdAmbience.paused){
+        audBlvdAmbience.muted = audioMuted;
+        play(audBlvdAmbience);
+        volumeFade(audBlvdAmbience, 0, 1, 800);
+      }
+      swapAmbienceTrack(audBlvdAmbience);
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(function(ev){ document.addEventListener(ev, startSound, true); });
+
+    // lift the white once the street photo is actually there to show
+    var revealed = false;
+    var reveal = function(){
+      if(revealed) return;
+      revealed = true;
+      fade(wallFade, 1, 0, 700, "ease").then(function(){ blvdRevealing = false; });
+    };
+    if(blvdImg.complete && blvdImg.naturalWidth){ reveal(); }
+    else { blvdImg.addEventListener("load", reveal, { once: true }); setTimeout(reveal, 2500); }
+  }
+
   // arrived straight at blindeye.cc/luckycat (e.g. a shared link): walk
   // straight into Hidden Dragon with no intro/menu, then straight into the
   // lucky cat game, exactly as clicking the cat on the counter would
@@ -9048,6 +9098,8 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   else if(/^\/team\/?$/.test(location.pathname)){ openTeamDirect(); }
   // ...and on blindeye.cc/our-work they go straight into the Our Work archive
   else if(/^\/our-work\/?$/.test(location.pathname)){ openWorkDirect(); }
+  // ...and on blindeye.cc/?blvd (The Wall's "explore the blvd") they land straight on the street
+  else if(directBlvd){ openBlvdDirect(); }
 
 })();
 </script>
