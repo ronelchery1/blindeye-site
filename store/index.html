@@ -2795,7 +2795,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
 })();
 </script>
 <!-- audio elements (stored as aac-in-mp4 containers) -->
-<audio id="audSiteMusic" src="/assets/neptunes.mp3" loop preload="auto"></audio>
+<audio id="audSiteMusic" loop preload="none"></audio><!-- the site-wide Neptunes track was retired; this element stays silent so the code around it keeps working -->
 <audio id="audWind" src="/assets/81b313349218ae7ebd22c383374569df.mp4" loop preload="auto"></audio>
 <audio id="audFall" src="/assets/a6422f24b58b0c5b93d08485b9baab41.mp4" preload="auto"></audio>
 <audio id="audMeow1" src="/assets/110d4ba0688b31b6a569aa94af78e434.mp4" preload="auto"></audio>
@@ -3316,6 +3316,7 @@ input:is([type=text],[type=search],[type=email],[type=url],[type=password],[type
   // (play() rewinds a track to the start, so it is never used on this one.)
   function startSiteMusic(fadeMs){
     currentMusic.muted = audioMuted;
+    return; // the site-wide Neptunes track was retired: nothing plays here any more
     if(!audSiteMusic.paused) return;
     audSiteMusic.volume = fadeMs ? 0 : 1;
     var started = audSiteMusic.play(); if(started && started.catch){ started.catch(function(){}); }
