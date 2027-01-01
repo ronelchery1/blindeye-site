@@ -482,3 +482,34 @@ html[data-theme='dark'] .lbrow.r1 .modmark,
 html[data-theme='dark'] .lbrow.r2 .modmark,
 html[data-theme='dark'] .lbrow.r3 .modmark { content: url('mod-light.png'); }
 .uname .modmark { height: .9em; }
+
+/* ---------- profile: mod desk shortcut ---------- */
+.moddesk { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin: 2px 0 10px; }
+
+/* ---------- "while you wait" prompt ---------- */
+#dlg-wait { width: min(420px, calc(100vw - 20px)); }
+#dlg-wait .wait-line { font: 16px var(--ui-font); margin: 10px 0 4px; }
+#dlg-wait .wait-line b { font-variant-numeric: tabular-nums; }
+#dlg-wait .dlg-foot a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- phones: the note you tapped opens centred and fully visible ----------
+   The other dialogs are bottom sheets on phones. This one is a centred card sized
+   to the *visible* viewport (dvh), so the browser's toolbar can't hide the name,
+   the note or the like / save / report buttons. The note shrinks to fit short screens. */
+@media (max-width: 700px) {
+  #dlg-note, #dlg-wait {
+    position: fixed; inset: 0; margin: auto; height: fit-content;
+    width: calc(100vw - 20px); max-width: 480px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-width: 3px; box-shadow: 5px 5px 0 var(--navy); padding-bottom: 0;
+  }
+  #dlg-note .dlg-head { padding: 8px 12px; }
+  #dlg-note .dlg-body { padding: 10px 12px; }
+  #note-view { padding: 6px 0 2px; }
+  #note-view .note { --note-size: min(220px, 62vw, 34dvh); --fs: calc(min(220px, 62vw, 34dvh) * .118); }
+  #dlg-note .dlg-foot { justify-content: flex-end; padding: 8px 10px; gap: 6px; }
+  #dlg-note .userlink { flex: 1 0 100%; text-align: left; min-height: 30px; padding: 0 2px; }
+  #dlg-wait .dlg-foot { flex-wrap: wrap; }
+  #dlg-wait .dlg-foot .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+}

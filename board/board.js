@@ -59,6 +59,9 @@ function fmtWait(sec) {
 }
 
 // ---------- state ----------
+// Accounts that get a shortcut to the mod desk on their profile. The desk itself
+// still asks for a moderator access code; this is only a link.
+const MOD_DESK_USERS = ['nelkwondo'];
 const S = {
   view: { cx: 0, cy: 0, scale: 1 }, vw: 800, vh: 600,
   notes: new Map(), els: new Map(), sig: new Map(), mine: new Set(),
@@ -111,16 +114,26 @@ function zoomAt(factor, sx = S.vw / 2, sy = S.vh / 2) {
   v.cx = bx - (sx - S.vw / 2) / v.scale; v.cy = by - (sy - S.vh / 2) / v.scale;
   applyView();
 }
+/**
+ * Frame the sticky notes that are actually on the wall, not the board's origin.
+ * Fits the whole cluster when it can; if the wall ever grows too big to fit at a
+ * readable zoom, it centres on where the notes are densest (their average
+ * position) instead of the empty middle of a sprawling bounding box.
+ */
 function recenter(animate = true) {
-  const sb = S.state?.bounds;
-  const L = limits();
+  const sb = S.state?.bounds, L = limits(), half = 85, margin = S.vw < 700 ? 24 : 60;
+  const floor = S.vw < 700 ? 0.3 : 0.35;
   let t;
   if (sb && sb.count) {
-    const w = sb.maxX - sb.minX + 300, h = sb.maxY - sb.minY + 300;
+    const w = sb.maxX - sb.minX + 2 * (half + margin), h = sb.maxY - sb.minY + 2 * (half + margin);
     const fit = Math.min(S.vw / w, S.vh / h);
-    // Whole wall fits comfortably -> show it all. Otherwise start where the newest notes are, at a readable zoom.
-    if (fit >= 0.55 || !sb.latest) t = { cx: (sb.minX + sb.maxX) / 2, cy: (sb.minY + sb.maxY) / 2, scale: clamp(fit, Math.max(0.35, L.minScale), 1) };
-    else t = { cx: sb.latest.x, cy: sb.latest.y, scale: S.vw < 700 ? 0.7 : 0.9 };
+    t = { cx: (sb.minX + sb.maxX) / 2, cy: (sb.minY + sb.maxY) / 2, scale: clamp(fit, L.minScale, 1) };
+    if (fit < floor) {
+      let sx = 0, sy = 0, k = 0;
+      for (const n of S.notes.values()) { sx += Number(n.x); sy += Number(n.y); k++; }
+      if (k) { t.cx = sx / k; t.cy = sy / k; }
+      t.scale = Math.max(floor, L.minScale);
+    }
   } else t = { cx: 0, cy: 0, scale: S.vw < 700 ? 0.8 : 1 };
   if (!animate) { Object.assign(S.view, t); return applyView(); }
   const from = { ...S.view }, t0 = performance.now(), dur = 380;
@@ -361,6 +374,22 @@ function tickCooldown() {
   else { btn.disabled = false; $('#new-label').textContent = '+ Leave a note'; }
 }
 setInterval(tickCooldown, 1000);
+
+// ---- "while you wait" prompt after posting ----
+const dlgWait = $('#dlg-wait');
+function tickWait() {
+  if (!dlgWait?.open) return;
+  const left = Math.max(0, Math.ceil((S.cooldownEnd - Date.now()) / 1000));
+  $('#wait-time').textContent = fmtWait(left);
+  if (!left) dlgWait.close();
+}
+function openWait(msg) {
+  $('#wait-msg').textContent = msg;
+  dlgWait.showModal(); tickWait();
+}
+setInterval(tickWait, 1000);
+$('#wait-stay').onclick = () => dlgWait.close();
+dlgWait.addEventListener('click', (e) => { if (e.target === dlgWait) dlgWait.close(); });
 
 // ================= look closer + report =================
 const dlgNote = $('#dlg-note');
@@ -836,12 +865,15 @@ $('#place-ok').onclick = async () => {
     }
     endPlacement(); S.draft = null;
     const n = res.note;
-    if (res.status === 'approved') { putNote(n, { slap: true }); toast('Stuck! Your note is on the wall.', 'good'); }
+    let done;
+    if (res.status === 'approved') { putNote(n, { slap: true }); done = 'Stuck! Your note is on the wall.'; }
     else {
       S.mine.add(n.id); putNote({ ...n, pending: true }, { slap: true });
-      toast(d.type === 'drawing' ? 'Sent for review — it’ll join the wall once a person approves it.' : 'Sent for review — it’ll appear once a person approves it.', 'good', 6000);
+      done = d.type === 'drawing' ? 'Sent for review — it’ll join the wall once a person approves it.' : 'Sent for review — it’ll appear once a person approves it.';
     }
     await refreshState(); await loadView(true);
+    if (Math.ceil((S.cooldownEnd - Date.now()) / 1000) > 0 && !S.state?.closed) setTimeout(() => openWait(done), 700);
+    else toast(done, 'good', 6000);
   } catch (e) {
     const c = e.data?.code;
     S.tsWidgets.place?.reset?.();
@@ -918,6 +950,8 @@ function renderProfile() {
   const st = S.state, v = st.viewer, body = $('#profile-body'); body.textContent = '';
   $('#profile-title').textContent = v.user ? 'Your profile' : 'Your progress';
   if (v.user) body.append(el('p', {}, el('b', { text: v.user.display_name }), el('span', { class: 'small keepcase', text: `  @${v.user.username}` }), v.user.is_mod ? modMark() : null));
+  if (v.user && MOD_DESK_USERS.includes(v.user.username.toLowerCase()))
+    body.append(el('a', { class: 'btn primary moddesk', href: '/board/mod/', text: 'open the mod desk →' }));
   else body.append(el('p', { class: 'small', text: 'You’re posting anonymously. Your progress is tied to this browser.' }),
     el('button', { class: 'btn primary', onclick: () => { dlgProfile.close(); openAuth('register'); }, text: 'Create an account to keep it everywhere' }));
 
@@ -1116,5 +1150,5 @@ async function init() {
 init();
 
 // test hook (harmless): lets automated tests read internal state
-window.__board = { S, isValidSpot };
+window.__board = { S, isValidSpot, openNote, recenter, openWait };
 })();
