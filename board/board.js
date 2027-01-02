@@ -400,7 +400,7 @@ function renderChrome() {
   $('#account-label').textContent = v.user ? v.user.username : 'sign in'; $('#account-label').classList.toggle('keepcase', !!v.user);
   if (v.user?.is_mod) $('#account-label').append(modMark());
   $('#btn-account').setAttribute('aria-label', v.user ? `Account: ${v.user.username}` : 'Sign in or create an account');
-  const m = $('#btn-mature'); m.setAttribute('aria-checked', String(st.mature));
+  $('#auth-mature').replaceChildren(...matureSetting());
   const b = $('#banner');
   if (st.closed) { b.hidden = false; b.textContent = `The wall closed on ${st.closing_at_display}. It's now a read-only archive — explore everything people left.`; }
   else b.hidden = true;
@@ -566,16 +566,28 @@ function setTheme(dark, save) {
 setTheme(document.documentElement.getAttribute('data-theme') === 'dark', false);
 $('#btn-theme').onclick = () => setTheme(document.documentElement.getAttribute('data-theme') !== 'dark', true);
 
-// ================= mature toggle =================
-$('#btn-mature').onclick = async () => {
-  const on = $('#btn-mature').getAttribute('aria-checked') !== 'true';
+// ================= 18+ setting =================
+// Lives in the profile (signed in) and the sign-in window (anonymous), not the
+// top bar. 18+ notes are shown by default; this turns them off or back on.
+async function setMature(on) {
   try {
     await api('/prefs', { method: 'POST', body: { mature: on } });
     await refreshState();
     await loadView(true);
-    toast(on ? '18+ notes are now visible. (This is a display setting — it doesn’t verify age.)' : '18+ notes are hidden again.');
+    toast(on ? '18+ notes are visible. (A display setting. It doesn’t verify age.)' : '18+ notes are hidden.');
   } catch (e) { toast(e.message, 'bad'); }
-};
+}
+let matureSeq = 0;
+function matureSetting() {
+  const id = `mature-${++matureSeq}`;
+  const box = el('input', { type: 'checkbox', id });
+  box.checked = !!S.state?.mature;
+  box.onchange = () => setMature(box.checked);
+  return [
+    el('h3', { text: '18+ notes' }),
+    el('label', { class: 'check', for: id }, box, 'Show notes marked 18+ (swearing). A display setting, not age verification.'),
+  ];
+}
 
 // ================= dialogs =================
 for (const d of $$('dialog')) {
@@ -1022,6 +1034,7 @@ function renderProfile() {
       return el('div', { class: `fontcard${open ? '' : ' locked'}` }, el('div', { class: `sample f-${f.id}`, text: 'Aa Hello' }), el('small', { text: open ? f.label : `🔒 ${f.label} · ${f.hearts != null ? `♥ ${f.hearts}` : `${f.at} notes`}` }));
     })),
   ));
+  body.append(el('div', { class: 'sect mature-sect' }, ...matureSetting()));
   if (!v.user) return;
 
   // settings
