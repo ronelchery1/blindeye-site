@@ -208,7 +208,7 @@ legend, .fonts-label { font: 13px var(--ui-font); padding: 0; margin-bottom: 4px
 @media (max-width: 700px) {
   .title { font-size: 17px; margin-left: 2px; white-space: nowrap; }
   .back { font-size: 18px; } .back .lbl { display: none; }
-  .btn .lbl { display: none; } #btn-mature .lbl { display: inline; }
+  .btn .lbl { display: none; }
   .btn { padding: 8px 12px; }
   .bar.top { gap: 6px; padding: 6px 8px; } .actions { gap: 6px; }
   .bar.bottom { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
