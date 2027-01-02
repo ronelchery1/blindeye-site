@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Blind Eye — Select Character</title>
 <style>
+/* Arial Black is not installed on phones: fall back to the bundled Archivo Black (SIL OFL, /assets/archivo-black-OFL.txt) */
+@font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
 :root{--ink:#fff;--yellow:#ffcc00;--red:#e10600;--teal:rgba(20,82,112,.85)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;width:100%;overflow:hidden;position:fixed;inset:0}

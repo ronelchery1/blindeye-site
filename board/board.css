@@ -1,3 +1,7 @@
+/* Arial Black is not installed on phones. Use the real one where it exists,
+   otherwise the bundled Archivo Black (SIL OFL, see /assets/archivo-black-OFL.txt),
+   the same as the rest of the site. */
+@font-face{font-family:"Arial Black";src:local("Arial Black"),local("Arial-Black"),url("/assets/archivo-black.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 /* The Wall — Blind Eye sticky note board */
 :root {
   --paper: #faf6ea;
@@ -412,8 +416,21 @@ input::placeholder, textarea::placeholder { text-transform: lowercase; }
   .fontbtn { min-height: 48px; }
   /* inputs at 16px so iOS does not zoom the page on focus */
   input, textarea, select { font-size: 16px; }
-  /* dialogs become bottom sheets */
-  dialog { width: 100vw; max-width: none; max-height: 94dvh; margin: auto 0 0 0; border-width: 3px 0 0 0; box-shadow: none; padding-bottom: env(safe-area-inset-bottom); }
+  /* Phones: every dialog is a card kept inside the part of the screen you can
+     actually see. --vv-* are measured in px by board.js from window.visualViewport
+     (iOS Safari's floating toolbar and the keyboard both shrink it), so this does
+     not rely on dvh, which Safari got wrong here. */
+  dialog {
+    position: fixed; margin: auto;
+    inset: calc(var(--vv-top, 0px) + 10px + env(safe-area-inset-top)) 0 calc(var(--vv-bot, 0px) + 10px + env(safe-area-inset-bottom)) 0;
+    width: calc(100vw - 20px); max-width: 480px; height: fit-content;
+    max-height: calc(var(--vv-h, 100vh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-width: 3px; box-shadow: 5px 5px 0 var(--navy); padding-bottom: 0;
+  }
+  /* writing a note needs the room: it always fills the visible screen, and the
+     middle scrolls while the title bar and cancel / next stay put */
+  #dlg-compose { height: calc(var(--vv-h, 100vh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  #dlg-compose .dlg-body { min-height: 0; }
   dialog .close, dialog [data-close], .dlg-head .btn { min-width: 44px; min-height: 44px; }
   #dlg-note .acts .btn, #note-like, #note-save, #report-open { min-width: 44px; min-height: 44px; }
   .lab .wheelwrap { margin: 0 auto; }
@@ -497,17 +514,10 @@ html[data-theme='dark'] .lbrow.r3 .modmark { content: url('mod-light.png'); }
    to the *visible* viewport (dvh), so the browser's toolbar can't hide the name,
    the note or the like / save / report buttons. The note shrinks to fit short screens. */
 @media (max-width: 700px) {
-  #dlg-note, #dlg-wait {
-    position: fixed; inset: 0; margin: auto; height: fit-content;
-    width: calc(100vw - 20px); max-width: 480px;
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    border-width: 3px; box-shadow: 5px 5px 0 var(--navy); padding-bottom: 0;
-  }
   #dlg-note .dlg-head { padding: 8px 12px; }
   #dlg-note .dlg-body { padding: 10px 12px; }
   #note-view { padding: 6px 0 2px; }
-  #note-view .note { --note-size: min(220px, 62vw, 34dvh); --fs: calc(min(220px, 62vw, 34dvh) * .118); }
+  #note-view .note { --note-size: min(220px, 62vw, calc(var(--vv-h, 100vh) * .34)); --fs: calc(var(--note-size) * .118); }
   #dlg-note .dlg-foot { justify-content: flex-end; padding: 8px 10px; gap: 6px; }
   #dlg-note .userlink { flex: 1 0 100%; text-align: left; min-height: 30px; padding: 0 2px; }
   #dlg-wait .dlg-foot { flex-wrap: wrap; }
