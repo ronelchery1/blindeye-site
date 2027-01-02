@@ -78,6 +78,42 @@ const MOD_DESK_USERS = ['nelkwondo'];
   vv?.addEventListener('resize', set); vv?.addEventListener('scroll', set);
   addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300));
 })();
+// Phones: every dialog also gets an exact px height (its content, capped at the
+// visible screen). iOS Safari did not reliably apply fit-content + max-height to
+// dialogs, which left the bottom of sign in, the leaderboard and the rest cut off;
+// "leave a note", which already had a fixed height, was fine. Re-fits whenever a
+// dialog opens, its content changes, or the visible screen changes size.
+(function fitPhoneDialogs() {
+  const phone = matchMedia('(max-width: 700px)');
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+  document.documentElement.append(probe);
+  const fit = (d) => {
+    if (!d.open || !phone.matches) { d.style.height = ''; d.style.maxHeight = ''; return; }
+    const cs = getComputedStyle(probe);
+    const vh = window.visualViewport ? window.visualViewport.height : innerHeight;
+    const avail = Math.floor(vh - 20 - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+    d.style.height = 'fit-content'; // measure the content at its natural size first
+    let natural = 6; // top + bottom border
+    for (const c of d.children) {
+      if (c.hidden || getComputedStyle(c).display === 'none') continue;
+      natural += c.classList.contains('dlg-body') ? c.scrollHeight : c.offsetHeight;
+    }
+    const h = d.id === 'dlg-compose' ? avail : Math.min(natural, avail);
+    d.style.maxHeight = avail + 'px';
+    d.style.height = h + 'px';
+  };
+  const queue = new Set(); let raf = 0;
+  const later = (d) => { queue.add(d); if (!raf) raf = requestAnimationFrame(() => { raf = 0; for (const x of queue) fit(x); queue.clear(); }); };
+  const all = () => document.querySelectorAll('dialog').forEach(later);
+  const watch = () => document.querySelectorAll('dialog').forEach((d) => {
+    new MutationObserver(() => later(d)).observe(d, { attributes: true, attributeFilter: ['open', 'hidden', 'class'], childList: true, subtree: true, characterData: true });
+    d.addEventListener('load', () => later(d), true); // images in the profile / leaderboard
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  window.visualViewport?.addEventListener('resize', all);
+  addEventListener('resize', all); phone.addEventListener?.('change', all);
+})();
 const S = {
   view: { cx: 0, cy: 0, scale: 1 }, vw: 800, vh: 600,
   notes: new Map(), els: new Map(), sig: new Map(), mine: new Set(),

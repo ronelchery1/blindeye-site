@@ -430,7 +430,8 @@ input::placeholder, textarea::placeholder { text-transform: lowercase; }
   /* writing a note needs the room: it always fills the visible screen, and the
      middle scrolls while the title bar and cancel / next stay put */
   #dlg-compose { height: calc(var(--vv-h, 100vh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-  #dlg-compose .dlg-body { min-height: 0; }
+  dialog .dlg-body { min-height: 0; }
+  dialog > .dlg-head, dialog > .dlg-foot, dialog > form.dlg-head { flex: none; }
   dialog .close, dialog [data-close], .dlg-head .btn { min-width: 44px; min-height: 44px; }
   #dlg-note .acts .btn, #note-like, #note-save, #report-open { min-width: 44px; min-height: 44px; }
   .lab .wheelwrap { margin: 0 auto; }
