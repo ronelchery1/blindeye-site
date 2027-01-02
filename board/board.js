@@ -62,6 +62,22 @@ function fmtWait(sec) {
 // Accounts that get a shortcut to the mod desk on their profile. The desk itself
 // still asks for a moderator access code; this is only a link.
 const MOD_DESK_USERS = ['nelkwondo'];
+// Phones: measure the part of the screen that is really visible (browser toolbars
+// and the keyboard shrink it) so dialogs can be sized in px to fit it. board.css
+// reads --vv-top, --vv-bot and --vv-h.
+(function trackVisibleViewport() {
+  const root = document.documentElement, vv = window.visualViewport;
+  const set = () => {
+    const h = vv ? vv.height : innerHeight, t = vv ? vv.offsetTop : 0;
+    const full = Math.max(innerHeight, root.clientHeight);
+    root.style.setProperty('--vv-h', Math.round(h) + 'px');
+    root.style.setProperty('--vv-top', Math.round(t) + 'px');
+    root.style.setProperty('--vv-bot', Math.max(0, Math.round(full - t - h)) + 'px');
+  };
+  set();
+  vv?.addEventListener('resize', set); vv?.addEventListener('scroll', set);
+  addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300));
+})();
 const S = {
   view: { cx: 0, cy: 0, scale: 1 }, vw: 800, vh: 600,
   notes: new Map(), els: new Map(), sig: new Map(), mine: new Set(),
@@ -747,7 +763,9 @@ function openCompose(prefillError) {
   if (!S.draft) { $('#note-text').value = ''; clearCanvas(); $('#note-mature').checked = false; }
   syncPreview();
   dlgCompose.showModal();
-  $('#note-text').focus();
+  dlgCompose.querySelector('.dlg-body').scrollTop = 0;
+  // on touch screens, wait for a tap before raising the keyboard over the sheet
+  if (!matchMedia('(pointer: coarse)').matches) $('#note-text').focus();
 }
 $('#btn-new').onclick = () => { S.draft = null; openCompose(); };
 $('#compose-cancel').onclick = () => { S.draft = null; dlgCompose.close(); };
